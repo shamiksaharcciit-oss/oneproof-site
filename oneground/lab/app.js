@@ -127,6 +127,10 @@ function fail(message, detail) {
 const DATA_VERSION = {"base.bin": "08268d20", "centroids.json": "26cd059b", "inline.js": "54fb63d4", "queries.json": "97289c3a", "values.json": "81be970b"};
 // --- end generated ---
 
+// The data names the rented machine and its environment ids; the page says "a rented machine" and shows no id.
+const noIds = s => String(s).replace(/ on runpod \(environment [a-z0-9]+\)/g, ' on a rented machine')
+  .replace(/ \(environment [a-z0-9]+\)/g, '').replace(/environment [a-z0-9]{10,}/g, 'its environment');
+
 // ----------------------------------------------------------------- loading
 
 function loadScript(src) {
@@ -382,7 +386,7 @@ function start(data) {
       cal.error_recall.toFixed(4).replace('-', '−') +
       ' recall@10 (simulated ' +
       cal.simulated_recall_at_10 + ', measured ' + cal.measured_recall_at_10 +
-      '), measured ' + V.date + ', environment ' + V.environment_id + '.';
+      '), measured ' + V.date + '.';
   }
   $('footer-gen').textContent = 'exported ' + values.generated_at +
     ' · loaded via ' + data.via;
@@ -877,7 +881,7 @@ function buildVerdict(values) {
       for (const k of o.constraints) {
         const cell = el('div', 'cell ' + k.outcome);
         cell.appendChild(el('span', 'k', k.constraint + ' — ' + OUTCOME_LABEL[k.outcome]));
-        cell.appendChild(el('span', 'v', k.reason));
+        cell.appendChild(el('span', 'v', noIds(k.reason)));
         cell.appendChild(el('span', 'src', k.source));
         cells.appendChild(cell);
       }
@@ -1029,7 +1033,7 @@ function buildRecommendation(values) {
   host.appendChild(name);
 
   const on = el('p', 'src', 'built and measured on ' + V.engine + ' ' +
-    V.engine_version + ' · ' + V.target + ' pod ' + V.environment_id + ' · ' +
+    V.engine_version + ' · a rented machine · ' +
     V.platform + ' · ' + V.date);
   on.title = V.source + ' · ' + V.info_source;
   host.appendChild(on);
@@ -1064,7 +1068,7 @@ function buildRecommendation(values) {
   for (const k of rec.constraints) {
     const cellEl = el('div', 'cell ' + k.outcome);
     cellEl.appendChild(el('span', 'k', k.constraint + ' — ' + OUTCOME_LABEL[k.outcome]));
-    cellEl.appendChild(el('span', 'v', k.reason));
+    cellEl.appendChild(el('span', 'v', noIds(k.reason)));
     cellEl.appendChild(el('span', 'src', k.source));
     cells.appendChild(cellEl);
   }
@@ -1093,7 +1097,7 @@ function buildRecommendation(values) {
     line.appendChild(el('span', 'mono', r.family));
     line.appendChild(document.createTextNode(
       ' — ' + OUTCOME_LABEL[r.outcome] + ' on ' + missing.join(' and ') + ': ' +
-      (r.couldnt_check[0] ? r.couldnt_check[0].reason : '')));
+      (r.couldnt_check[0] ? noIds(r.couldnt_check[0].reason) : '')));
     const s = el('span', 'src', r.config + ' · ' +
       (r.couldnt_check[0] ? r.couldnt_check[0].source : ''));
     line.appendChild(s);
