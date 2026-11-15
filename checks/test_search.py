@@ -12,6 +12,8 @@ Run it as `python3 checks/test_search.py`, from anywhere.
   `name.html`). Fragments are not checked, only the page they are on.
 - The pages kept out of search carry `noindex`, and only they: NOT_INDEXED names each with its reason. Every
   documentation page (`onetrace/`) stays indexable.
+- `robots.txt` lets every page be crawled, the noindex pages included (a crawler sees noindex only on a page it may
+  fetch), and names the sitemap by its absolute address.
 """
 import functools
 import http.client
@@ -22,6 +24,7 @@ import threading
 import unittest
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
+from urllib.robotparser import RobotFileParser
 
 SITE = Path(__file__).resolve().parent.parent
 ORIGIN = "https://oneproof.dev/"
@@ -145,6 +148,17 @@ class TheNoindexPages(unittest.TestCase):
         docs = [p for p in pages() if p.startswith("onetrace/")]
         self.assertGreater(len(docs), 20)
         self.assertEqual([p for p in docs if not indexed(p)], [])
+
+
+class TheRobotsFile(unittest.TestCase):
+    def test_it_lets_every_page_be_crawled_and_names_the_sitemap(self):
+        lines = (SITE / "robots.txt").read_text(encoding="utf-8").splitlines()
+        rp = RobotFileParser()
+        rp.parse(lines)
+        for agent in ("*", "Googlebot", "Bingbot"):
+            with self.subTest(agent):
+                self.assertEqual([p for p in pages() if not rp.can_fetch(agent, address(p))], [])
+        self.assertEqual(rp.site_maps(), [ORIGIN + "sitemap.xml"])
 
 
 if __name__ == "__main__":
