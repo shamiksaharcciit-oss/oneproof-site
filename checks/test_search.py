@@ -10,6 +10,8 @@ Run it as `python3 checks/test_search.py`, from anywhere.
 - No internal link points to a missing page: every `href` and `src` on every page, relative or absolute on
   oneproof.dev, resolves to a file in the site as GitHub Pages serves it (a folder's `index.html`; `/name` for
   `name.html`). Fragments are not checked, only the page they are on.
+- The pages kept out of search carry `noindex`, and only they: NOT_INDEXED names each with its reason. Every
+  documentation page (`onetrace/`) stays indexable.
 """
 import functools
 import http.client
@@ -124,6 +126,25 @@ class TheInternalLinks(unittest.TestCase):
                 if not served(parts.path):
                     missing.append(f"{p}: {href}")
         self.assertEqual(missing, [], f"{len(missing)} links:\n" + "\n".join(missing))
+
+
+#: The pages kept out of search, each with its reason: drafts, test pages, generated pages and old redirect stubs.
+NOT_INDEXED = {
+    "oneground/lab/index.html": "a stub while the lab is updated, as the page says",
+    "building/oneground-interface.html": "a draft: a design study, marked on the page as not a shipped product",
+    "building/oneground-workspace.html": "a draft: a design study, marked on the page as not a shipped product",
+}
+
+
+class TheNoindexPages(unittest.TestCase):
+    def test_the_pages_kept_out_carry_noindex_and_only_they(self):
+        carrying = sorted(p for p in pages() if not indexed(p))
+        self.assertEqual(carrying, sorted(NOT_INDEXED))
+
+    def test_every_documentation_page_stays_indexable(self):
+        docs = [p for p in pages() if p.startswith("onetrace/")]
+        self.assertGreater(len(docs), 20)
+        self.assertEqual([p for p in docs if not indexed(p)], [])
 
 
 if __name__ == "__main__":
