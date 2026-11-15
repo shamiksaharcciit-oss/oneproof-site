@@ -16,7 +16,6 @@
   <url><loc>https://oneproof.dev/onedoor/how-it-works.html</loc></url>
   <url><loc>https://oneproof.dev/oneground/</loc></url>
   <url><loc>https://oneproof.dev/oneground/how-it-works.html</loc></url>
-  <url><loc>https://oneproof.dev/oneground/lab/</loc></url>
   <url><loc>https://oneproof.dev/answer-lineage.html</loc></url>
   <url><loc>https://oneproof.dev/answer-lineage-report.html</loc></url>
   <url><loc>https://oneproof.dev/building.html</loc></url>
@@ -30,4 +29,33 @@
   <url><loc>https://oneproof.dev/industries/knowledge-assistants.html</loc></url>
   <url><loc>https://oneproof.dev/industries/procurement.html</loc></url>
   <url><loc>https://oneproof.dev/industries/automotive.html</loc></url>
+  <url><loc>https://oneproof.dev/debugging.html</loc></url>
+  <url><loc>https://oneproof.dev/learn.html</loc></url>
+  <url><loc>https://oneproof.dev/learn/track-1.html</loc></url>
+  <url><loc>https://oneproof.dev/learn/track-2.html</loc></url>
+  <url><loc>https://oneproof.dev/onetrace/README.html</loc></url>
+  <url><loc>https://oneproof.dev/onetrace/adapters/langchain.html</loc></url>
+  <url><loc>https://oneproof.dev/onetrace/adapters/langflow.html</loc></url>
+  <url><loc>https://oneproof.dev/onetrace/adapters/llamaindex.html</loc></url>
+  <url><loc>https://oneproof.dev/onetrace/adapters/plain-python.html</loc></url>
+  <url><loc>https://oneproof.dev/onetrace/agents/AGENTS-section.html</loc></url>
+  <url><loc>https://oneproof.dev/onetrace/agents/instrument.html</loc></url>
+  <url><loc>https://oneproof.dev/onetrace/decisions.html</loc></url>
+  <url><loc>https://oneproof.dev/onetrace/errors.html</loc></url>
+  <url><loc>https://oneproof.dev/onetrace/explain-format.html</loc></url>
+  <url><loc>https://oneproof.dev/onetrace/format.html</loc></url>
+  <url><loc>https://oneproof.dev/onetrace/manual.html</loc></url>
+  <url><loc>https://oneproof.dev/onetrace/model-call-record.html</loc></url>
+  <url><loc>https://oneproof.dev/onetrace/nesting.html</loc></url>
+  <url><loc>https://oneproof.dev/onetrace/non-claims.html</loc></url>
+  <url><loc>https://oneproof.dev/onetrace/quickstart.html</loc></url>
+  <url><loc>https://oneproof.dev/onetrace/references.html</loc></url>
+  <url><loc>https://oneproof.dev/onetrace/span-context.html</loc></url>
+  <url><loc>https://oneproof.dev/onetrace/storage.html</loc></url>
+  <url><loc>https://oneproof.dev/onetrace/streaming.html</loc></url>
+  <url><loc>https://oneproof.dev/onetrace/textdiff-format.html</loc></url>
+  <url><loc>https://oneproof.dev/onetrace/tool-using-agent.html</loc></url>
+  <url><loc>https://oneproof.dev/onetrace/variation.html</loc></url>
+  <url><loc>https://oneproof.dev/onetrace/verbs.html</loc></url>
+  <url><loc>https://oneproof.dev/onetrace/verdicts.html</loc></url>
 </urlset>
