@@ -7,6 +7,9 @@ Run it as `python3 checks/test_search.py`, from anywhere.
   page by its `.html` name.
 - The sitemap lists only canonical addresses: each answers 200 from the site served on loopback, none redirects, and
   every page without `noindex` is listed, once.
+- No internal link points to a missing page: every `href` and `src` on every page, relative or absolute on
+  oneproof.dev, resolves to a file in the site as GitHub Pages serves it (a folder's `index.html`; `/name` for
+  `name.html`). Fragments are not checked, only the page they are on.
 """
 import functools
 import http.client
@@ -16,6 +19,7 @@ import socketserver
 import threading
 import unittest
 from pathlib import Path
+from urllib.parse import unquote, urljoin, urlsplit
 
 SITE = Path(__file__).resolve().parent.parent
 ORIGIN = "https://oneproof.dev/"
@@ -89,6 +93,37 @@ class TheSitemap(unittest.TestCase):
         finally:
             srv.shutdown()
         self.assertEqual(bad, [])
+
+
+LINK = re.compile(r"""\s(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.I)
+SKIP = ("mailto:", "tel:", "javascript:", "data:", "#")
+
+
+def served(path: str) -> bool:
+    """Whether GitHub Pages serves `path` (a URL path) from the site's files."""
+    rel = unquote(path).lstrip("/")
+    f = SITE / rel
+    if rel == "" or path.endswith("/"):
+        return (f / "index.html").is_file()
+    return f.is_file() or (f / "index.html").is_file() or (SITE / (rel + ".html")).is_file()
+
+
+class TheInternalLinks(unittest.TestCase):
+    def test_no_internal_link_points_to_a_missing_page(self):
+        missing = []
+        for p in pages():
+            body = re.sub(r"<script\b[^>]*>.*?</script>|<!--.*?-->", "", text(p), flags=re.S | re.I)
+            for m in LINK.finditer(body):
+                href = (m.group(1) if m.group(1) is not None else m.group(2)).strip()
+                if not href or href.startswith(SKIP):
+                    continue
+                url = urljoin(address(p), href)
+                parts = urlsplit(url)
+                if parts.scheme not in ("http", "https") or parts.netloc != "oneproof.dev":
+                    continue
+                if not served(parts.path):
+                    missing.append(f"{p}: {href}")
+        self.assertEqual(missing, [], f"{len(missing)} links:\n" + "\n".join(missing))
 
 
 if __name__ == "__main__":
