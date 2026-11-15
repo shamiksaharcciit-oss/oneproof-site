@@ -158,13 +158,15 @@ input[type=range]{width:100%;accent-color:var(--ochre);margin:0 0 16px}
 #ogp-banner b{color:#c9a227;font-weight:600;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
 #ogp-banner span{color:#a5947d}
 #ogp-banner a{color:#c9a227;white-space:nowrap}
+.skip{position:absolute;left:-999px;top:0}.skip:focus{left:16px;top:16px;z-index:999;padding:8px 12px;background:var(--panel);color:var(--ink);outline:2px solid var(--meets);outline-offset:2px;border-radius:4px}
 </style>
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <div class="app">
-<div id="ogp-banner"><b>Design &#183; not a shipped product</b><span>An interface study for oneground. No application like this exists; the tool is a set of commands and the figures here are illustrative.</span><a href="/building.html">What is actually shipped &#8594;</a></div>
+<div id="ogp-banner" role="region" aria-label="Design notice"><b>Design &#183; not a shipped product</b><span>An interface study for oneground. No application like this exists; the tool is a set of commands and the figures here are illustrative.</span><a href="/building.html">What is actually shipped &#8594;</a></div>
 
-  <div class="top">
+  <div class="top" role="banner">
     <div class="brand">one<span>ground</span></div>
     <div class="run"><b>support-tickets-2026q3</b> · 20,000 vectors, 768-d · 2,000 queries</div>
     <div class="env"><i class="pin"></i>pinned environment · calibrated 2026-09-11, −0.0019</div>
@@ -184,7 +186,7 @@ input[type=range]{width:100%;accent-color:var(--ochre);margin:0 0 16px}
       <p class="note">Verify is partial: one engine measured, one constraint unanswerable in this environment.</p>
     </nav>
 
-    <main class="main">
+    <main class="main" id="content">
 
       <section class="view on" id="v-report">
         <div class="vh"><h1>Decision</h1><span class="sub">8 configurations · 3 families · 5 constraints</span></div>

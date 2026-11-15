@@ -69,16 +69,19 @@
   .fine{font-size:13.5px;margin-top:14px}
   @media (max-width:640px){h1{font-size:34px} body{font-size:17px} .lede{font-size:19px}}
 [data-scroll-region]:focus-visible{outline:2px solid var(--gold-text);outline-offset:3px;border-radius:2px}
+.skip{position:absolute;left:-999px;top:0}.skip:focus{left:16px;top:16px;z-index:999;padding:8px 12px;background:var(--paper-2);color:var(--ink);outline:2px solid var(--gold-text);outline-offset:2px;border-radius:4px}
 </style>
 <script data-goatcounter="https://shamik85.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <div class="wrap">
 
 <header class="masthead">
   <a class="wordmark" href="/"><span class="seal">one</span>proof<span class="tld">.dev</span></a>
   <div class="crumb"><a href="/">home</a> · <a href="/#prove">prove</a> · stage records</div>
 </header>
+<main id="content">
 
 <div class="status">
   <b>Preview.</b> This page specifies a record format,
@@ -389,6 +392,7 @@ specification is ambiguous and the ambiguity was found before anyone depended on
 capture for R7 · a public repository, OpenTimestamps, or a transparency log for R8. No new
 cryptography anywhere. The method is the discipline of <em>which bytes</em>, not new primitives.</p>
 
+</main>
 <footer>
   <div>Companion to the <a href="/#doors">ten-record diagram</a> and to the sample package of 11 September.
   The Internet-Draft, <a href="https://datatracker.ietf.org/doc/draft-saha-stage-receipts/"><code>draft-saha-stage-receipts-00</code></a>, was posted on 8 September; this page is the

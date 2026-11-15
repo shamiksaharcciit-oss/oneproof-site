@@ -93,10 +93,12 @@
   @media (max-width:640px){h1{font-size:33px} body{font-size:17px} .lede{font-size:19px} .pull{font-size:19px}
     .bignum .v{font-size:38px} .lab .headline{font-size:21px}}
 [data-scroll-region]:focus-visible{outline:2px solid var(--gold-text);outline-offset:3px;border-radius:2px}
+.skip{position:absolute;left:-999px;top:0}.skip:focus{left:16px;top:16px;z-index:999;padding:8px 12px;background:var(--paper-2);color:var(--ink);outline:2px solid var(--gold-text);outline-offset:2px;border-radius:4px}
 </style>
 <script data-goatcounter="https://shamik85.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <div class="wrap">
 
 <header class="masthead">
@@ -108,6 +110,7 @@
   <a href="how-it-works.html">How it works</a> ·
   <a href="lab/">The lab, live</a>
 </nav>
+<main id="content">
 
 <div class="status">
   <b>Preview released 16 September.</b> Free and open source. It runs on your own machine —
@@ -316,6 +319,7 @@ would rather name both limits than let a green result do more work than it earne
 asserted — from the architecture you choose before you build, to the evidence an answer rests
 on, to the authorization an action required.</p></div>
 
+</main>
 <footer>
   <div>The other three doors: <a href="/#prevent">Prevent</a> · <a href="/#detect">Detect</a> ·
   <a href="/#prove">Prove</a>. See <a href="/where-it-fits.html">where they fit</a>.

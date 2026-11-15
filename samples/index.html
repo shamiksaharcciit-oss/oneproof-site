@@ -31,14 +31,18 @@
        one cell was widening the page instead of the table. */
     td:first-child{white-space:normal} table{display:block;overflow-x:auto}}
 [data-scroll-region]:focus-visible{outline:2px solid var(--gold-text);outline-offset:3px;border-radius:2px}
+.skip{position:absolute;left:-999px;top:0}.skip:focus{left:16px;top:16px;z-index:999;padding:8px 12px;background:var(--paper-2);color:var(--ink);outline:2px solid var(--gold-text);outline-offset:2px;border-radius:4px}
 </style>
 <script data-goatcounter="https://shamik85.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
-<body><div class="wrap">
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="wrap">
 <header class="masthead">
   <a class="wordmark" href="/"><span class="seal">one</span>proof<span class="tld">.dev</span></a>
   <div class="crumb"><a href="/">home</a> · <a href="/stage-records.html">stage records</a> · samples</div>
 </header>
+<main id="content">
 
 <div class="status"><b>Preview artifact, 11 September 2026.</b> Illustrative samples of a record format whose
 first Internet-Draft is on the datatracker (<a href="https://datatracker.ietf.org/doc/draft-saha-stage-receipts/"><code>draft-saha-stage-receipts-00</code></a>,
@@ -118,6 +122,7 @@ someone who has never spoken to us. If you write one, publish your results again
 including every place where you and the reference disagree. That disagreement is the most valuable bug report this
 format can receive.</p>
 
+</main>
 <footer>Companion to the <a href="/stage-records.html">Stage Records specification</a>. Every file here is listed by
 digest in <code>SHA256SUMS</code>; the manifest is <code>01b471d7ada75bfe…</code>, the battery <code>f95b9057c65986d6…</code>, the
 verifier specification <code>af0c91bd1c351748…</code>. Superseded in place, carrying the prior digest, never edited quietly.<br>

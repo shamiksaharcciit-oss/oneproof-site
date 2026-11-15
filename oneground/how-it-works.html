@@ -94,10 +94,12 @@
   @media (max-width:640px){h1{font-size:33px} body{font-size:17px} .lede{font-size:19px} .pull{font-size:19px}
     .bignum .v{font-size:38px} .lab .headline{font-size:21px}}
 [data-scroll-region]:focus-visible{outline:2px solid var(--gold-text);outline-offset:3px;border-radius:2px}
+.skip{position:absolute;left:-999px;top:0}.skip:focus{left:16px;top:16px;z-index:999;padding:8px 12px;background:var(--paper-2);color:var(--ink);outline:2px solid var(--gold-text);outline-offset:2px;border-radius:4px}
 </style>
 <script data-goatcounter="https://shamik85.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <div class="wrap">
 
 <header class="masthead">
@@ -109,6 +111,7 @@
   <span><b>How it works</b></span> ·
   <a href="lab/">The lab, live</a>
 </nav>
+<main id="content">
 
 <div class="status">
   <b>For the engineer who will run it.</b> Everything below is a command, a number, or a file
@@ -367,6 +370,7 @@ it costs, and what does not leave your building.</a>
 <a class="next" href="lab/"><span>The instrument</span><b>The lab, live &rarr;</b> — 150,000
 real vectors, one query followed through every hop, and the verdict at the end.</a>
 
+</main>
 <footer>
   <div>Repository and release: <a href="https://github.com/shamiksaharcciit-oss/oneground">github.com/shamiksaharcciit-oss/oneground</a> ·
   package: <a href="https://pypi.org/project/oneground/">pypi.org/project/oneground</a>.

@@ -82,16 +82,19 @@
   .test p{color:var(--x-ink)} .test b{color:#e9d08a}
   .test .steps{margin:14px 0 0;padding-left:22px} .test .steps li{margin-bottom:8px}
   @media (max-width:640px){.q h2,.q p{padding-left:0} .qn{position:static;margin-bottom:10px}}
+.skip{position:absolute;left:-999px;top:0}.skip:focus{left:16px;top:16px;z-index:999;padding:8px 12px;background:var(--paper-2);color:var(--ink);outline:2px solid var(--gold-text);outline-offset:2px;border-radius:4px}
 </style>
 <script data-goatcounter="https://shamik85.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <div class="wrap">
 
 <header class="masthead">
   <a class="wordmark" href="/"><span class="seal">one</span>proof<span class="tld">.dev</span></a>
   <div class="crumb"><a href="/">home</a> · the deposition test</div>
 </header>
+<main id="content">
 
 <h1>The deposition test</h1>
 <p class="lede">A buyer's checklist for AI evidence. A companion to <em>logs are testimony, not
@@ -170,6 +173,7 @@ day the question is external.</p>
 staff turnover, and an outside party with no reason to extend it — and that the record is what
 remains when the people who could vouch for the system have moved on.</p>
 
+</main>
 <footer>
   <div>The properties behind these questions, worked through end to end with a running example,
   are on the <a href="/">home page</a>. The per-action authorisation

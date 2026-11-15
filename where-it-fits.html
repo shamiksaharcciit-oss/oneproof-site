@@ -92,16 +92,19 @@
   .three .k b{display:block;font-family:var(--serif);font-size:19px;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:600;margin-top:2px}
   @media (max-width:640px){.three .row{grid-template-columns:1fr}}
 [data-scroll-region]:focus-visible{outline:2px solid var(--gold-text);outline-offset:3px;border-radius:2px}
+.skip{position:absolute;left:-999px;top:0}.skip:focus{left:16px;top:16px;z-index:999;padding:8px 12px;background:var(--paper-2);color:var(--ink);outline:2px solid var(--gold-text);outline-offset:2px;border-radius:4px}
 </style>
 <script data-goatcounter="https://shamik85.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <div class="wrap">
 
   <header class="masthead">
     <a class="wordmark" href="/"><span class="seal">one</span>proof<span class="tld">.dev</span></a>
     <span class="crumb"><a href="/">home</a> · where it fits</span>
   </header>
+<main id="content">
 
   <h1>Where it fits</h1>
   <p class="lede">You already have monitoring, logs and access control. They tell you what the system is doing. oneproof adds the receipts: what it actually did to your documents and your actions — kept in a form someone who does not trust you can check.</p>
@@ -305,6 +308,7 @@
   <h2><span class="n">WHAT IT IS NOT</span>Three things this does not replace</h2>
   <p>It is not your monitoring — that keeps its job; receipts answer a different question, later, for a different reader. It is not a judge of whether an answer is right — a receipt shows where an answer came from, not that it was correct. And it is not a certificate — it makes records checkable; whether you trust the people who ran the system is still your call, now made with the record in front of you.</p>
 
+</main>
 <footer>
   <div>The properties behind this picture, worked through end to end with a running example, are on the <a href="/">home page</a>. The buyer's questions are in <a href="/deposition-test.html">the deposition test</a>.</div>
   <div class="fine">Page views on this site are counted by GoatCounter, an open-source counter that sets no cookies and stores no personal data; the tools themselves report to no one.<br>© 2026 oneproof · Apache-2.0 across the suite · Digests shown are illustrative worked examples from the public design fixtures, not customer data.</div>

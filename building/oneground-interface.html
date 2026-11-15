@@ -197,12 +197,14 @@ body{padding-top:40px}
   nav.steps{min-width:0;max-width:100%}
   .shell{padding-left:16px;padding-right:16px}
 }
+.skip{position:absolute;left:-999px;top:0}.skip:focus{left:16px;top:16px;z-index:999;padding:8px 12px;background:var(--panel);color:var(--ink);outline:2px solid var(--meets);outline-offset:2px;border-radius:4px}
 </style>
 </head>
 <body>
-<div id="ogp-banner"><b>Design &#183; not a shipped product</b><span>An interface study for oneground. No application like this exists; the tool is a set of commands and the figures here are illustrative.</span><a href="/building.html">What is actually shipped &#8594;</a></div>
+<a class="skip" href="#content">Skip to content</a>
+<div id="ogp-banner" role="region" aria-label="Design notice"><b>Design &#183; not a shipped product</b><span>An interface study for oneground. No application like this exists; the tool is a set of commands and the figures here are illustrative.</span><a href="/building.html">What is actually shipped &#8594;</a></div>
 
-<div class="topbar">
+<div class="topbar" role="banner">
   <div class="shell">
     <div class="mark">one<i>ground</i></div>
     <nav class="steps" role="tablist">
@@ -217,6 +219,7 @@ body{padding-top:40px}
 </div>
 
 <!-- ============ 1. RUN SETUP ============ -->
+<main id="content">
 <section class="screen" id="s-setup"><div class="shell"><div class="grid">
   <div>
     <h1>What are we measuring, and against what?</h1>
@@ -579,6 +582,7 @@ Both engines measured on the same host, in turn, never at the same time.
       the run directory is the record. when someone asks why this database, it is the answer.</section>
   </aside>
 </div></div></section>
+</main>
 
 <script>
   const tabs=[...document.querySelectorAll('nav.steps button')];
