@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sending traces to a backend · onetrace</title>
+<meta name="description" content="Send a onetrace run to LangSmith, Langfuse or another OpenTelemetry backend through a Collector.">
+<link rel="canonical" href="https://oneproof.dev/traces.html">
+<meta property="og:title" content="Sending traces to a backend · onetrace">
+<meta property="og:description" content="Send a onetrace run to LangSmith, Langfuse or another OpenTelemetry backend through a Collector.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oneproof.dev/traces.html">
+<meta property="og:image" content="https://oneproof.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/assets/site-v2.css">
+<script data-goatcounter="https://shamik85.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav"><div class="wrap"><a class="brand" href="/" aria-label="onetrace by oneproof, home"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="10" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="19" y="9" width="6" height="8" rx="2" fill="#f5a524"/><path d="M8 13h2M17 13h2" stroke="#a9b7cb" stroke-width="2"/></svg>onetrace <small>by oneproof</small></a><nav class="nav-links" aria-label="Main"><a href="/developers.html">Developers</a><a href="/debugging.html">Debug an agent</a><a href="/how-it-works.html">How it works</a><a href="/whats-new.html">What's new</a><a href="/learn.html">Learn</a><a href="/onetrace/">Docs</a><a class="btn btn-primary" href="https://demo.oneproof.dev">Live demo</a></nav></div></header>
+<main id="main">
+<!-- HOLD, NOT TO DEPLOY: a page for onetrace 0.9; its {{...}} marks are set from assets/release-09.json at release. -->
+<section class="hero" data-hold="onetrace 0.9">
+  <div class="wrap stack-lg">
+    <span class="eyebrow">onetrace {{onetrace-version}} · {{onetrace-status}}</span>
+    <h1>Sending traces to a backend</h1>
+    <p class="lede"><code>onetrace export otel</code> writes a run as one OpenTelemetry trace in OTLP/JSON. It makes no network calls; sending the file is your step.</p>
+    <p>A trace is a view of a record, never evidence: whether a run is intact is answered by <code>onetrace-verify</code> reading the record.</p>
+    <p>An OpenTelemetry Collector's file receiver reads the exported file as written, one OTLP JSON request per line, and its <code>otlp_http</code> exporter sends it on, with the destination's key read from your environment.</p>
+    <p>The trace holds no input, output, constant or assertion value, no exception's text and no file path.</p>
+    <p>The manual's recipe, from onetrace {{onetrace-version}}, gives the Collector's configuration in full, and works it for LangSmith, Langfuse and a local Jaeger, each from its own documentation as read on 2026-11-15. <a href="/onetrace/manual.html#18-seeing-a-run-in-your-tracing-tool">The manual's section 18</a>.</p>
+    <p>For continuous sending from a runs folder, the console's forwarding comes with console 0.9.</p>
+  </div>
+</section>
+</main>
+<footer><div class="wrap stack-lg"><div class="foot">
+<div class="stack"><a class="brand" href="/"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="10" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="19" y="9" width="6" height="8" rx="2" fill="#f5a524"/><path d="M8 13h2M17 13h2" stroke="#a9b7cb" stroke-width="2"/></svg>onetrace <small>by oneproof</small></a><p>A checkable record of what your AI pipeline did, and the comparison that finds what changed.</p><p><a href="mailto:onetrace@oneproof.dev">onetrace@oneproof.dev</a></p></div>
+<div><p class="foot-title">Start</p><ul><li><a href="/developers.html#install">Install</a></li><li><a href="/developers.html#examples">Examples</a></li><li><a href="/developers.html#instrument">Instrument</a></li><li><a href="https://demo.oneproof.dev">Live demo</a></li><li><a href="/industries/">Examples by industry</a></li></ul></div>
+<div><p class="foot-title">Product</p><ul><li><a href="/how-it-works.html">How it works</a></li><li><a href="/debugging.html">Debug an agent</a></li><li><a href="/whats-new.html">What's new</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/onetrace/">Docs</a></li><li><a href="https://github.com/shamiksaharcciit-oss/onetrace-console">Source on GitHub</a></li><li><a href="https://github.com/shamiksaharcciit-oss/onetrace-issues">Report an issue</a></li></ul></div>
+<div><p class="foot-title">Also from oneproof</p><ul><li><a href="/onedoor/">onedoor</a><br><span class="muted" style="font-size:13px">decide what an agent is allowed to do, before it does</span></li></ul></div>
+</div><div class="fine">© 2026 oneproof · Apache-2.0. This site counts page views with <a href="https://www.goatcounter.com/help/privacy" style="color:inherit;text-decoration:underline">GoatCounter</a>, without cookies or personal data. onetrace itself reports to no one. Screens show the public demo's sample runs, not customer data.</div></div></footer>
+<script src="/assets/site-v2.js"></script>
+</body>
+</html>
