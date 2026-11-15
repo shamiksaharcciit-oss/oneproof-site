@@ -223,3 +223,4 @@ details .in{padding:0 16px 16px;display:grid;gap:12px;color:var(--ink-2);font-si
 .avgrid span{color:var(--ink-2);font-size:.92rem}
 @media (max-width:860px){.av-cols{grid-template-columns:minmax(0,1fr)}.avgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media (max-width:520px){.avgrid{grid-template-columns:minmax(0,1fr)}.av{padding:18px}}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}

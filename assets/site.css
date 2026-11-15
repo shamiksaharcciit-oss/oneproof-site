@@ -310,3 +310,4 @@ footer a:hover{color:#fff;text-decoration:underline}
 .stack span:first-child{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .stack b{font-weight:600;color:var(--ink)}
 @media (max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr);gap:32px}}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}

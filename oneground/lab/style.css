@@ -739,3 +739,4 @@ footer {
   .counter .value { font-size: 1.05rem; }
   .counters { gap: 0.4rem; }
 }
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
