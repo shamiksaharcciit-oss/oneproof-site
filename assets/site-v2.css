@@ -134,7 +134,8 @@ tr:last-child td{border-bottom:0}
 footer{border-top:1px solid var(--line);padding-block:40px;color:var(--muted);font-size:14px}
 .foot{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:24px}
 @media (max-width:760px){.foot{grid-template-columns:1fr 1fr}}
-.foot h4{margin:0 0 10px;color:var(--ink);font-size:14px}
+.foot h4,.foot .foot-title{margin:0 0 10px;color:var(--ink);font-size:14px}.foot .foot-title{font-weight:700}
+.card h2{font-size:1.1rem;line-height:1.3}
 .foot ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .foot a{color:var(--ink-2);text-decoration:none}
 .foot a:hover{color:var(--ink)}
