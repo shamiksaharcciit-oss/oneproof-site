@@ -14,8 +14,13 @@ Run it as `python3 checks/test_search.py`, from anywhere.
   documentation page (`onetrace/`) stays indexable.
 - `robots.txt` lets every page be crawled, the noindex pages included (a crawler sees noindex only on a page it may
   fetch), and names the sitemap by its absolute address.
+- No old address is lost: every `.html` path in the repository's history, on every ref, is a page today or a
+  redirect stub to its new page. GitHub Pages, which serves the site, has no server redirects: a stub is an HTML page
+  with `<meta http-equiv="refresh" content="0; url=...">`, a canonical link to the new page, and noindex. Skipped,
+  saying so, where the tree is not a git checkout.
 """
 import functools
+import subprocess
 import http.client
 import http.server
 import re
@@ -159,6 +164,31 @@ class TheRobotsFile(unittest.TestCase):
             with self.subTest(agent):
                 self.assertEqual([p for p in pages() if not rp.can_fetch(agent, address(p))], [])
         self.assertEqual(rp.site_maps(), [ORIGIN + "sitemap.xml"])
+
+
+REFRESH = re.compile(r'<meta\s+http-equiv="refresh"\s+content="0;\s*url=([^"]+)"', re.I)
+
+
+class TheOldAddresses(unittest.TestCase):
+    def test_every_page_the_history_held_is_a_page_or_a_redirect_stub(self):
+        try:
+            out = subprocess.run(["git", "-C", str(SITE), "log", "--all", "--name-only", "--format=", "--", "*.html"],
+                                 capture_output=True, text=True, check=True).stdout
+        except (OSError, subprocess.CalledProcessError):
+            self.skipTest("not a git checkout: the history is read with git log")
+        ever = sorted({line.strip() for line in out.splitlines() if line.strip()})
+        self.assertGreater(len(ever), 50)
+        lost = []
+        for p in ever:
+            f = SITE / p
+            if not f.is_file():
+                lost.append(f"{p}: gone, no stub")
+                continue
+            s = f.read_text(encoding="utf-8")
+            target = REFRESH.search(s)
+            if target and not (indexed(p) is False and CANONICAL.findall(s) == [urljoin(address(p), target.group(1))]):
+                lost.append(f"{p}: a refresh without noindex or a canonical link to its target")
+        self.assertEqual(lost, [])
 
 
 if __name__ == "__main__":
