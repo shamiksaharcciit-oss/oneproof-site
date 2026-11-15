@@ -54,7 +54,7 @@
           <p class="note warn"><b>Upgrading:</b> the record format moves to 0.5. onetrace-console 0.7.0 pins the onetrace release it runs on, onetrace 0.7.1: with onetrace 0.8.0, give the console an environment of its own until a console release supports it.</p>
           <p class="note"><b>Known gaps:</b> concurrent and multi-writer runs, and chunked tree digests for large outputs, are not in 0.8. <code>onetrace-run --per request</code> is refused: a run per request comes from <code>ONETRACE_AUTO_PER=request</code>, under Starlette and Flask. <code>model_usage.cost</code> is specified and not written.</p>
         </div></details>
-        <div class="code"><div class="label"><span>Install</span><button class="copy" type="button">Copy</button></div><pre>pip install -U "onetrace[crypto]"
+        <div class="code"><div class="label"><span>Install</span><button class="copy" type="button">Copy</button></div><pre tabindex="0" role="region" aria-label="Code: pip install -U &quot;onetrace[crypto]&quot;" data-scroll-region>pip install -U "onetrace[crypto]"
 pip install -U onetrace-auto onetrace-explain</pre></div>
       </div>
     </article>
@@ -78,7 +78,7 @@ pip install -U onetrace-auto onetrace-explain</pre></div>
           <p><b>Smaller:</b> the Compare picker keeps each label with its select; a static export shows Compare disabled ("Needs a running console."); start-up progress reads cleanly in Windows PowerShell 5.1; a sub-agent's run link isn't read as a step's input; CSRF values are compared in constant time; the sign-in limit counts a rolling window.</p>
           <p class="note"><b>Known gaps:</b> a run killed while it records keeps onetrace's <code>.lock</code>, so it reaches a console only by upload. There is no identity provider: a signed-in person is always a viewer. Lint, format and type checks are not part of the release gate yet.</p>
         </div></details>
-        <div class="code"><div class="label"><span>Install</span><button class="copy" type="button">Copy</button></div><pre>pip install --upgrade onetrace-console "onetrace-explain[keyring]"</pre></div>
+        <div class="code"><div class="label"><span>Install</span><button class="copy" type="button">Copy</button></div><pre tabindex="0" role="region" aria-label="Code: pip install --upgrade onetrace-console &quot;onetrace" data-scroll-region>pip install --upgrade onetrace-console "onetrace-explain[keyring]"</pre></div>
         <p class="muted" style="font-size:15px"><a href="https://github.com/shamiksaharcciit-oss/onetrace-console/releases/tag/v0.7.0">Release notes</a> · <a href="https://github.com/shamiksaharcciit-oss/onetrace-console/blob/v0.7.0/CHANGELOG.md">Changelog</a> · <a href="/developers.html#model">Set up a model for Explain</a> · <a href="/faq.html">FAQ</a></p>
       </div>
     </article>
@@ -102,7 +102,7 @@ pip install -U onetrace-auto onetrace-explain</pre></div>
           <p><b>Include the kept text of outputs that differ:</b> a checkbox beside Send, off by default, shown by Show the packet before anything goes.</p>
           <p class="note"><b>Still set by hand:</b> Explain's model and key. The console's setup page shows the file it reads and whether the key's variable is set; you write the file and set the variable yourself. The console reads records up to format 0.3, so runs from onetrace 0.7 are not read yet.</p>
         </div></details>
-        <div class="code"><div class="label"><span>Install</span><button class="copy" type="button">Copy</button></div><pre>pip install --upgrade onetrace-console</pre></div>
+        <div class="code"><div class="label"><span>Install</span><button class="copy" type="button">Copy</button></div><pre tabindex="0" role="region" aria-label="Code: pip install --upgrade onetrace-console" data-scroll-region>pip install --upgrade onetrace-console</pre></div>
         <p class="muted" style="font-size:15px"><a href="https://github.com/shamiksaharcciit-oss/onetrace-console/releases/tag/v0.6.1">Release notes</a> · <a href="/developers.html#neighbours">Turn on neighbours</a> · <a href="/developers.html#model">Set up a model for Explain</a></p>
       </div>
     </article>
@@ -117,7 +117,7 @@ pip install -U onetrace-auto onetrace-explain</pre></div>
           <li><code>localize</code>'s help line reads "one run: first unclean stage; two runs: first difference and where it starts".</li>
           <li>The record format is unchanged at 0.4: a 0.7.0 verifier reads a 0.7.1 run as it reads a 0.7.0 run.</li>
         </ul>
-        <div class="code"><div class="label"><span>Install</span><button class="copy" type="button">Copy</button></div><pre>pip install -U "onetrace[crypto]"
+        <div class="code"><div class="label"><span>Install</span><button class="copy" type="button">Copy</button></div><pre tabindex="0" role="region" aria-label="Code: pip install -U &quot;onetrace[crypto]&quot;" data-scroll-region>pip install -U "onetrace[crypto]"
 pip install -U onetrace-auto</pre></div>
       </div>
     </article>
@@ -139,7 +139,7 @@ pip install -U onetrace-auto</pre></div>
           <p><b>The demo's app traces,</b> labelled as example data.</p>
           <p class="note warn"><b>Known issue:</b> just after Explain is pressed, the page that follows its progress can show an error naming the explanations folder once; reloading it reads correctly. The console reads records up to format 0.3, so runs from onetrace 0.7 are not read yet.</p>
         </div></details>
-        <div class="code"><div class="label"><span>Install</span><button class="copy" type="button">Copy</button></div><pre>pip install --upgrade onetrace-console</pre></div>
+        <div class="code"><div class="label"><span>Install</span><button class="copy" type="button">Copy</button></div><pre tabindex="0" role="region" aria-label="Code: pip install --upgrade onetrace-console" data-scroll-region>pip install --upgrade onetrace-console</pre></div>
         <p class="muted" style="font-size:15px"><a href="https://github.com/shamiksaharcciit-oss/onetrace-console/releases/tag/v0.6.0">Release notes</a> · <a href="https://demo.oneproof.dev/bisect-p10.html">The first run to leave the reference, on the live demo</a></p>
       </div>
     </article>
@@ -160,7 +160,7 @@ pip install -U onetrace-auto</pre></div>
           <p><b>Self-hosted vLLM capture</b> at L1, L2 and L3 writes the model-call record 1.1. L3 has not been run on a GPU.</p>
           <p class="note warn"><b>Upgrading:</b> the record format moves to 0.4. onetrace-console 0.5.1 and 0.6.0 pin onetrace 0.6.1, so install 0.7.0 in an environment of its own until a console release runs on it.</p>
         </div></details>
-        <div class="code"><div class="label"><span>Install</span><button class="copy" type="button">Copy</button></div><pre>pip install -U "onetrace[crypto]"
+        <div class="code"><div class="label"><span>Install</span><button class="copy" type="button">Copy</button></div><pre tabindex="0" role="region" aria-label="Code: pip install -U &quot;onetrace[crypto]&quot;" data-scroll-region>pip install -U "onetrace[crypto]"
 pip install onetrace-auto</pre></div>
       </div>
     </article>

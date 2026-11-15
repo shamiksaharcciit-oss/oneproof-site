@@ -38,7 +38,7 @@ this pipeline is that a framework is never required to produce a valid stage-rec
 package on PyPI, a <code>.tar.gz</code> file you download and unpack. In a terminal, in an empty folder, with
 your virtual environment active, run:</p>
 <!-- quickstart: run -->
-<div class="code"><pre><code>pip download onetrace==0.8.0 --no-binary :all: --no-deps
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: pip download onetrace==0.8.0 --no-binary :all: -" data-scroll-region><code>pip download onetrace==0.8.0 --no-binary :all: --no-deps
 tar -xzf onetrace-0.8.0.tar.gz
 cd onetrace-0.8.0
 </code></pre></div>
@@ -48,7 +48,7 @@ there. <code>tar</code> comes with current Windows, macOS and Linux; on Windows,
 <h2 id="running-it">Running it</h2>
 <p>It needs one package, <code>pypdf</code>, at the version its requirements file pins:</p>
 <!-- quickstart: run -->
-<div class="code"><pre><code>pip install -r examples/plain_python_control/requirements.txt
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: pip install -r examples/plain_python_control/req" data-scroll-region><code>pip install -r examples/plain_python_control/requirements.txt
 python examples/plain_python_control/pipeline.py OUT_DIR RUN_ID
 </code></pre></div>
 <p><code>OUT_DIR</code> is a new folder for the run's record, for example <code>runs/first</code>: a folder that already holds a run is refused. <code>RUN_ID</code> is a name you choose for the run, for example <code>first</code>.</p>

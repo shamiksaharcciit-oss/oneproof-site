@@ -24,10 +24,10 @@ console, and a reader verifies it on every read. The bucket <strong>verifies not
 naming the extra; a local destination needs none of it.</p>
 <h2 id="sending-a-run-to-a-bucket">Sending a run to a bucket</h2>
 <p>Name the destination with <code>ONETRACE_RUNS</code>, so a deployment turns it on without changing the code:</p>
-<div class="code"><pre><code>ONETRACE_RUNS=s3://my-bucket/runs  python pipeline.py
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: ONETRACE_RUNS=s3://my-bucket/runs  python pipeli" data-scroll-region><code>ONETRACE_RUNS=s3://my-bucket/runs  python pipeline.py
 </code></pre></div>
 <p>or on the run itself:</p>
-<div class="code"><pre><code class="language-python">@ot.run(runs=&quot;s3://my-bucket/runs&quot;)
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: @ot.run(runs=&quot;s3://my-bucket/runs&quot;)" data-scroll-region><code class="language-python">@ot.run(runs=&quot;s3://my-bucket/runs&quot;)
 def main():
     ...
 </code></pre></div>
@@ -38,7 +38,7 @@ that names the chain head: a reader sees a whole run or no run, never half of on
 checksum is set to the file's sha256 — the S3 checksum header where the endpoint stores one, else a
 <code>&lt;key&gt;.sha256</code> sidecar beside the object.</p>
 <p>The manifest gains a <code>sink</code> member saying whether the upload was delivered:</p>
-<div class="code"><pre><code class="language-json">&quot;sink&quot;: {&quot;delivered&quot;: &quot;true&quot;, &quot;objects&quot;: &quot;7&quot;}
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: &quot;sink&quot;: {&quot;delivered&quot;: &quot;true&quot;, &quot;objects&quot;: &quot;7&quot;}" data-scroll-region><code class="language-json">&quot;sink&quot;: {&quot;delivered&quot;: &quot;true&quot;, &quot;objects&quot;: &quot;7&quot;}
 </code></pre></div>
 <p>The <strong>bucket, the endpoint and the credentials are never recorded.</strong> The client reads its
 credentials from its own environment and credential files (the standard ones the S3 client uses),
@@ -53,18 +53,18 @@ whole folder.</p>
 <h2 id="when-the-upload-does-not-go-through">When the upload does not go through</h2>
 <p>A failed upload never loses the run: it is <strong>recorded, not silent.</strong> The failure is reported on
 stderr and in the manifest's <code>sink</code> member, and the local folder stays:</p>
-<div class="code"><pre><code class="language-json">&quot;sink&quot;: {&quot;delivered&quot;: &quot;false&quot;, &quot;objects&quot;: &quot;0&quot;, &quot;note&quot;: &quot;the run was not delivered&quot;,
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: &quot;sink&quot;: {&quot;delivered&quot;: &quot;false&quot;, &quot;objects&quot;: &quot;0&quot;, &quot;" data-scroll-region><code class="language-json">&quot;sink&quot;: {&quot;delivered&quot;: &quot;false&quot;, &quot;objects&quot;: &quot;0&quot;, &quot;note&quot;: &quot;the run was not delivered&quot;,
          &quot;reason&quot;: &quot;EndpointConnectionError&quot;}
 </code></pre></div>
 <p>Upload it later, from where it was recorded:</p>
-<div class="code"><pre><code>onetrace sink retry ./runs/&lt;run id&gt;
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace sink retry ./runs/&lt;run id&gt;" data-scroll-region><code>onetrace sink retry ./runs/&lt;run id&gt;
 </code></pre></div>
 <p><code>sink retry</code> reads the destination from a <code>.sink</code> file beside the folder (a local operational file,
 not part of the record and never uploaded), or takes <code>--to s3://bucket/prefix</code>. A delivered run's
 local copy stays unless <code>--sink-remove</code> is given.</p>
 <h2 id="reading-a-run-back">Reading a run back</h2>
 <p>Verify a run in the bucket as you would a local one:</p>
-<div class="code"><pre><code>onetrace sink verify s3://my-bucket/runs/&lt;run id&gt;
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace sink verify s3://my-bucket/runs/&lt;run id" data-scroll-region><code>onetrace sink verify s3://my-bucket/runs/&lt;run id&gt;
 </code></pre></div>
 <p>It fetches the run into a temporary folder, checks each object against its stored checksum or its
 <code>.sha256</code> sidecar, and runs the verifier over it, reporting as the verifier does. <code>onetrace-verify</code>

@@ -23,7 +23,7 @@ A later run is checked against it with <a href="verdicts.html"><code>onetrace ve
 word and the run its own. A reference is its own file, format <code>onetrace-reference/1</code>; it is never a
 receipt and never part of a run's chain.</p>
 <h2 id="making-one">Making one</h2>
-<div class="code"><pre><code>onetrace reference make RUN… --out FILE [--steps NODE …] [--mask FILE] [--sign FILE | --sign-env NAME]
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace reference make RUN… --out FILE [--steps" data-scroll-region><code>onetrace reference make RUN… --out FILE [--steps NODE …] [--mask FILE] [--sign FILE | --sign-env NAME]
 </code></pre></div>
 <ul>
 <li><code>RUN…</code> is one or more finished runs that verify. A run that is refused, or that the verifier
@@ -40,7 +40,7 @@ every step of the first run.</li>
 canonical bytes. <code>--sign FILE</code> or <code>--sign-env NAME</code> signs the seal with an Ed25519 key, the way a
 run's chain head is signed; a reader checks the signature as they check a run's.</li>
 </ul>
-<div class="code"><pre><code>onetrace reference show FILE
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace reference show FILE" data-scroll-region><code>onetrace reference show FILE
 </code></pre></div>
 <p>prints a reference as text: its seal, its signature, the runs it was made from, and per step the
 outputs, inputs, settings and timing range.</p>

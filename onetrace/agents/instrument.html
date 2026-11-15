@@ -39,12 +39,12 @@
 <ul>
 <li>Confirm Python ≥ 3.10 and that the project's tests pass <strong>before</strong> any change. Record the test command and its result. If the tests don't pass, stop and tell the human.</li>
 <li>Install: <code>pip install onetrace</code> (add it to the project's dependency file the way the project already does it: <code>pyproject.toml</code>, <code>requirements.txt</code>, lock file).</li>
-<li><strong>This needs onetrace 0.2.0 or later.</strong> Check which onetrace Python actually imports:<div class="code"><pre><code>python -c &quot;import onetrace, onetrace_verify; print(onetrace.__version__, onetrace.__file__)&quot;
+<li><strong>This needs onetrace 0.2.0 or later.</strong> Check which onetrace Python actually imports:<div class="code"><pre tabindex="0" role="region" aria-label="Code: python -c &quot;import onetrace, onetrace_verify; pri" data-scroll-region><code>python -c &quot;import onetrace, onetrace_verify; print(onetrace.__version__, onetrace.__file__)&quot;
 </code></pre></div>
 If the version is below 0.2.0, or the path isn't in the environment the project runs in, make a fresh virtual environment and install onetrace there.</li>
 <li>Run <code>onetrace doctor</code>. Fix what it reports before going on.</li>
 <li><strong>Your own code needs an installed distribution.</strong> <code>ot.pkg</code> reads the version of the package you name from its installed metadata. For a project that isn't installed, <code>ot.pkg</code> is refused when the stage is decorated, which for a stage at module level is when its module is imported (<code>package 'my-pipeline' is not installed, so its version can't be read</code>). For a project of scripts with no <code>pyproject.toml</code>, add a minimal one, then run <code>pip install -e .</code>, and tell the human you added it:<!-- not executed: a file to save, not a command; tests/test_agent_recipe_examples.py builds it -->
-<div class="code"><pre><code class="language-toml">[build-system]
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: [build-system]" data-scroll-region><code class="language-toml">[build-system]
 requires = [&quot;setuptools&gt;=77&quot;]
 build-backend = &quot;setuptools.build_meta&quot;
 
@@ -137,7 +137,7 @@ py-modules = []
 <li>A decorated stage must not call another decorated stage. Decorate the outer one or the inner ones, not both.</li>
 </ul>
 <h2 id="3-add-the-decorators">3. Add the decorators</h2>
-<div class="code"><pre><code class="language-python">import onetrace as ot
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: import onetrace as ot" data-scroll-region><code class="language-python">import onetrace as ot
 
 @ot.run(run_dir=&quot;runs/{run_id}&quot;)
 def answer_question(question: str) -&gt; str:
@@ -178,7 +178,7 @@ def generate(question: str, docs: list[str]) -&gt; str:
 </li>
 <li>
 <p><strong>A folder of documents:</strong> <code>files=</code> records each file by its name, so two files with the same name in different subfolders are refused when the stage is decorated. For a folder, record one digest over its files' sorted relative paths and bytes, with <code>ot.constant</code>:</p>
-<div class="code"><pre><code class="language-python">import hashlib
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: import hashlib" data-scroll-region><code class="language-python">import hashlib
 from pathlib import Path
 
 import onetrace as ot
@@ -201,7 +201,7 @@ def load(docs_dir: str) -&gt; list[str]:
 </li>
 <li>
 <p><strong>A step that is a method on an object, or that receives an SDK client holding a key</strong> (a retriever index's <code>search</code>, a function given <code>client</code>): don't decorate it. Add a <strong>thin wrapper</strong>: a small inner function that takes only plain values, uses the object or client from the enclosing scope, and is the decorated stage. The key never passes through a decorated function, and what the pipeline computes doesn't change. List the stages in <code>stages=[...]</code>, since they're decorated while the run is running:</p>
-<div class="code"><pre><code class="language-python">import onetrace as ot
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: import onetrace as ot" data-scroll-region><code class="language-python">import onetrace as ot
 
 MODEL = &quot;your-model-name&quot;
 
@@ -264,12 +264,12 @@ def answer(question: str) -&gt; str:
 <ol>
 <li>Run the project's test command. The same tests must pass as in step 0, with the same results. If anything differs, undo your change to that function and report it.</li>
 <li><strong>Use the real services.</strong> If a service the pipeline needs is down (a vector database, a model API), stop and tell the human. Never substitute stubs or mocks silently. A run made with stubs must say so in its run id, and it doesn't count as proof. If the human agrees to stub a model API, do it on the command line, with no mock code inside the pipeline: start a local fake endpoint, point the client library at it with its base-URL environment variable, and give the run a stub id, in one line:<!-- not executed: needs a fake endpoint listening on that port, and the project's own entry point -->
-<div class="code"><pre><code>ONETRACE_RUN_ID=stub-query-1 OPENAI_BASE_URL=http://127.0.0.1:8000/v1 python -m app &quot;a question&quot;
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: ONETRACE_RUN_ID=stub-query-1 OPENAI_BASE_URL=htt" data-scroll-region><code>ONETRACE_RUN_ID=stub-query-1 OPENAI_BASE_URL=http://127.0.0.1:8000/v1 python -m app &quot;a question&quot;
 </code></pre></div>
 <code>OPENAI_BASE_URL</code> is the <code>openai</code> package's variable; other client libraries name their own. Each run needs a new id: a run folder that already holds anything is refused, and <code>a:b</code> and <code>a-b</code> name the same folder.</li>
 <li>Run <strong>every run function in full</strong> (for a RAG pipeline, the whole ingest run <em>and</em> the whole query run, all stages), the way the project normally runs it or through the test that exercises it. A folder appears under <code>runs/</code> for each, and when each run closes it prints that folder and the command that verifies it, on stderr. A shortened demo run that skips stages doesn't count.</li>
 <li>Verify it:<!-- not executed: <run_id> stands for the folder your run wrote -->
-<div class="code"><pre><code>onetrace-verify --require-artifacts runs/&lt;run_id&gt;
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace-verify --require-artifacts runs/&lt;run_id" data-scroll-region><code>onetrace-verify --require-artifacts runs/&lt;run_id&gt;
 </code></pre></div>
 Exit code 0 means the record is intact. The verifier's first line, on stderr, says so (<code>record intact: …</code>), or names the first failing row (<code>record NOT intact: …</code>), and under it a <code>fix (…)</code> line for each failing row says what to change and which section of the errors page explains it. Don't set <code>ONETRACE_QUIET=1</code> while you check: it silences those lines. Anything else: read that row and its <code>fix (…)</code> line; the errors page explains each one. <code>onetrace doctor</code> checks the setup and says whether the most recent run verifies, not why a row failed. Then run <code>onetrace doctor --entrypoint &lt;the file holding the decorated run function&gt;</code>: it fails if the run was recorded through any other file. Fix the instrumentation, not the pipeline.</li>
 <li><strong>Run it a second time with nothing changed, and compare:</strong> <code>onetrace diff runs/&lt;first&gt; runs/&lt;second&gt;</code>. Every stage should read <code>same</code>, except stages that call a hosted model, or read a service that changes by itself.
@@ -310,7 +310,7 @@ Exit code 0 means the record is intact. The verifier's first line, on stderr, sa
 </li>
 <li>
 <p><strong>what changes the record can and can't explain.</strong> Don't report coverage as &quot;n of n stages&quot;: you chose the stages, so that number is always complete. Instead, list the likely changes and say, for each, whether a comparison of two runs would name the stage <strong>and</strong> the reason:</p>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Likely change, Explained?, Why or why not" data-scroll-region><table>
 <thead>
 <tr>
 <th>Likely change</th>

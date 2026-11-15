@@ -25,7 +25,7 @@
 <h2 id="your-pipeline">Your pipeline</h2>
 <p>A pipeline in two modules: <code>steps.py</code> finds passages, <code>app.py</code> answers from them. Save both.</p>
 <!-- quickstart: file steps.py -->
-<div class="code"><pre><code class="language-python">CORPUS = [
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: CORPUS = [" data-scroll-region><code class="language-python">CORPUS = [
     &quot;The warranty covers manufacturing defects for twelve months.&quot;,
     &quot;Shipping delays are handled by the courier, not the warranty.&quot;,
     &quot;Batteries have a separate six-month warranty.&quot;,
@@ -37,7 +37,7 @@ def retrieve(question: str) -&gt; list[str]:
     return sorted(CORPUS, key=lambda p: -len(words &amp; set(p.lower().rstrip(&quot;.&quot;).split())))[:2]
 </code></pre></div>
 <!-- quickstart: file app.py -->
-<div class="code"><pre><code class="language-python">from steps import retrieve
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: from steps import retrieve" data-scroll-region><code class="language-python">from steps import retrieve
 
 
 def answer(question: str, passages: list[str]) -&gt; str:
@@ -55,12 +55,12 @@ if __name__ == &quot;__main__&quot;:
 <div class="code"><pre><code>python app.py
 </code></pre></div>
 <!-- quickstart: output -->
-<div class="code"><pre><code>The warranty covers manufacturing defects for twelve months.
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: The warranty covers manufacturing defects for tw" data-scroll-region><code>The warranty covers manufacturing defects for twelve months.
 </code></pre></div>
 <h2 id="step-1-one-stage">Step 1: one stage</h2>
 <p>Add one import and two decorators to <code>app.py</code>, and change nothing else: <code>@ot.run</code> on the function that does the whole job once, and <code>@ot.stage</code> on one step.</p>
 <!-- quickstart: file app.py -->
-<div class="code"><pre><code class="language-python">import onetrace as ot
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: import onetrace as ot" data-scroll-region><code class="language-python">import onetrace as ot
 from steps import retrieve
 
 
@@ -82,7 +82,7 @@ if __name__ == &quot;__main__&quot;:
 <div class="code"><pre><code>python app.py
 </code></pre></div>
 <!-- quickstart: output -->
-<div class="code"><pre><code>The warranty covers manufacturing defects for twelve months.
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: The warranty covers manufacturing defects for tw" data-scroll-region><code>The warranty covers manufacturing defects for twelve months.
 </code></pre></div>
 <p>The run wrote a folder under <code>runs/</code>, named by its run id. <code>onetrace doctor</code> checks the installation and verifies the most recent run:</p>
 <!-- quickstart: run -->
@@ -106,7 +106,7 @@ if __name__ == &quot;__main__&quot;:
 <h2 id="step-2-the-other-stage-in-another-module">Step 2: the other stage, in another module</h2>
 <p>Decorate <code>retrieve</code> in <code>steps.py</code>:</p>
 <!-- quickstart: file steps.py -->
-<div class="code"><pre><code class="language-python">import onetrace as ot
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: import onetrace as ot" data-scroll-region><code class="language-python">import onetrace as ot
 
 CORPUS = [
     &quot;The warranty covers manufacturing defects for twelve months.&quot;,
@@ -122,7 +122,7 @@ def retrieve(question: str) -&gt; list[str]:
 </code></pre></div>
 <p>A run records the stages defined in its own module (<a href="manual.html#1617-otruns-defaults"><code>@ot.run</code>'s defaults</a> lists them all). <code>retrieve</code> is defined in another one, so list the run's stages, in order, on <code>@ot.run</code>. Without that list, the call to <code>retrieve</code> is refused, and the message names this fix. In <code>app.py</code>, change only the <code>@ot.run</code> line:</p>
 <!-- quickstart: file app.py -->
-<div class="code"><pre><code class="language-python">import onetrace as ot
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: import onetrace as ot" data-scroll-region><code class="language-python">import onetrace as ot
 from steps import retrieve
 
 
@@ -143,7 +143,7 @@ if __name__ == &quot;__main__&quot;:
 <div class="code"><pre><code>python app.py
 </code></pre></div>
 <!-- quickstart: output -->
-<div class="code"><pre><code>The warranty covers manufacturing defects for twelve months.
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: The warranty covers manufacturing defects for tw" data-scroll-region><code>The warranty covers manufacturing defects for twelve months.
 </code></pre></div>
 <!-- quickstart: run -->
 <div class="code"><pre><code>onetrace doctor
@@ -155,12 +155,12 @@ if __name__ == &quot;__main__&quot;:
 <p>Now <code>retrieve</code> has a receipt of its own. Its setting (<code>top_k</code>) is part of its instrument's recorded config, so a change to it shows as a changed config. <code>answer</code> records the passages as <code>retrieve</code>'s output: an edge from one stage to the next.</p>
 <p>When a run closes, onetrace prints two lines to stderr: the folder it wrote, and the command that verifies it (<a href="manual.html#1618-what-a-run-says-when-it-closes-onetrace_quiet1">what a run says when it closes</a>). <code>ONETRACE_QUIET=1</code> turns them off.</p>
 <!-- not executed: the run id differs on every run -->
-<div class="code"><pre><code>onetrace: run written to runs/&lt;run id&gt;
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace: run written to runs/&lt;run id&gt;" data-scroll-region><code>onetrace: run written to runs/&lt;run id&gt;
 next: onetrace-verify --require-artifacts runs/&lt;run id&gt;
 </code></pre></div>
 <p>That command verifies one run by name. In a terminal it looks like this, as onetrace-verify 0.8.0 reads it; onetrace-verify 0.6.1 reads one pass row fewer, <code>104 pass</code>. The verifier counts the close receipt as a stage, so this run of three steps reads <code>4 stages</code>. The first line is the verifier's summary, printed to stderr, so the rows on stdout stay exactly as the reference verifier prints them. When a row fails, it also prints to stderr, under the summary, a <code>fix (…)</code> line for each failing row: what to change, and the section of the errors page that explains it. <code>ONETRACE_QUIET=1</code> silences these stderr lines too, the summary and the fix lines alike:</p>
 <!-- not executed: the run id differs on every run -->
-<div class="code"><pre><code>$ onetrace-verify --require-artifacts runs/&lt;run id&gt;
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: $ onetrace-verify --require-artifacts runs/&lt;run " data-scroll-region><code>$ onetrace-verify --require-artifacts runs/&lt;run id&gt;
 record intact: 4 stages, 2 output files checked
 [PASS   ] receipts/01-intake.json: receipt format
 ...
@@ -168,23 +168,23 @@ record intact: 4 stages, 2 output files checked
 </code></pre></div>
 <p>To compare two runs:</p>
 <!-- not executed: each run id stands for a folder under runs/ -->
-<div class="code"><pre><code>onetrace diff runs/&lt;first run id&gt; runs/&lt;second run id&gt;
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace diff runs/&lt;first run id&gt; runs/&lt;second r" data-scroll-region><code>onetrace diff runs/&lt;first run id&gt; runs/&lt;second run id&gt;
 </code></pre></div>
 <h2 id="switch-it-off">Switch it off</h2>
 <p><code>ONETRACE_DISABLE=1</code> makes both decorators pass straight through: the functions run as they did before, and nothing is written.</p>
 <p>In a macOS or Linux shell:</p>
 <!-- quickstart: run os=posix -->
-<div class="code"><pre><code>ONETRACE_DISABLE=1 python app.py
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: ONETRACE_DISABLE=1 python app.py" data-scroll-region><code>ONETRACE_DISABLE=1 python app.py
 </code></pre></div>
 <!-- quickstart: output -->
-<div class="code"><pre><code>The warranty covers manufacturing defects for twelve months.
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: The warranty covers manufacturing defects for tw" data-scroll-region><code>The warranty covers manufacturing defects for twelve months.
 </code></pre></div>
 <p>In Windows PowerShell:</p>
 <!-- quickstart: run os=windows -->
-<div class="code"><pre><code>$env:ONETRACE_DISABLE = &quot;1&quot;; python app.py; Remove-Item Env:ONETRACE_DISABLE
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: $env:ONETRACE_DISABLE = &quot;1&quot;; python app.py; Remo" data-scroll-region><code>$env:ONETRACE_DISABLE = &quot;1&quot;; python app.py; Remove-Item Env:ONETRACE_DISABLE
 </code></pre></div>
 <!-- quickstart: output -->
-<div class="code"><pre><code>The warranty covers manufacturing defects for twelve months.
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: The warranty covers manufacturing defects for tw" data-scroll-region><code>The warranty covers manufacturing defects for twelve months.
 </code></pre></div>
 <h2 id="take-it-out">Take it out</h2>
 <p>Delete <code>import onetrace as ot</code> from both files, and the three decorator lines. What's left is the code under &quot;Your pipeline&quot;, and it runs as it did before. Your run folders stay under <code>runs/</code> until you delete them.</p>

@@ -22,7 +22,7 @@ resolved automatically — see the <a href="quickstart.html">quickstart</a>). A
 run or a receipt the verifier refuses is refused by the verb too; no comparison or check is
 attempted against something the verifier itself won't stand behind.</p>
 <h2 id="diff"><code>diff</code></h2>
-<div class="code"><pre><code>onetrace diff BASELINE CANDIDATE --out OUT_DIR
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace diff BASELINE CANDIDATE --out OUT_DIR" data-scroll-region><code>onetrace diff BASELINE CANDIDATE --out OUT_DIR
 </code></pre></div>
 <p>Compares two runs stage by stage and reports the <a href="verdicts.html">five verdicts</a> as a ladder, the
 first point of difference (if any), and annotations for anything about <em>how</em> a stage ran that
@@ -35,7 +35,7 @@ difference; every row it changes says so. See <a href="manual.html#release-noise
 (default 2) and at least <code>--slow-min-ms</code> more (default 1000). Timing is a view: it never changes a
 verdict, the exit code or any other part of the report. <code>localize</code> takes it too, with two runs.</p>
 <h2 id="localize"><code>localize</code></h2>
-<div class="code"><pre><code>onetrace localize RUN [CANDIDATE] --out OUT_DIR
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace localize RUN [CANDIDATE] --out OUT_DIR" data-scroll-region><code>onetrace localize RUN [CANDIDATE] --out OUT_DIR
 </code></pre></div>
 <p>With one run, finds the first unclean stage in it alone — <code>clean</code> if none, <code>located</code> at the
 first <code>COULD NOT CHECK</code> or refused stage otherwise. With two runs (<code>CANDIDATE</code> given), it's the
@@ -49,7 +49,7 @@ as an origin. See <a href="manual.html#one-outputs-path-localize---for">the manu
 digest, when a per-document stage's <code>outputs_root</code> differs and the question is <em>which</em> documents
 moved.</p>
 <h2 id="drift"><code>drift</code></h2>
-<div class="code"><pre><code>onetrace drift RUN RUN [RUN ...] [--against first|previous] --out OUT_DIR
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace drift RUN RUN [RUN ...] [--against firs" data-scroll-region><code>onetrace drift RUN RUN [RUN ...] [--against first|previous] --out OUT_DIR
 </code></pre></div>
 <p>Many runs of one pipeline, oldest first, side by side: each compared with the first (or, with
 <code>--against previous</code>, with the run before it) exactly as <code>diff</code> compares two, one column per
@@ -57,13 +57,13 @@ compared run and one row per node, each cell the verdict <code>diff</code> gave.
 first comparison, in run order, whose exit code isn't 0, or 0. <code>--mask</code> and <code>--durations</code> work as
 for <code>diff</code>; with <code>--durations</code>, every time slower than the run it was compared with is listed.</p>
 <h2 id="match"><code>match</code></h2>
-<div class="code"><pre><code>onetrace match RUN [--runs-root DIR] --out OUT_DIR
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace match RUN [--runs-root DIR] --out OUT_D" data-scroll-region><code>onetrace match RUN [--runs-root DIR] --out OUT_DIR
 </code></pre></div>
 <p>Lists the runs one level down in <code>DIR</code> (default: the folder holding <code>RUN</code>) given the same recorded
 inputs as <code>RUN</code>, each checked by the verifier, newest first. <code>diff</code> and <code>localize</code> point to it when
 two runs were given different inputs. See <a href="manual.html#runs-on-the-same-input-onetrace-match">the manual</a>.</p>
 <h2 id="reproduce"><code>reproduce</code></h2>
-<div class="code"><pre><code>onetrace reproduce RUN [STAGE] --runner RUNNER.json --out OUT_DIR [--allow-writes]
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace reproduce RUN [STAGE] --runner RUNNER.j" data-scroll-region><code>onetrace reproduce RUN [STAGE] --runner RUNNER.json --out OUT_DIR [--allow-writes]
 onetrace reproduce RUN --config-of REFERENCE_RUN --runner RUNNER.json --out OUT_DIR
 onetrace reproduce A --substitute STEP --from B --runner RUNNER.json --out OUT_DIR
 </code></pre></div>
@@ -95,7 +95,7 @@ difference. As for a twin, a step runs only where A's record and the code label 
 exits 3 and runs nothing. A counterfactual of a decorated run exits 4 even where every step after STEP
 matches B: the run's intake reads <code>COULD NOT CHECK</code>, as in any whole-run <code>reproduce</code>.</p>
 <h2 id="anchor"><code>anchor</code></h2>
-<div class="code"><pre><code>onetrace anchor RUN --source rfc3161 --tsa-url URL --tsa-cert CERT --tsa-root ROOT
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace anchor RUN --source rfc3161 --tsa-url U" data-scroll-region><code>onetrace anchor RUN --source rfc3161 --tsa-url URL --tsa-cert CERT --tsa-root ROOT
 onetrace anchor RUN --source opentimestamps --calendar URL [--calendar URL ...]
 onetrace anchor RUN --source opentimestamps --upgrade --headers HEADERS.json
 </code></pre></div>

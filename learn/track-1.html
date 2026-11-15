@@ -75,12 +75,12 @@
       <div class="stepx"><div>
         <h3>1.1 First run</h3>
         <p>Make a folder with a private Python space in it, and install onetrace with its signing and timestamp support (levels 1.7 and 1.8 need it):</p>
-        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre>mkdir onetrace-learn
+        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre tabindex="0" role="region" aria-label="Code: mkdir onetrace-learn" data-scroll-region>mkdir onetrace-learn
 cd onetrace-learn
 py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install &quot;onetrace[crypto]&quot;
-onetrace --version</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre>mkdir onetrace-learn
+onetrace --version</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre tabindex="0" role="region" aria-label="Code: mkdir onetrace-learn" data-scroll-region>mkdir onetrace-learn
 cd onetrace-learn
 python3 -m venv .venv
 source .venv/bin/activate
@@ -88,7 +88,7 @@ pip install &#x27;onetrace[crypto]&#x27;
 onetrace --version</pre></div></div>
         <p>The last line prints the version installed, <code>onetrace 0.7.1</code> at the time of writing; the levels were checked on 0.7.1, and earlier on 0.5.0 and 0.6.0. The console is not needed for this track. Every later command runs in this folder, with the virtual environment active. If you close the terminal, come back with <code>cd onetrace-learn</code> and the activate line.</p>
         <p>Create <code>app.py</code> with this in it: a retrieve stage and an answer stage, with a <code>TOP_K</code> setting recorded by name with <code>ot.constant</code>. It is the <a href="/get-started.html#example">Get started</a> example plus that one line.</p>
-        <pre>import sys
+        <pre tabindex="0" role="region" aria-label="Code: import sys" data-scroll-region>import sys
 import onetrace as ot
 
 DOCUMENTS = [
@@ -123,9 +123,9 @@ def main(question):
 if __name__ == &quot;__main__&quot;:
     main(&quot; &quot;.join(sys.argv[1:]) or &quot;How long do I have to request a refund?&quot;)</pre>
         <p>Record your first run with a fixed run id, so the level's folder has a known name, and check it:</p>
-        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre>$env:ONETRACE_RUN_ID = &quot;level-1&quot;
+        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre tabindex="0" role="region" aria-label="Code: $env:ONETRACE_RUN_ID = &quot;level-1&quot;" data-scroll-region>$env:ONETRACE_RUN_ID = &quot;level-1&quot;
 python app.py
-onetrace-verify --require-artifacts runs/level-1</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre>ONETRACE_RUN_ID=level-1 python app.py
+onetrace-verify --require-artifacts runs/level-1</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre tabindex="0" role="region" aria-label="Code: ONETRACE_RUN_ID=level-1 python app.py" data-scroll-region>ONETRACE_RUN_ID=level-1 python app.py
 onetrace-verify --require-artifacts runs/level-1</pre></div></div>
         <p><b>Pass when:</b> the last line reads <code>106 pass, 0 fail, 5 not-run  -&gt;  PASS</code>, and <code>runs/level-1/receipts/</code> holds four receipts: <code>01-intake.json</code> (the question going in), <code>02-retrieve.json</code>, <code>03-answer.json</code> and <code>04-onetrace-close.json</code> (the run's close). The five <code>NOT-RUN</code> lines name checks this record doesn't use (no anchor, no declared plan); they are not failures.</p>
         <p class="gs-note"><b>Badge:</b> first verified run. Keep <code>runs/level-1</code>.</p>
@@ -133,15 +133,15 @@ onetrace-verify --require-artifacts runs/level-1</pre></div></div>
       <div class="stepx"><div>
         <h3>1.2 Break it</h3>
         <p>Copy the level 1 folder, then open the copy's last receipt in a text editor:</p>
-        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre>Copy-Item -Recurse runs\level-1 runs\level-2
-notepad runs\level-2\receipts\03-answer.json</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre>cp -R runs/level-1 runs/level-2
+        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre tabindex="0" role="region" aria-label="Code: Copy-Item -Recurse runs\level-1 runs\level-2" data-scroll-region>Copy-Item -Recurse runs\level-1 runs\level-2
+notepad runs\level-2\receipts\03-answer.json</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre tabindex="0" role="region" aria-label="Code: cp -R runs/level-1 runs/level-2" data-scroll-region>cp -R runs/level-1 runs/level-2
 open -e runs/level-2/receipts/03-answer.json   # or any text editor</pre></div></div>
         <p>The receipt is one long line. Find <code>"outputs"</code>, and in its <code>digest</code> change the first character after <code>sha256:</code> to another hex digit (<code>f</code> to <code>e</code>, say). Save, then verify:</p>
-        <pre>onetrace-verify --require-artifacts runs/level-2</pre>
+        <pre tabindex="0" role="region" aria-label="Code: onetrace-verify --require-artifacts runs/level-2" data-scroll-region>onetrace-verify --require-artifacts runs/level-2</pre>
         <p><b>Pass when:</b> the first line reads <code>record NOT intact: receipts/03-answer.json: digest matches the manifest (3 failing rows)</code> and the summary ends <code>102 pass, 3 fail, 6 not-run  -&gt;  FAIL</code>. The three <code>[FAIL]</code> rows are: the receipt's digest no longer matches the manifest; the output file <code>return.json</code> no longer matches the digest the receipt now claims for it, with the expected and found digests printed; and the close receipt's link to it no longer matches. Each comes with a <code>fix</code> line that says how to restore it. You changed one character; the record says which file, which value, and that the chain no longer closes.</p>
         <p>Now the other half. Copy the original receipt back and verify again:</p>
-        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre>Copy-Item runs\level-1\receipts\03-answer.json runs\level-2\receipts\03-answer.json -Force
-onetrace-verify --require-artifacts runs/level-2</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre>cp runs/level-1/receipts/03-answer.json runs/level-2/receipts/03-answer.json
+        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre tabindex="0" role="region" aria-label="Code: Copy-Item runs\level-1\receipts\03-answer.json r" data-scroll-region>Copy-Item runs\level-1\receipts\03-answer.json runs\level-2\receipts\03-answer.json -Force
+onetrace-verify --require-artifacts runs/level-2</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre tabindex="0" role="region" aria-label="Code: cp runs/level-1/receipts/03-answer.json runs/lev" data-scroll-region>cp runs/level-1/receipts/03-answer.json runs/level-2/receipts/03-answer.json
 onetrace-verify --require-artifacts runs/level-2</pre></div></div>
         <p>It reads <code>-&gt; PASS</code> again. A record is bytes; the check is on the bytes.</p>
         <p class="gs-note"><b>Badge:</b> saw the chain hold. Keep the verifier's refusal as text, and <code>runs/level-2</code> restored.</p>
@@ -149,10 +149,10 @@ onetrace-verify --require-artifacts runs/level-2</pre></div></div>
       <div class="stepx"><div>
         <h3>1.3 Two runs</h3>
         <p>In <code>app.py</code>, change <code>TOP_K = 1</code> to <code>TOP_K = 2</code> and save. Record a second run and compare it with the first:</p>
-        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre>$env:ONETRACE_RUN_ID = &quot;level-3&quot;
+        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre tabindex="0" role="region" aria-label="Code: $env:ONETRACE_RUN_ID = &quot;level-3&quot;" data-scroll-region>$env:ONETRACE_RUN_ID = &quot;level-3&quot;
 python app.py
 onetrace localize runs/level-1 runs/level-3 --out r3
-echo $LASTEXITCODE</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre>ONETRACE_RUN_ID=level-3 python app.py
+echo $LASTEXITCODE</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre tabindex="0" role="region" aria-label="Code: ONETRACE_RUN_ID=level-3 python app.py" data-scroll-region>ONETRACE_RUN_ID=level-3 python app.py
 onetrace localize runs/level-1 runs/level-3 --out r3
 echo $?</pre></div></div>
         <p><b>Pass when:</b> the line after the two run names reads <code>localize: diverged</code>; the ladder reads <code>intake</code> <code>same</code>, <code>retrieve</code> <code>FIRST DIFFERENCE</code> and <code>answer</code> <code>reconverged</code>; under <code>retrieve</code> it lists <code>instrument config_digest differs</code>, <code>constant top_k differs</code> and <code>output return.json differs</code>; the <code>FIRST DIFFERENCE at node 'retrieve'</code> block names the instrument, its config and <code>constant top_k differs</code>; and the exit code is 1, which is what "the runs differ" looks like to a script. The instrument's name and version are unchanged; its config digest changed too, as <code>top_k</code> is also in its config: the same change, seen as a digest.</p>
@@ -169,14 +169,14 @@ echo $?</pre></div></div>
       <div class="stepx"><div>
         <h3>1.5 Noise</h3>
         <p>Set <code>TOP_K</code> back to <code>1</code> in <code>app.py</code>, save, and record the example once more:</p>
-        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre>$env:ONETRACE_RUN_ID = &quot;level-5&quot;
-python app.py</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre>ONETRACE_RUN_ID=level-5 python app.py</pre></div></div>
+        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre tabindex="0" role="region" aria-label="Code: $env:ONETRACE_RUN_ID = &quot;level-5&quot;" data-scroll-region>$env:ONETRACE_RUN_ID = &quot;level-5&quot;
+python app.py</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre tabindex="0" role="region" aria-label="Code: ONETRACE_RUN_ID=level-5 python app.py" data-scroll-region>ONETRACE_RUN_ID=level-5 python app.py</pre></div></div>
         <p>Nothing you control changed. Compare it with level 1, and ask onetrace which differences look like release noise (run ids, timestamps, paths, version settings) and could be masked:</p>
-        <pre>onetrace diff runs/level-1 runs/level-5
+        <pre tabindex="0" role="region" aria-label="Code: onetrace diff runs/level-1 runs/level-5" data-scroll-region>onetrace diff runs/level-1 runs/level-5
 onetrace mask suggest runs/level-1 runs/level-5</pre>
         <p>Save the suggestion as a mask file and compare again with it. In Windows PowerShell, <code>&gt;</code> writes UTF-16, which onetrace refuses; <code>Set-Content -Encoding ascii</code> writes the plain bytes it reads.</p>
-        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre>onetrace mask suggest runs/level-1 runs/level-5 --json | Set-Content -Encoding ascii mask.json
-onetrace diff runs/level-1 runs/level-5 --mask mask.json</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre>onetrace mask suggest runs/level-1 runs/level-5 --json &gt; mask.json
+        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre tabindex="0" role="region" aria-label="Code: onetrace mask suggest runs/level-1 runs/level-5 " data-scroll-region>onetrace mask suggest runs/level-1 runs/level-5 --json | Set-Content -Encoding ascii mask.json
+onetrace diff runs/level-1 runs/level-5 --mask mask.json</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre tabindex="0" role="region" aria-label="Code: onetrace mask suggest runs/level-1 runs/level-5 " data-scroll-region>onetrace mask suggest runs/level-1 runs/level-5 --json &gt; mask.json
 onetrace diff runs/level-1 runs/level-5 --mask mask.json</pre></div></div>
         <p><b>Pass when:</b> the first comparison reads <code>diff: identical</code> with all three stages <code>same</code>; <code>mask suggest</code> says there is nothing to suggest; <code>mask.json</code> holds <code>{"format": "onetrace-mask/0.1"}</code>, a mask with no rules; and the masked comparison reads <code>diff: identical</code>, exit 0. This example records no noise: its outputs hold no run id, time or path. On a pipeline whose outputs do, <code>mask suggest</code> lists each such value with where it was seen, and a comparison equal only once masked reads <code>identical after masking</code>. Read each suggested line before you save it: a version change can be a real difference, not noise.</p>
         <p class="gs-note"><b>Badge:</b> read a comparison for noise. Keep <code>runs/level-5</code> and <code>mask.json</code>.</p>
@@ -184,14 +184,14 @@ onetrace diff runs/level-1 runs/level-5 --mask mask.json</pre></div></div>
       <div class="stepx"><div>
         <h3>1.6 Keep an input, then erase it</h3>
         <p>Inputs are fingerprinted, not stored. Keeping one is a choice you make per input, in the decorator. Change the <code>retrieve</code> stage's decorator in <code>app.py</code> to end with <code>keep_inputs=["question"]</code>:</p>
-        <pre>@ot.stage(&quot;retrieve&quot;, instrument=ot.pkg(&quot;word-overlap&quot;, &quot;onetrace&quot;,
+        <pre tabindex="0" role="region" aria-label="Code: @ot.stage(&quot;retrieve&quot;, instrument=ot.pkg(&quot;word-ov" data-scroll-region>@ot.stage(&quot;retrieve&quot;, instrument=ot.pkg(&quot;word-overlap&quot;, &quot;onetrace&quot;,
                                          kind=&quot;retriever&quot;, config={&quot;top_k&quot;: TOP_K}), keep_inputs=[&quot;question&quot;])</pre>
         <p>Record and check the run, then erase the kept text and check again:</p>
-        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre>$env:ONETRACE_RUN_ID = &quot;level-6&quot;
+        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre tabindex="0" role="region" aria-label="Code: $env:ONETRACE_RUN_ID = &quot;level-6&quot;" data-scroll-region>$env:ONETRACE_RUN_ID = &quot;level-6&quot;
 python app.py
 onetrace-verify --require-artifacts runs/level-6
 Remove-Item -Recurse runs\level-6\inputs
-onetrace-verify --require-artifacts runs/level-6</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre>ONETRACE_RUN_ID=level-6 python app.py
+onetrace-verify --require-artifacts runs/level-6</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre tabindex="0" role="region" aria-label="Code: ONETRACE_RUN_ID=level-6 python app.py" data-scroll-region>ONETRACE_RUN_ID=level-6 python app.py
 onetrace-verify --require-artifacts runs/level-6
 rm -r runs/level-6/inputs
 onetrace-verify --require-artifacts runs/level-6</pre></div></div>
@@ -201,47 +201,47 @@ onetrace-verify --require-artifacts runs/level-6</pre></div></div>
       <div class="stepx"><div>
         <h3>1.7 Sign</h3>
         <p>Make a key once, in a folder of its own outside your project, then sign a copy of the level 1 run:</p>
-        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre>New-Item -ItemType Directory -Force $HOME\onetrace-keys | Out-Null
+        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre tabindex="0" role="region" aria-label="Code: New-Item -ItemType Directory -Force $HOME\onetra" data-scroll-region>New-Item -ItemType Directory -Force $HOME\onetrace-keys | Out-Null
 onetrace keygen --out $HOME\onetrace-keys\recorder.key
 Copy-Item -Recurse runs\level-1 runs\level-7
-onetrace sign runs/level-7 --key $HOME\onetrace-keys\recorder.key</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre>mkdir -p ~/onetrace-keys
+onetrace sign runs/level-7 --key $HOME\onetrace-keys\recorder.key</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre tabindex="0" role="region" aria-label="Code: mkdir -p ~/onetrace-keys" data-scroll-region>mkdir -p ~/onetrace-keys
 onetrace keygen --out ~/onetrace-keys/recorder.key
 cp -R runs/level-1 runs/level-7
 onetrace sign runs/level-7 --key ~/onetrace-keys/recorder.key</pre></div></div>
         <p><code>keygen</code> prints a <code>key_id</code> starting <code>sha256:</code>; it only names your key, so it is safe to share. The key file is the secret: never in a run folder, your project or git. If you already made a key in Get started, use it and skip <code>keygen</code>. Create <code>trust.json</code> in the project folder, with your own <code>key_id</code> pasted in:</p>
-        <pre>{&quot;format&quot;: &quot;onetrace-trust/0.1&quot;,
+        <pre tabindex="0" role="region" aria-label="Code: {&quot;format&quot;: &quot;onetrace-trust/0.1&quot;," data-scroll-region>{&quot;format&quot;: &quot;onetrace-trust/0.1&quot;,
  &quot;keys&quot;: [{&quot;key_id&quot;: &quot;sha256:PASTE-YOUR-KEY-ID-HERE&quot;, &quot;label&quot;: &quot;my laptop&quot;}]}</pre>
-        <pre>onetrace-verify --require-artifacts --trust trust.json runs/level-7</pre>
+        <pre tabindex="0" role="region" aria-label="Code: onetrace-verify --require-artifacts --trust trus" data-scroll-region>onetrace-verify --require-artifacts --trust trust.json runs/level-7</pre>
         <p><b>Pass when:</b> the signature line reads <code>[PASS   ]</code> … <code>signed by my laptop (sha256:…)</code> and the summary ends <code>-&gt; PASS</code>. Then change one character of the key id in <code>trust.json</code>, save, and verify again: the same signature now reads <code>[SIGNED-UNTRUSTED]</code> … <code>signer not on the reader's trust list</code>, and the run still passes. That is a reading, not a refusal: the signature is valid and shows the record is unchanged since signing, but your list no longer names the key. Put the id back. Your trust list is what says whose key it is.</p>
         <p class="gs-note"><b>Badge:</b> signed it. Keep <code>runs/level-7</code> and <code>trust.json</code>.</p>
       </div></div>
       <div class="stepx"><div>
         <h3>1.8 Timestamp (this level goes online)</h3>
         <p>This is the one level that sends anything: the run's fingerprint, to a public timestamp authority, which signs it with the time. Copy the signed level 7 run, fetch the authority's two certificate files, and anchor the copy:</p>
-        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre>Copy-Item -Recurse runs\level-7 runs\level-8
+        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre tabindex="0" role="region" aria-label="Code: Copy-Item -Recurse runs\level-7 runs\level-8" data-scroll-region>Copy-Item -Recurse runs\level-7 runs\level-8
 Invoke-WebRequest https://freetsa.org/files/tsa.crt -OutFile tsa.crt
 Invoke-WebRequest https://freetsa.org/files/cacert.pem -OutFile tsa-root.pem
 onetrace anchor runs/level-8 --source rfc3161 `
   --tsa-url https://freetsa.org/tsr `
-  --tsa-cert tsa.crt --tsa-root tsa-root.pem</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre>cp -R runs/level-7 runs/level-8
+  --tsa-cert tsa.crt --tsa-root tsa-root.pem</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre tabindex="0" role="region" aria-label="Code: cp -R runs/level-7 runs/level-8" data-scroll-region>cp -R runs/level-7 runs/level-8
 curl -o tsa.crt https://freetsa.org/files/tsa.crt
 curl -o tsa-root.pem https://freetsa.org/files/cacert.pem
 onetrace anchor runs/level-8 --source rfc3161 \
   --tsa-url https://freetsa.org/tsr \
   --tsa-cert tsa.crt --tsa-root tsa-root.pem</pre></div></div>
-        <pre>onetrace-verify --require-artifacts --trust trust.json --tsa-cert tsa.crt --tsa-root tsa-root.pem runs/level-8</pre>
+        <pre tabindex="0" role="region" aria-label="Code: onetrace-verify --require-artifacts --trust trus" data-scroll-region>onetrace-verify --require-artifacts --trust trust.json --tsa-cert tsa.crt --tsa-root tsa-root.pem runs/level-8</pre>
         <p><b>Pass when:</b> the check gains a line <code>[PASS   ] anchors/1.json: originality -- time-stamp token</code> … with the attested time, and ends <code>-&gt; PASS</code>. Verify once more without the two <code>--tsa</code> options: that line reads <code>[NOT-RUN]</code> and names the two options it needs, and the run still passes. The anchor can't be checked without the authority's certificates, and the verifier says so rather than guessing.</p>
         <p class="gs-note"><b>Badge:</b> committed to a time. Keep <code>runs/level-8</code> and the two certificate files.</p>
       </div></div>
       <div class="stepx"><div>
         <h3>1.9 Reproduce, and read what it can't check</h3>
         <p>A comparison says what differs between two runs. Reproduce asks another question: if the recorded code runs again, does it give the recorded outputs? It needs a runner file that says how to run your code. Create <code>runner.json</code>:</p>
-        <pre>{&quot;format&quot;: &quot;onetrace-runner/0.1&quot;,
+        <pre tabindex="0" role="region" aria-label="Code: {&quot;format&quot;: &quot;onetrace-runner/0.1&quot;," data-scroll-region>{&quot;format&quot;: &quot;onetrace-runner/0.1&quot;,
  &quot;code&quot;: &quot;app.py&quot;,
  &quot;argv&quot;: [&quot;{python}&quot;, &quot;-B&quot;, &quot;{code}&quot;, &quot;{out}&quot;],
  &quot;cwd&quot;: &quot;{code_dir}&quot;,
  &quot;timeout_seconds&quot;: &quot;600&quot;}</pre>
-        <pre>onetrace reproduce runs/level-5 --runner runner.json --out r9</pre>
+        <pre tabindex="0" role="region" aria-label="Code: onetrace reproduce runs/level-5 --runner runner." data-scroll-region>onetrace reproduce runs/level-5 --runner runner.json --out r9</pre>
         <p><b>Pass when:</b> every stage reads <code>COULD NOT CHECK</code> with its reason in brackets, and the command exits 4 (<code>echo $LASTEXITCODE</code>, or <code>echo $?</code>). With <code>app.py</code> as level 1.6 left it, the reason is an instrument mismatch: the code's digest is not the one the run recorded, so reproduce refuses to call it the same code. Undo the 1.6 change and run it again in a new terminal, where <code>ONETRACE_RUN_ID</code> is not set, and you get the next reason: this example writes its run under <code>runs/</code>, and takes its arguments as the question, so reproduce finds no run in the folder it handed over.</p>
         <p>That is the lesson: <code>COULD NOT CHECK</code> is never "close enough", and it always says what stopped it. Reproducing for real needs code that writes its run to the folder reproduce gives it, which the manual's reproduce section describes.</p>
         <p class="gs-note"><b>Badge:</b> read a reproduce report. Keep <code>r9/</code>.</p>

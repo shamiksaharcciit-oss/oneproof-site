@@ -24,7 +24,7 @@ never call a model and never read an explanation back. This page fixes the forma
 explanation (the console, a script) can rely on. Version 2, <code>0.2</code>: the two-run form below; the
 report-folder form and its packet, <code>0.1</code>, are unchanged.</p>
 <h2 id="the-command">The command</h2>
-<div class="code"><pre><code>onetrace-explain REPORT_DIR [--model PROVIDER:NAME] [--dry-run] [--include-text] [--redact NAME]... [--yes] [--out DIR]
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace-explain REPORT_DIR [--model PROVIDER:NA" data-scroll-region><code>onetrace-explain REPORT_DIR [--model PROVIDER:NAME] [--dry-run] [--include-text] [--redact NAME]... [--yes] [--out DIR]
 </code></pre></div>
 <p><code>REPORT_DIR</code> is a folder <code>onetrace diff</code> or <code>onetrace localize</code> wrote with <code>--out</code>. Exit codes are its
 own and say nothing about the runs: 0 an explanation or a dry run was written; 2 a usage error, or a
@@ -35,7 +35,7 @@ usable JSON. Never use it as a CI gate.</p>
 <p>The model is named in the <code>[model]</code> table of <code>~/.config/onetrace/explain.toml</code> (or the file
 <code>ONETRACE_EXPLAIN_CONFIG</code> names), or with <code>--model</code>. The key is never in that file. It is read at
 send time, from one of two places, as <code>key_source</code> says:</p>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: key_source, Where the key is read" data-scroll-region><table>
 <thead>
 <tr>
 <th><code>key_source</code></th>
@@ -53,7 +53,7 @@ send time, from one of two places, as <code>key_source</code> says:</p>
 </tr>
 </tbody>
 </table></div>
-<div class="code"><pre><code class="language-toml">[model]
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: [model]" data-scroll-region><code class="language-toml">[model]
 provider = &quot;anthropic&quot;
 name = &quot;&lt;model name&gt;&quot;
 key_source = &quot;keyring&quot;     # or leave it out and name key_env = &quot;ANTHROPIC_API_KEY&quot;
@@ -73,7 +73,7 @@ error's text is said by its type alone, and a model's reply holding it is not ke
 sha256 said in its place, with no explanation from it. Anyone who can run code as this user can read the
 key from the keychain, as from an environment variable.</p>
 <h2 id="two-runs-onetrace-explain-run_a-run_b-02">Two runs: <code>onetrace-explain RUN_A RUN_B</code> (0.2)</h2>
-<div class="code"><pre><code>onetrace-explain RUN_A RUN_B [--no-model] [--json] [--probes NAME,...] [--max-probes N] [--runs-root DIR]
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace-explain RUN_A RUN_B [--no-model] [--jso" data-scroll-region><code>onetrace-explain RUN_A RUN_B [--no-model] [--json] [--probes NAME,...] [--max-probes N] [--runs-root DIR]
                  [--mask FILE] [--model PROVIDER:NAME] [--yes] [--include-text] [--redact NAME]... [--out DIR]
 </code></pre></div>
 <p>It compares the two runs itself (<code>onetrace diff</code>, in this process) and prints four parts, in order.
@@ -100,7 +100,7 @@ A receipt with no label reads <code>effect not recorded</code>, never <code>unkn
 before format 0.4 reads so.</li>
 </ol>
 <h3 id="the-probes">The probes</h3>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Probe, Question, Needs" data-scroll-region><table>
 <thead>
 <tr>
 <th>Probe</th>
@@ -190,7 +190,7 @@ model is a fake one, which replies with a fixed file, <code>reply.json</code>. I
 word, and the post-check drops it. <code>tests/test_explain_02.py</code> runs this and compares it with the output below,
 line by line, the record's run id apart:</p>
 <!-- explain: worked pair, fixture data -->
-<div class="code"><pre><code>$ onetrace-explain runs/base runs/cand --model fake:reply.json --out out
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: $ onetrace-explain runs/base runs/cand --model f" data-scroll-region><code>$ onetrace-explain runs/base runs/cand --model fake:reply.json --out out
 What changed (checked from the records)
   First difference at answer
     load                     Same
@@ -225,7 +225,7 @@ and fourth parts, and sends nothing. <code>--json</code> prints the same four pa
 keys: <code>what_changed</code>, <code>evidence</code>, <code>what_may_have_happened</code>, <code>checks</code>.</p>
 <h2 id="the-evidence-packet-onetrace-explain-evidence01">The evidence packet, <code>onetrace-explain-evidence/0.1</code></h2>
 <p>One JSON object, its bytes sorted-key, no spaces, UTF-8, built the same from the same report:</p>
-<div class="code"><pre><code class="language-json">{&quot;format&quot;: &quot;onetrace-explain-evidence/0.1&quot;,
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: {&quot;format&quot;: &quot;onetrace-explain-evidence/0.1&quot;," data-scroll-region><code class="language-json">{&quot;format&quot;: &quot;onetrace-explain-evidence/0.1&quot;,
  &quot;report&quot;: {&quot;name&quot;: &quot;localize.json&quot;, &quot;sha256&quot;: &quot;sha256:…&quot;},
  &quot;runs&quot;: {&quot;baseline&quot;: {&quot;run_id&quot;: &quot;…&quot;, &quot;chain_head&quot;: &quot;sha256:…&quot;, &quot;format&quot;: &quot;stage-receipt-chain/0.3&quot;},
           &quot;candidate&quot;: {…}},
@@ -234,7 +234,7 @@ keys: <code>what_changed</code>, <code>evidence</code>, <code>what_may_have_happ
  &quot;kinds&quot;: [&quot;constant&quot;, &quot;for&quot;, &quot;input&quot;, …]}
 </code></pre></div>
 <p>Each item has an <code>id</code> (what a claim cites) and a <code>kind</code>:</p>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: kind, id, holds" data-scroll-region><table>
 <thead>
 <tr>
 <th>kind</th>
@@ -314,7 +314,7 @@ sha256, and sends nothing. The first send of a kind never sent to an endpoint be
 kinds and asks; <code>--yes</code> skips the question for scripts, the list is still printed.</p>
 <h2 id="the-reply-and-the-post-check">The reply, and the post-check</h2>
 <p>The model is asked for one JSON object:</p>
-<div class="code"><pre><code class="language-json">{&quot;claims&quot;: [{&quot;text&quot;: &quot;…&quot;, &quot;kind&quot;: &quot;lead&quot; | &quot;ruled out&quot; | &quot;note&quot;, &quot;cites&quot;: [&quot;&lt;item id&gt;&quot;, …]}],
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: {&quot;claims&quot;: [{&quot;text&quot;: &quot;…&quot;, &quot;kind&quot;: &quot;lead&quot; | &quot;rule" data-scroll-region><code class="language-json">{&quot;claims&quot;: [{&quot;text&quot;: &quot;…&quot;, &quot;kind&quot;: &quot;lead&quot; | &quot;ruled out&quot; | &quot;note&quot;, &quot;cites&quot;: [&quot;&lt;item id&gt;&quot;, …]}],
  &quot;checks&quot;: [{&quot;check&quot;: &quot;text&quot; | &quot;for&quot; | &quot;mask&quot; | &quot;reproduce&quot; | &quot;match&quot;, &quot;node&quot;: &quot;…&quot;, &quot;setting&quot;: &quot;…&quot;,
              &quot;run&quot;: &quot;baseline&quot; | &quot;candidate&quot;}]}
 </code></pre></div>

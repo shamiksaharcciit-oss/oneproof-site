@@ -25,7 +25,7 @@ needs are vendored as standard-library code (<code>onetrace.onedoor_ref</code>) 
 own published vectors.</p>
 <h2 id="declaring-the-gated-steps">Declaring the gated steps</h2>
 <p>A run declares which of its steps must be gated:</p>
-<div class="code"><pre><code class="language-python">@ot.run(stages=[&quot;approve_payment&quot;], gated_stages=[&quot;approve_payment&quot;])
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: @ot.run(stages=[&quot;approve_payment&quot;], gated_stages" data-scroll-region><code class="language-python">@ot.run(stages=[&quot;approve_payment&quot;], gated_stages=[&quot;approve_payment&quot;])
 def main():
     ...
 </code></pre></div>
@@ -34,7 +34,7 @@ declaration is written into the run's manifest. A gated step that records no dec
 the verifier names, not a silence. A step not declared gated may still cite a decision.</p>
 <h2 id="recording-the-decision-inside-the-step">Recording the decision inside the step</h2>
 <p>Inside a decorated step, after onedoor answers and before the action:</p>
-<div class="code"><pre><code class="language-python">ot.decision(ref, permit=None, action=None)
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: ot.decision(ref, permit=None, action=None)" data-scroll-region><code class="language-python">ot.decision(ref, permit=None, action=None)
 </code></pre></div>
 <ul>
 <li><code>ref</code>: the <code>onedoor-decision-ref/1</code> object onedoor returns (<code>request_id</code>, <code>decision_digest</code>,
@@ -53,7 +53,7 @@ receipts byte-identical to 0.4.0.</p>
 <h2 id="what-onetrace-verify-checks">What onetrace-verify checks</h2>
 <p>Five rows, each PASS, FAIL or NOT-RUN, never guessed. They appear only when a run declares gated
 stages or cites a decision; a run verified without any is read exactly as before.</p>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: row, PASS, FAIL" data-scroll-region><table>
 <thead>
 <tr>
 <th>row</th>
@@ -98,14 +98,14 @@ stages or cites a decision; a run verified without any is read exactly as before
 <p>The last row reuses onedoor's own five outcomes. With no export and no permit, the record can still
 show that a gated step cited a permitting decision; the rows that need more read NOT-RUN, so nothing
 reads as checked that was not.</p>
-<div class="code"><pre><code>onetrace-verify --decisions decisions.jsonl --permit-issuers issuers.json runs/&lt;run_id&gt;
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace-verify --decisions decisions.jsonl --pe" data-scroll-region><code>onetrace-verify --decisions decisions.jsonl --permit-issuers issuers.json runs/&lt;run_id&gt;
 </code></pre></div>
 <p>The permit issuer's Ed25519 public key is read from <code>--permit-issuers</code>, an <code>onedoor-issuer-trust/1</code>
 file, separate from the run-signing <code>--trust</code> file: the permit issuer is a different trust domain
 from the run's signer, and the <code>onetrace-trust/0.1</code> file carries key fingerprints, not public keys.
 The run-signing <code>--trust</code> file is never read for an issuer, and an issuer key is never read from the
 run. The file names each issuer and its 64-hex Ed25519 public key:</p>
-<div class="code"><pre><code class="language-json">{
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: {" data-scroll-region><code class="language-json">{
   &quot;format&quot;: &quot;onedoor-issuer-trust/1&quot;,
   &quot;issuers&quot;: [
     {&quot;issuer&quot;: &quot;https://onedoor.example/payments-issuer&quot;,

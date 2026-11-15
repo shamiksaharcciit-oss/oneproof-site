@@ -119,7 +119,7 @@ record formats sit outside it, as <code>design/format_04_members.md</code> says.
 <h3 id="the-steps-file-at-l1-l2-and-l3">The steps file at L1, L2 and L3</h3>
 <p><code>model_call.&lt;n&gt;.steps.json</code>, classed <code>model-generated</code>, as in 1.0: one JSON object, written
 canonically.</p>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Member, Type, L1" data-scroll-region><table>
 <thead>
 <tr>
 <th>Member</th>
@@ -198,7 +198,7 @@ both fingerprints are <code>not observed</code> (the fingerprints, above).</li>
 <h3 id="the-records-steps-members">The record's <code>steps.*</code> members</h3>
 <p>The record's <code>format</code> is <code>model-call-record/1.1</code> wherever these members are written. A 1.0 record
 holding one of them is outside its format.</p>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Member, State, Source" data-scroll-region><table>
 <thead>
 <tr>
 <th>Member</th>
@@ -400,10 +400,10 @@ output with no finish reason&quot;, above, is about a finished output only.</li>
 every request of the call before it submits any, and when one is not covered it refuses the whole
 call (<code>L3Refused</code>), naming each request and member in request order, each with its <code>fix:</code> line, and
 nothing runs:</p>
-<div class="code"><pre><code>L3 refused for request 2: SamplingParams.presence_penalty is 0.5; with it set, the digested row is not the row the token was chosen from
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: L3 refused for request 2: SamplingParams.presenc" data-scroll-region><code>L3 refused for request 2: SamplingParams.presence_penalty is 0.5; with it set, the digested row is not the row the token was chosen from
 fix: ask for L2 for this call, or leave presence_penalty at its default
 </code></pre></div>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: SamplingParams member, Covered when, Acts on the row" data-scroll-region><table>
 <thead>
 <tr>
 <th><code>SamplingParams</code> member</th>
@@ -450,7 +450,7 @@ fix: ask for L2 for this call, or leave presence_penalty at its default
 with <code>skip_tokenizer_init</code>; the adapter checks it all the same. Each request's record carries its own
 request's members, whether the call is given one <code>SamplingParams</code> or one per request.</p>
 <p><strong>The engine is checked too,</strong> before any request:</p>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Engine setting, Refused when, The line" data-scroll-region><table>
 <thead>
 <tr>
 <th>Engine setting</th>
@@ -590,7 +590,7 @@ order, with no copy, conversion or reordering. The empty input gives SHA-256 of 
 logits row is never empty, and the SDK refuses an empty row before it digests one. The output is the
 final digest as <strong>64 lowercase hexadecimal characters, with no prefix</strong>: everywhere else in a record,
 <code>sha256:&lt;hex&gt;</code> is the plain SHA-256 of the named bytes, and this digest is not.</p>
-<div class="code"><pre><code class="language-python">def tree512(m: bytes) -&gt; str:
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: def tree512(m: bytes) -&gt; str:" data-scroll-region><code class="language-python">def tree512(m: bytes) -&gt; str:
     while len(m) &gt; 512:
         m = b&quot;&quot;.join(hashlib.sha256(m[i:i + 512]).digest() for i in range(0, len(m), 512))
     return hashlib.sha256(m).hexdigest()
@@ -598,7 +598,7 @@ final digest as <strong>64 lowercase hexadecimal characters, with no prefix</str
 <p><strong>The method's test vectors.</strong> The byte strings have byte i = i mod 251. The row is 151,936 float32
 values, value i = float32(r.random() × 64 − 32) for <code>r = random.Random(20261030)</code>, packed
 little-endian. <code>tests/test_tree512.py</code> checks each, through the reference in <code>tests/tree512.py</code>.</p>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Input, sha256-tree-512/v0" data-scroll-region><table>
 <thead>
 <tr>
 <th>Input</th>

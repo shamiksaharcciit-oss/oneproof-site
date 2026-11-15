@@ -30,6 +30,7 @@
     /* the first column is nowrap for legibility on a desktop; on a phone that
        one cell was widening the page instead of the table. */
     td:first-child{white-space:normal} table{display:block;overflow-x:auto}}
+[data-scroll-region]:focus-visible{outline:2px solid var(--gold-text);outline-offset:3px;border-radius:2px}
 </style>
 <script data-goatcounter="https://shamik85.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -51,7 +52,7 @@ that is worth more if you can hold something in your hand and check it.</div>
 those has made you trust someone again, which is the problem this format exists to remove.</p>
 
 <h2>Three commands</h2>
-<pre>sha256sum receipts/*.json MANIFEST.json   <span class="c"># our digests, your tool</span>
+<pre tabindex="0" role="region" aria-label="Code: sha256sum receipts/*.json MANIFEST.json   # our " data-scroll-region>sha256sum receipts/*.json MANIFEST.json   <span class="c"># our digests, your tool</span>
 python3 canonicalize.py receipts/*.json   <span class="c"># is each file its own canonical form?</span>
 python3 verify.py MANIFEST.json           <span class="c"># the chain, offline</span></pre>
 <p>Or everything, including the rejection vectors: <code>./run_checks.sh</code>. Expect
@@ -73,7 +74,7 @@ requirements 5, 7, 9 and 11 were extended after an outside reading. <b>No requir
 <code>whatchanged.py</code> diffs states and will report nothing, which is the correct answer.</span></div>
 
 <h2>What is here</h2>
-<table><tr><td><code>README.md</code></td><td>Start here — what is in the package and the three commands</td></tr>
+<table tabindex="0" aria-label="Table: README.md	Start here — what is in the package an" data-scroll-region><tr><td><code>README.md</code></td><td>Start here — what is in the package and the three commands</td></tr>
 <tr><td><code>MANIFEST.json</code></td><td>The chain: four ordered digests and the chain head</td></tr>
 <tr><td><code>receipts/</code></td><td>01-retrieve · 02-rerank · 03-generate · 04-verify — read the third first; it records a refusal</td></tr>
 <tr><td><code>canonicalize.py</code></td><td>The canonical form, specified as ~40 lines of runnable code</td></tr>

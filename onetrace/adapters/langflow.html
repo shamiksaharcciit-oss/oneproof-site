@@ -19,7 +19,7 @@
 <h1 id="langflow">Langflow</h1>
 <p><code>examples/langflow_adapter/pipeline.py</code> — the same nine stages as the
 <a href="plain-python.html">plain-Python reference</a>, wired onto Langflow's own runtime wherever it has one:</p>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Stage, Langflow construct" data-scroll-region><table>
 <thead>
 <tr>
 <th>Stage</th>
@@ -60,7 +60,7 @@ other steps are plain Python or a substitute, as the table above says.</p>
 package on PyPI, a <code>.tar.gz</code> file you download and unpack. In a terminal, in an empty folder, with
 your virtual environment active, run:</p>
 <!-- quickstart: run -->
-<div class="code"><pre><code>pip download onetrace==0.8.0 --no-binary :all: --no-deps
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: pip download onetrace==0.8.0 --no-binary :all: -" data-scroll-region><code>pip download onetrace==0.8.0 --no-binary :all: --no-deps
 tar -xzf onetrace-0.8.0.tar.gz
 cd onetrace-0.8.0
 </code></pre></div>
@@ -72,7 +72,7 @@ there. <code>tar</code> comes with current Windows, macOS and Linux; on Windows,
 <code>examples/PIN_DISCIPLINE.md</code> for running more than one adapter's requirements in the same
 environment).</p>
 <!-- quickstart: run -->
-<div class="code"><pre><code>pip install -r examples/langflow_adapter/requirements.txt
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: pip install -r examples/langflow_adapter/require" data-scroll-region><code>pip install -r examples/langflow_adapter/requirements.txt
 python examples/langflow_adapter/pipeline.py OUT_DIR RUN_ID
 </code></pre></div>
 <p><code>OUT_DIR</code> is a new folder for the run's record, for example <code>runs/first</code>: a folder that already holds a run is refused. <code>RUN_ID</code> is a name you choose for the run, for example <code>first</code>.</p>

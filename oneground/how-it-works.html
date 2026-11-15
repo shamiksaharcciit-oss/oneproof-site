@@ -93,6 +93,7 @@
   footer .fine{font-size:13.5px;margin-top:14px}
   @media (max-width:640px){h1{font-size:33px} body{font-size:17px} .lede{font-size:19px} .pull{font-size:19px}
     .bignum .v{font-size:38px} .lab .headline{font-size:21px}}
+[data-scroll-region]:focus-visible{outline:2px solid var(--gold-text);outline-offset:3px;border-radius:2px}
 </style>
 <script data-goatcounter="https://shamik85.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -123,7 +124,7 @@ where a constraint could not be checked, the report says so instead of rounding.
 <h2><span class="n">01</span>The four commands</h2>
 
 <div class="cmds">
-<pre>oneground characterize   <span class="c"># exact right answers for your queries</span>
+<pre tabindex="0" role="region" aria-label="Code: oneground characterize   # exact right answers f" data-scroll-region>oneground characterize   <span class="c"># exact right answers for your queries</span>
 oneground simulate       <span class="c"># score every architecture against that truth</span>
 oneground verify         <span class="c"># the real engine under load -- the only latency</span>
 oneground report         <span class="c"># the verdict, and what was not measured</span></pre>
@@ -163,7 +164,7 @@ verdicts, which is the correct output for a run with nothing measured in it.</p>
 report</a>'s own summary, <code>{"options": 8, "meets": 0, "fails": 6, "couldnt_check": 2}</code>
 with <code>recommendation: null</code>:</p>
 
-<pre>8 option(s): 0 meets, 6 fails, 2 <span class="a">couldnt_check</span>
+<pre tabindex="0" role="region" aria-label="Code: 8 option(s): 0 meets, 6 fails, 2 couldnt_check" data-scroll-region>8 option(s): 0 meets, 6 fails, 2 <span class="a">couldnt_check</span>
 
 No option meets every constraint, so nothing is recommended.
 Recommending an option whose constraints could not all be checked
@@ -178,7 +179,7 @@ but not into a clean win. <b>This second block is from a run whose report is not
 so unlike the one above you cannot open it today; it is quoted because it is the honest other
 half of the same corpus:</p>
 
-<pre>8 option(s): 1 meets, 6 fails, 1 <span class="a">couldnt_check</span>
+<pre tabindex="0" role="region" aria-label="Code: 8 option(s): 1 meets, 6 fails, 1 couldnt_check" data-scroll-region>8 option(s): 1 meets, 6 fails, 1 <span class="a">couldnt_check</span>
 
 Recommended: single_node_hnsw[M=32,efConstruction=200,efSearch=128]
   indistinguishable on recall from: hash_sharded[M=32,efSearch=96,shards=3]
@@ -222,20 +223,20 @@ the same discipline as the refusal above, applied to a picture.</p>
 precondition, stated here because two of them are cheap and one is not:</p>
 
 <div class="cmds">
-<pre class="c"># 1. does this host serve the repository's bytes? every file, by digest
+<pre class="c" tabindex="0" role="region" aria-label="Code: # 1. does this host serve the repository&#x27;s bytes" data-scroll-region># 1. does this host serve the repository's bytes? every file, by digest
 #    needs: a clone. stdlib only, no install, no assets.</pre>
-<pre>python site/teaser/check_hosted.py https://oneproof.dev/oneground/lab</pre>
-<pre class="c"># 2. re-derive the lab's counters from base.bin, independently of the page
+<pre tabindex="0" role="region" aria-label="Code: python site/teaser/check_hosted.py https://onepr" data-scroll-region>python site/teaser/check_hosted.py https://oneproof.dev/oneground/lab</pre>
+<pre class="c" tabindex="0" role="region" aria-label="Code: # 2. re-derive the lab&#x27;s counters from base.bin," data-scroll-region># 2. re-derive the lab's counters from base.bin, independently of the page
 #    needs: a clone. stdlib only, no install, no assets.</pre>
-<pre>python site/teaser/verify_teaser_data.py</pre>
-<pre class="c"># 3. recompute a fixture's published values from the published data.
+<pre tabindex="0" role="region" aria-label="Code: python site/teaser/verify_teaser_data.py" data-scroll-region>python site/teaser/verify_teaser_data.py</pre>
+<pre class="c" tabindex="0" role="region" aria-label="Code: # 3. recompute a fixture&#x27;s published values from" data-scroll-region># 3. recompute a fixture's published values from the published data.
 #    needs: a clone of main, a Python 3.12 virtual environment, and the
 #    repository's own pinned requirements. the small fixture ships in the clone.
 #    run to completion twice on 16 September, by oneground and then
 #    independently on a second machine, with byte-identical digests. the
 #    output is printed beneath it, unedited. the environment line matters:
 #    without one, pip replaces packages in your system Python to meet the pins.</pre>
-<pre>git clone https://github.com/shamiksaharcciit-oss/oneground
+<pre tabindex="0" role="region" aria-label="Code: git clone https://github.com/shamiksaharcciit-os" data-scroll-region>git clone https://github.com/shamiksaharcciit-oss/oneground
 cd oneground
 pip install -r requirements.txt
 python -m oneground.cli fixture verify arxiv-smoke</pre>
@@ -247,7 +248,7 @@ digests byte for byte; the only change below is that one home-directory path is 
 documented location):</p>
 
 <div class="cmds">
-<pre class="out">python  C:\...\og-clone\.venv\Scripts\python.exe  (venv)
+<pre class="out" tabindex="0" role="region" aria-label="Code: python  C:\...\og-clone\.venv\Scripts\python.exe" data-scroll-region>python  C:\...\og-clone\.venv\Scripts\python.exe  (venv)
 fixture: arxiv-smoke
 directory: fixtures\arxiv-smoke
 manifest: MANIFEST.sha256 (11 files listed)

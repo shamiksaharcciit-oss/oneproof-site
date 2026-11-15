@@ -92,6 +92,7 @@
   footer .fine{font-size:13.5px;margin-top:14px}
   @media (max-width:640px){h1{font-size:33px} body{font-size:17px} .lede{font-size:19px} .pull{font-size:19px}
     .bignum .v{font-size:38px} .lab .headline{font-size:21px}}
+[data-scroll-region]:focus-visible{outline:2px solid var(--gold-text);outline-offset:3px;border-radius:2px}
 </style>
 <script data-goatcounter="https://shamik85.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -252,7 +253,7 @@ implements it today, so nothing on this page depends on it.</p>
 <p>Send your engineering lead this page. To <em>use</em> it, one command:</p>
 
 <div class="cmds">
-<pre>pip install oneground        <span class="c"># Python 3.12 or newer</span></pre>
+<pre tabindex="0" role="region" aria-label="Code: pip install oneground        # Python 3.12 or ne" data-scroll-region>pip install oneground        <span class="c"># Python 3.12 or newer</span></pre>
 </div>
 
 <p>To <em>check us</em> before you use it — which is the point of the project — clone the
@@ -260,8 +261,8 @@ repository and run this. It is standard library Python: no install, no account, 
 beyond the clone itself.</p>
 
 <div class="cmds">
-<pre class="c"># recompute the figures on the lab page from the data that page ships</pre>
-<pre>python site/teaser/verify_teaser_data.py</pre>
+<pre class="c" tabindex="0" role="region" aria-label="Code: # recompute the figures on the lab page from the" data-scroll-region># recompute the figures on the lab page from the data that page ships</pre>
+<pre tabindex="0" role="region" aria-label="Code: python site/teaser/verify_teaser_data.py" data-scroll-region>python site/teaser/verify_teaser_data.py</pre>
 </div>
 
 <p>It re-derives the numbers independently of the page and exits non-zero if any of them

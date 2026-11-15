@@ -93,6 +93,7 @@
     .bignum .v{font-size:38px} .lab .headline{font-size:21px}}
   .fig{border:1px solid var(--line);background:#1d1913;border-radius:4px;padding:10px;margin:8px 0 26px}
   .fig img{display:block;width:100%;height:auto;border-radius:2px}
+[data-scroll-region]:focus-visible{outline:2px solid var(--gold-text);outline-offset:3px;border-radius:2px}
 </style>
 <script data-goatcounter="https://shamik85.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -167,7 +168,7 @@ output format, and that part is real.</p></div>
 a note about whether the validation battery can even test it. <b>Nine have not been started.</b>
 That is not a confession — it is the point of publishing a register rather than a roadmap.</p>
 
-<div class="tbl"><table>
+<div class="tbl" tabindex="0" role="region" aria-label="Table: #, REQUIREMENT, STATE" data-scroll-region><table>
   <tr><th>#</th><th>requirement</th><th>state</th><th>can the battery test it?</th></tr>
   <tr><td>10</td><td>Content trust class</td><td><b>specified</b></td><td>testable</td></tr>
   <tr><td>11</td><td>Emission failure semantics</td><td><b>specified</b></td><td>testable</td></tr>
@@ -188,10 +189,10 @@ field in a file can be diffed.</p>
 rather than as a paragraph:</p>
 
 <div class="cmds">
-<pre class="c"># the register itself — every requirement, every state, machine-readable</pre>
-<pre>curl -s https://oneproof.dev/samples/watch/STATUS.json</pre>
-<pre class="c"># what changed since you last looked — it diffs STATES, not notes</pre>
-<pre>python watch/whatchanged.py old.json new.json</pre>
+<pre class="c" tabindex="0" role="region" aria-label="Code: # the register itself — every requirement, every" data-scroll-region># the register itself — every requirement, every state, machine-readable</pre>
+<pre tabindex="0" role="region" aria-label="Code: curl -s https://oneproof.dev/samples/watch/STATU" data-scroll-region>curl -s https://oneproof.dev/samples/watch/STATUS.json</pre>
+<pre class="c" tabindex="0" role="region" aria-label="Code: # what changed since you last looked — it diffs " data-scroll-region># what changed since you last looked — it diffs STATES, not notes</pre>
+<pre tabindex="0" role="region" aria-label="Code: python watch/whatchanged.py old.json new.json" data-scroll-region>python watch/whatchanged.py old.json new.json</pre>
 </div>
 
 <p>It diffs states rather than prose on purpose: a roadmap where the words get warmer while

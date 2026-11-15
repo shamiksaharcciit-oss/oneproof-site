@@ -57,7 +57,7 @@ recorded children differ from the other run's. Neither stage-inside-stage shape 
 <h3 id="a-stage-inside-a-stage-compared">A stage inside a stage, compared</h3>
 <p><code>plan</code> calls <code>price_lookup</code> inside its own stage. Record it twice, with two prices:</p>
 <!-- the stage-in-stage example -->
-<div class="code"><pre><code class="language-python"># order.py -- record it twice: python order.py 10, then python order.py 12
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: # order.py -- record it twice: python order.py 1" data-scroll-region><code class="language-python"># order.py -- record it twice: python order.py 10, then python order.py 12
 import sys
 
 import onetrace as ot
@@ -85,13 +85,13 @@ def main(item):
 
 main(&quot;widget&quot;)
 </code></pre></div>
-<div class="code"><pre><code>ONETRACE_RUN_ID=order-a python order.py 10
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: ONETRACE_RUN_ID=order-a python order.py 10" data-scroll-region><code>ONETRACE_RUN_ID=order-a python order.py 10
 ONETRACE_RUN_ID=order-b python order.py 12
 onetrace localize runs/order-a runs/order-b
 </code></pre></div>
 <p>The comparison, as <code>localize</code> prints it (exit 1, diverged):</p>
 <!-- localize output -->
-<div class="code"><pre><code class="language-text">localize: diverged
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: localize: diverged" data-scroll-region><code class="language-text">localize: diverged
 
 node            A     B     verdict
 --------------------------------------------------------------------
@@ -116,7 +116,7 @@ run recorded for it.</p>
 given but its manifest cannot be read (a damaged inner chain).</li>
 <li>NOT-RUN: no nested run was recorded, or no folder was given.</li>
 </ul>
-<div class="code"><pre><code>onetrace-verify --nested-run runs/&lt;inner_run_id&gt; runs/&lt;outer_run_id&gt;
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace-verify --nested-run runs/&lt;inner_run_id&gt;" data-scroll-region><code>onetrace-verify --nested-run runs/&lt;inner_run_id&gt; runs/&lt;outer_run_id&gt;
 </code></pre></div>
 <h2 id="what-this-does-not-claim">What this does not claim</h2>
 <ul>

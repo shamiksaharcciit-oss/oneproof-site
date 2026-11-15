@@ -101,27 +101,27 @@
     <div class="card" style="margin:6px 0 20px"><h3>Two ways to use it</h3><p><b>onedoor on its own:</b> every section except <a href="#onetrace">With onetrace</a> (section 6). Nothing else needs onetrace. <b>With onetrace:</b> add <a href="#onetrace">section 6</a>, which records each decision in a onetrace run and checks it.</p></div>
     <p class="sub">Python 3.12 or later. Nothing here needs the source repository. Step 2 copies the shipped payments examples: worked examples of the policy vocabulary, not a compliance artifact (read <code>PACK.md</code> beside the file in the installed package).</p>
 <p class="sub" style="margin-top:14px">First, a fresh virtual environment, so nothing goes into your system Python (recommended):</p>
-<pre>python -m venv .venv
+<pre tabindex="0" role="region" aria-label="Code: python -m venv .venv" data-scroll-region>python -m venv .venv
 source .venv/bin/activate        <span class="c"># Windows PowerShell: .venv\Scripts\Activate.ps1</span></pre>
 <p class="sub" style="margin-top:8px">On Windows, if PowerShell says running scripts is disabled, run <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>, answer Y, then run the activate line again.</p>
     <p class="sub" style="margin-top:14px">Then the four commands. In the first, <code>[service]</code> is the name of one of onedoor's optional extras: it adds what the HTTP decision service needs. Type it as shown, quotes included. Other extras work the same way, for example <code>onedoor[studio]</code>.</p>
-<pre>pip install "onedoor[service]"
+<pre tabindex="0" role="region" aria-label="Code: pip install &quot;onedoor[service]&quot;" data-scroll-region>pip install "onedoor[service]"
 python -c "import shutil; from onedoor import templates; shutil.copy(templates.PAYMENTS.policies_path, 'policies.yaml')"
 export ONEDOOR_DECIDE_KEYS=dev ONEDOOR_ADMIN_KEYS=root ONEDOOR_DB=onedoor.db ONEDOOR_POLICIES=policies.yaml
 python -m uvicorn onedoor.service.app:create_app --factory --host 127.0.0.1 --port 8099</pre>
     <p class="sub">On Windows PowerShell, the third line is <code>$env:ONEDOOR_DECIDE_KEYS="dev"; $env:ONEDOOR_ADMIN_KEYS="root"; $env:ONEDOOR_DB="onedoor.db"; $env:ONEDOOR_POLICIES="policies.yaml"</code>. <code>dev</code> and <code>root</code> are local example keys; choose your own anywhere else.</p>
     <p class="sub" style="margin-top:14px">Then, in another terminal, three requests:</p>
-<pre>curl -s localhost:8099/v1/health
+<pre tabindex="0" role="region" aria-label="Code: curl -s localhost:8099/v1/health" data-scroll-region>curl -s localhost:8099/v1/health
 curl -s -X POST localhost:8099/v1/decide -H "Authorization: Bearer dev" -H "Content-Type: application/json" \
   -d '{"request_id":"11111111-1111-1111-1111-111111111111","action_type":"payments.transfer","params":{"amount_eur":120.00,"destination_account":"acct-1"},"source":"llm","rationale":"pay supplier invoice"}'
 curl -s -X POST localhost:8099/v1/decide -H "Authorization: Bearer dev" -H "Content-Type: application/json" \
   -d '{"request_id":"22222222-2222-2222-2222-222222222222","action_type":"wire.anywhere","params":{},"source":"llm","rationale":"move funds"}'</pre>
-<pre class="od-out"><span class="n">{"status":"ok","kill_switch":false,"pending_intents":0}</span>
+<pre class="od-out" tabindex="0" role="region" aria-label="Code: {&quot;status&quot;:&quot;ok&quot;,&quot;kill_switch&quot;:false,&quot;pending_inte" data-scroll-region><span class="n">{"status":"ok","kill_switch":false,"pending_intents":0}</span>
 <span class="p">{"decision":"permitted","reason":"passed",</span>"detail":null,"effective_tier":2,...,"intent_audit_id":1,...}
 <span class="f">{"decision":"denied","reason":"default_deny",</span>"detail":"action type 'wire.anywhere' is declared by no policy, so it is refused; declare it in the policy set (at tier 3 to require a human's approval) to allow it",...}</pre>
     <p class="sub">The first decision is a permit: capped, reversible, and you now owe a report. The second is default-deny, with the refusal saying what would allow it. Amounts in <code>params</code> may be JSON numbers (<code>120.00</code>) or decimal strings (<code>"120.00"</code>).</p>
     <p class="sub" style="margin-top:14px">On Windows PowerShell 5.1, a JSON body with a space in it is split before curl sees it. Use <code>curl.exe</code> with <code>--%</code>, escape the inner quotes, and put each command alone on its line, for example:</p>
-<pre>curl.exe --% -s -X POST localhost:8099/v1/decide -H "Authorization: Bearer dev" -H "Content-Type: application/json" -d "{\"request_id\":\"11111111-1111-1111-1111-111111111111\",\"action_type\":\"payments.transfer\",\"params\":{\"amount_eur\":120.00,\"destination_account\":\"acct-1\"},\"source\":\"llm\",\"rationale\":\"pay supplier invoice\"}"</pre>
+<pre tabindex="0" role="region" aria-label="Code: curl.exe --% -s -X POST localhost:8099/v1/decide" data-scroll-region>curl.exe --% -s -X POST localhost:8099/v1/decide -H "Authorization: Bearer dev" -H "Content-Type: application/json" -d "{\"request_id\":\"11111111-1111-1111-1111-111111111111\",\"action_type\":\"payments.transfer\",\"params\":{\"amount_eur\":120.00,\"destination_account\":\"acct-1\"},\"source\":\"llm\",\"rationale\":\"pay supplier invoice\"}"</pre>
   </div>
 </section>
 
@@ -130,7 +130,7 @@ curl -s -X POST localhost:8099/v1/decide -H "Authorization: Bearer dev" -H "Cont
     <p class="kicker">1b · Library only</p>
     <h2 id="lib-title">The same checks in your own process, no service.</h2>
     <p class="sub">If your agent is Python, onedoor can run in-process: <code>pip install onedoor</code>, no extras. It decides and reserves the budget; you do the action; then you report what happened. This is the shipped transfer rule, run against onedoor 0.10.2.</p>
-<pre>from pathlib import Path
+<pre tabindex="0" role="region" aria-label="Code: from pathlib import Path" data-scroll-region>from pathlib import Path
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
@@ -174,7 +174,7 @@ print(pay("400.00", "acct-2"))</pre>
     <p class="kicker">1c · Configuration</p>
     <h2 id="cfg-title">The decision service is set by its environment.</h2>
     <p class="sub">Set these in the environment you start the service from.</p>
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Table: Variable, What it sets, If unset" data-scroll-region>
       <table>
         <thead><tr><th scope="col">Variable</th><th scope="col">What it sets</th><th scope="col">If unset</th></tr></thead>
         <tbody>
@@ -199,7 +199,7 @@ print(pay("400.00", "acct-2"))</pre>
     <p class="kicker">2 · A policy</p>
     <h2 id="pol-title">Policies are data, not code.</h2>
     <p class="sub">One entry per action type: its tier, bounds, caps, effects, how to undo it, and whether it rehearses first. Changing what is allowed never means changing the engine. This is the transfer rule from the shipped examples.</p>
-<pre>policies:
+<pre tabindex="0" role="region" aria-label="Code: policies:" data-scroll-region>policies:
   - action_type: payments.transfer
     tier: 2                              <span class="c"># runs without asking, up to its caps</span>
     dry_run: false
@@ -227,7 +227,7 @@ print(pay("400.00", "acct-2"))</pre>
     <p class="kicker">3 · Decide, act, report</p>
     <h2 id="loop-title">Ask first. Act only on a permit. Then say what happened.</h2>
     <p class="sub">A permitted decision carries an <code>intent_audit_id</code>: an obligation. Do the action, then report its outcome against that id. The report is what settles or releases the reserved budget.</p>
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Table: decision, What your code does" data-scroll-region>
       <table>
         <thead><tr><th scope="col"><code>decision</code></th><th scope="col">What your code does</th></tr></thead>
         <tbody>
@@ -238,7 +238,7 @@ print(pay("400.00", "acct-2"))</pre>
         </tbody>
       </table>
     </div>
-<pre>curl -s -X POST localhost:8099/v1/report -H "Authorization: Bearer dev" -H "Content-Type: application/json" \
+<pre tabindex="0" role="region" aria-label="Code: curl -s -X POST localhost:8099/v1/report -H &quot;Aut" data-scroll-region>curl -s -X POST localhost:8099/v1/report -H "Authorization: Bearer dev" -H "Content-Type: application/json" \
   -d '{"intent_audit_id":1,"outcome":"success","payload":{"transfer_id":"tx-1001"}}'</pre>
     <div class="table-wrap">
       <table>
@@ -252,7 +252,7 @@ print(pay("400.00", "acct-2"))</pre>
       </table>
     </div>
     <p class="sub">When a cap runs out, the denial says which counter and how much is left. From the same run, after a €120 transfer, a request for €400:</p>
-<pre class="od-out"><span class="f">{"decision":"denied","reason":"budget_exhausted","detail":"€/day cap 500 reached",</span>...,
+<pre class="od-out" tabindex="0" role="region" aria-label="Code: {&quot;decision&quot;:&quot;denied&quot;,&quot;reason&quot;:&quot;budget_exhausted&quot;" data-scroll-region><span class="f">{"decision":"denied","reason":"budget_exhausted","detail":"€/day cap 500 reached",</span>...,
  "budget":{"name":"payments.transfer.eur_day","dimension":"EUR","limit":"500","remaining":"380","window":"day","consumed":"120",...}}</pre>
   </div>
 </section>
@@ -262,13 +262,13 @@ print(pay("400.00", "acct-2"))</pre>
     <p class="kicker">4 · Approvals and the kill switch</p>
     <h2 id="ops-title">Operator acts live behind a different key.</h2>
     <p class="sub">Listing, approving, granting and denying approvals, and the kill switch, need an admin key (<code>ONEDOOR_ADMIN_KEYS</code>). Decide keys cannot reach them.</p>
-<pre>curl -s localhost:8099/v1/approvals -H "Authorization: Bearer root"
+<pre tabindex="0" role="region" aria-label="Code: curl -s localhost:8099/v1/approvals -H &quot;Authoriz" data-scroll-region>curl -s localhost:8099/v1/approvals -H "Authorization: Bearer root"
 curl -s -X POST localhost:8099/v1/approvals/1/approve -H "Authorization: Bearer root"   <span class="c"># either: approve and resume</span>
 curl -s -X POST localhost:8099/v1/approvals/1/grant   -H "Authorization: Bearer root"   <span class="c"># or: approve only; the proposer resumes later by reference</span>
 curl -s -X POST localhost:8099/v1/approvals/1/deny    -H "Authorization: Bearer root"   <span class="c"># or: deny</span>
 curl -s -X POST localhost:8099/v1/killswitch -H "Authorization: Bearer root" -H "Content-Type: application/json" -d '{"engaged":true}'</pre>
     <p class="sub">With the switch engaged, the same €40 transfer that was permitted a moment earlier:</p>
-<pre class="od-out"><span class="f">{"decision":"denied","reason":"kill_switch","detail":"kill switch engaged; not proposed",</span>...}</pre>
+<pre class="od-out" tabindex="0" role="region" aria-label="Code: {&quot;decision&quot;:&quot;denied&quot;,&quot;reason&quot;:&quot;kill_switch&quot;,&quot;det" data-scroll-region><span class="f">{"decision":"denied","reason":"kill_switch","detail":"kill switch engaged; not proposed",</span>...}</pre>
     <p class="sub">Releasing it reports whether the policy version changed while the door was shut (<code>policy_change_while_engaged</code>). Approve, grant and deny are alternatives: once one has acted, the others answer "not pending". In the shipped examples, <code>payouts.schedule</code> sets no <code>dry_run: false</code>, so approving it runs a rehearsal ("would have executed"), not a payout. A person cannot approve their own proposal, and an approval presented by reference can be used only by the caller that proposed the action. Set <code>ONEDOOR_APPROVAL_WEBHOOK</code> to send tier-3 proposals to a Slack-compatible webhook.</p>
   </div>
 </section>
@@ -277,7 +277,7 @@ curl -s -X POST localhost:8099/v1/killswitch -H "Authorization: Bearer root" -H 
   <div class="wrap">
     <p class="kicker">5 · The Studio</p>
     <h2 id="studio-title">Write, check and ratify policy in a browser, on your machine.</h2>
-<pre>pip install "onedoor[studio]"
+<pre tabindex="0" role="region" aria-label="Code: pip install &quot;onedoor[studio]&quot;" data-scroll-region>pip install "onedoor[studio]"
 python -m onedoor.studio --db onedoor.db --studio-db studio.db
 <span class="c"># then open http://127.0.0.1:8787</span></pre>
     <p class="sub"><code>--db</code> must name the same file the decision service uses: their defaults differ, and two different files give you a Studio that works and shows an empty world. <code>--studio-db</code> holds your drafts and stays separate. The Studio binds to loopback only and refuses any other address before it opens a socket.</p>
@@ -298,9 +298,9 @@ python -m onedoor.studio --db onedoor.db --studio-db studio.db
     <p class="kicker">6 · With onetrace (optional)</p>
     <h2 id="ot-title">Each gated step cites the decision that allowed it.</h2>
     <p class="sub">Set <code>ONEDOOR_ISSUER</code> to a name for your deployment and each decision that permits, denies or proposes carries a <code>decision_ref</code> (dry-runs and tier-0 reads carry none). Pass it to <code>ot.decision()</code> inside a step you declared as gated. Requires onetrace 0.5.0 or later; this was run with 0.7.0.</p>
-<pre>pip install onetrace                                         <span class="c"># in the same environment as onedoor; brings onetrace-verify</span>
+<pre tabindex="0" role="region" aria-label="Code: pip install onetrace                            " data-scroll-region>pip install onetrace                                         <span class="c"># in the same environment as onedoor; brings onetrace-verify</span>
 export ONEDOOR_ISSUER=https://payments.example/onedoor     <span class="c"># before starting the service</span></pre>
-<pre>import json, uuid, urllib.request
+<pre tabindex="0" role="region" aria-label="Code: import json, uuid, urllib.request" data-scroll-region>import json, uuid, urllib.request
 import onetrace as ot
 
 ONEDOOR = "http://127.0.0.1:8099"
@@ -330,10 +330,10 @@ def main(invoice, amount_eur):
 if __name__ == "__main__":
     main("INV-0001", 40.00)</pre>
     <p class="sub">Run it, export onedoor's ledger, and verify the run against the export:</p>
-<pre>python pay.py
+<pre tabindex="0" role="region" aria-label="Code: python pay.py" data-scroll-region>python pay.py
 python -m onedoor.export --store onedoor.db --out decisions.jsonl     <span class="c"># writes decisions.jsonl.sha256 beside it</span>
 onetrace-verify --require-artifacts --decisions decisions.jsonl runs/&lt;run id&gt;</pre>
-<pre class="od-out"><span class="p">[PASS   ]</span> decisions: gated steps cite a decision -- 1 gated step(s), each citing a decision
+<pre class="od-out" tabindex="0" role="region" aria-label="Code: [PASS   ] decisions: gated steps cite a decision" data-scroll-region><span class="p">[PASS   ]</span> decisions: gated steps cite a decision -- 1 gated step(s), each citing a decision
 <span class="p">[PASS   ]</span> decisions: references are well formed -- 1 reference(s), each a well-formed onedoor-decision-ref/1
 <span class="p">[PASS   ]</span> decisions: a step that acted cites a permitting decision -- 1 acting step(s), each citing a permitting decision
 <span class="n">[NOT-RUN]</span> decisions: the permit covers the recorded action -- no permit recorded
@@ -349,7 +349,7 @@ onetrace-verify --require-artifacts --decisions decisions.jsonl runs/&lt;run id&
   <div class="wrap">
     <p class="kicker">7 · Records and receipts</p>
     <h2 id="rec-title">Read the ledger without trusting the process that wrote it.</h2>
-<pre>python -m onedoor.export --store onedoor.db --out decisions.jsonl          <span class="c"># one JSON object per line, read-only</span>
+<pre tabindex="0" role="region" aria-label="Code: python -m onedoor.export --store onedoor.db --ou" data-scroll-region>python -m onedoor.export --store onedoor.db --out decisions.jsonl          <span class="c"># one JSON object per line, read-only</span>
 python -m onedoor.viewer --store onedoor.db --out oneview.html             <span class="c"># a static receipt page for a real store</span>
 python -m onedoor.viewer --demo-store demo.db --out oneview.html           <span class="c"># or a labelled sample, built by the real engine</span>
 pip install "onedoor[signed]"                                              <span class="c"># Ed25519 signatures over each row, off until you turn them on</span></pre>

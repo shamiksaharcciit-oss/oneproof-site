@@ -143,7 +143,7 @@ both runs' folders, it checks that the two agree. Every run the request reached 
 id where the whole request started, copied unchanged to every hop, so the runs that came from one request can be
 gathered without walking the links back one hop at a time.</p>
 <h3 id="what-a-caller-sends">What a caller sends</h3>
-<div class="code"><pre><code>onetrace-parent: 1.&lt;run&gt;.&lt;stage&gt;.&lt;head&gt;.&lt;origin&gt;
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace-parent: 1.&lt;run&gt;.&lt;stage&gt;.&lt;head&gt;.&lt;origin&gt;" data-scroll-region><code>onetrace-parent: 1.&lt;run&gt;.&lt;stage&gt;.&lt;head&gt;.&lt;origin&gt;
 </code></pre></div>
 <div class="table"><table>
 <thead>
@@ -177,7 +177,7 @@ gathered without walking the links back one hop at a time.</p>
 </table></div>
 <p>A run id holds <code>:</code> and <code>.</code>, and a node id may hold almost anything, so both go encoded; the separator <code>.</code> is not in
 the base64url alphabet. For run <code>r-1</code>, step <code>approve_payment#2</code>, head <code>ab…ab</code> (64 hex characters), on a first hop:</p>
-<div class="code"><pre><code>onetrace-parent: 1.ci0x.YXBwcm92ZV9wYXltZW50IzI.abab…abab.ci0x
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace-parent: 1.ci0x.YXBwcm92ZV9wYXltZW50IzI." data-scroll-region><code>onetrace-parent: 1.ci0x.YXBwcm92ZV9wYXltZW50IzI.abab…abab.ci0x
 </code></pre></div>
 <p><strong>The origin a run sends.</strong> A run sends the origin it was given, where its own <code>parent_link</code> holds one. A run nested
 in-process (onetrace 0.5's nesting: <code>parent_run</code> in its manifest, no <code>parent_link</code>) takes its in-process parent's
@@ -193,7 +193,7 @@ field value is at most 1024 bytes; a header that would be longer is left out.</p
 <p>A callee reads the header with <code>ot.incoming(headers)</code>, for <code>@ot.run(parent=…)</code> or <code>Recorder(parent=…)</code>, or through
 <code>ot.asgi(app)</code> or <code>ot.wsgi(app)</code>, which wrap an app. A hand-made <code>parent=</code> without an origin is refused, naming the
 field.</p>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Record, Member, Values" data-scroll-region><table>
 <thead>
 <tr>
 <th>Record</th>
@@ -238,14 +238,14 @@ a request.</strong></li>
 folder and no run id of the callee's.</li>
 </ul>
 <h3 id="what-the-callee-answers-and-what-the-caller-records">What the callee answers, and what the caller records</h3>
-<div class="code"><pre><code>onetrace-child: 1.&lt;run&gt;.&lt;head&gt;
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace-child: 1.&lt;run&gt;.&lt;head&gt;" data-scroll-region><code>onetrace-child: 1.&lt;run&gt;.&lt;head&gt;
 </code></pre></div>
 <p>The callee's run id and its chain head, in the same forms. The callee sets it when the response starts, and only on
 a request that sent <code>onetrace-parent</code>, so a run id is not given to every caller. A response's headers go out before a
 streamed body ends and before the callee's run closes, so <strong>the head a caller receives is usually an earlier receipt
 of the callee's, not its final head.</strong></p>
 <p>The caller records each call on the calling step, in call order, in <code>calls</code> (<code>ctx.child(headers)</code>, or a hook):</p>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: calls[].status, When" data-scroll-region><table>
 <thead>
 <tr>
 <th><code>calls[].status</code></th>
@@ -392,7 +392,7 @@ manifest's <code>parent_run</code>, <code>parent_stage</code> and <code>origin_r
 <p>Format 0.3 (written by onetrace 0.4.0, read in full by onetrace-verify 0.4.0) adds three members,
 each designed so that a verifier that doesn't know it reads the record the same or more strictly,
 never more loosely:</p>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Member, Where, What an earlier verifier reads" data-scroll-region><table>
 <thead>
 <tr>
 <th>Member</th>
@@ -482,7 +482,7 @@ not written:</p>
 <li>embedding record 1.0, <code>fingerprints[].quantity</code>: in a self-hosted record.</li>
 </ul>
 <h3 id="the-version-lines">The version lines</h3>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Version line, Before, Format 0.4" data-scroll-region><table>
 <thead>
 <tr>
 <th>Version line</th>
@@ -629,7 +629,7 @@ and <code>reproduce</code> set it aside before they compare, so the steps they c
 and without it, and the search for a first difference never lands on it. When one run closed and
 the other did not, or both closed with different endings, a comparison says so in a line of its
 own, before any step difference:</p>
-<div class="code"><pre><code>close: run A closed (exit); run B not closed, its record ends at answer
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: close: run A closed (exit); run B not closed, it" data-scroll-region><code>close: run A closed (exit); run B not closed, its record ends at answer
 </code></pre></div>
 <p>The line changes no verdict and no exit code. <code>onetrace reference make</code> leaves the close receipt
 out of a reference. Where a reference made earlier holds it as a step, <code>onetrace verdict</code> skips it
@@ -684,7 +684,7 @@ closes the run at its end.</p>
 onetrace keeps for its own, as the close receipt's are: every reader leaves <code>onetrace.</code> constants
 out of a step's settings, and a team's constant of that form is refused. So none of them ever reads
 as a setting that differs.</p>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Constant, Value, On" data-scroll-region><table>
 <thead>
 <tr>
 <th>Constant</th>
@@ -740,7 +740,7 @@ six: <code>declared on the stage</code>, <code>model call</code>, <code>model ca
 basis is beside the label, in <code>step.effect_basis</code>. A record holding any other basis is outside the format, and
 its row FAILs, naming the basis. For an auto-recorded step, onetrace-verify reads the label against what
 the producer documents for the step's library:</p>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Library, Value, Basis" data-scroll-region><table>
 <thead>
 <tr>
 <th>Library</th>
@@ -828,7 +828,7 @@ the stages the chain's last receipt declares.</p>
 <h3 id="every-member-format-04-adds">Every member format 0.4 adds</h3>
 <p>Every scalar is a string, and every member is optional: a record that does not hold one reads as a
 record written before 0.4 does.</p>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Record, Member, Values" data-scroll-region><table>
 <thead>
 <tr>
 <th>Record</th>
@@ -1159,7 +1159,7 @@ names its row of the table, then what in it is not written:</p>
 <li>receipt, <code>tokenizer_digest_method</code>: the member (no hook writes it).</li>
 </ul>
 <h3 id="the-version-lines-1">The version lines</h3>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Version line, Format 0.4, Format 0.5" data-scroll-region><table>
 <thead>
 <tr>
 <th>Version line</th>
@@ -1363,7 +1363,7 @@ it. <code>tokenizer_digest_method</code> says how the digest was made, not that 
 <code>langchain</code> or <code>langgraph</code> and no <code>target</code>. An auto-recorded run declares a fixed list of stage names, so two runs
 compare cleanly; a node's own name is an instance, not a stage name, its <code>&lt;n&gt;</code> counting from 1 within the name in the
 run:</p>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Stage, auto.call, Instance" data-scroll-region><table>
 <thead>
 <tr>
 <th>Stage</th>
@@ -1567,7 +1567,7 @@ A part named and taken is a value handed to the code through a parameter, not sh
 <h3 id="every-member-format-05-adds">Every member format 0.5 adds</h3>
 <p>Every scalar is a string, and every member is optional: a record that does not hold one reads as a record written
 before 0.5 does.</p>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Record, Member, Values" data-scroll-region><table>
 <thead>
 <tr>
 <th>Record</th>

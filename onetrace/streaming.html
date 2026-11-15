@@ -21,7 +21,7 @@
 in step by step while it is still going. Streaming <strong>shares the record as it grows; it is not the
 record.</strong></p>
 <h2 id="turning-it-on">Turning it on</h2>
-<div class="code"><pre><code class="language-python">@ot.run(stream_to=&quot;https://console.example/ingest&quot;)
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: @ot.run(stream_to=&quot;https://console.example/inges" data-scroll-region><code class="language-python">@ot.run(stream_to=&quot;https://console.example/ingest&quot;)
 def main():
     ...
 </code></pre></div>
@@ -38,7 +38,7 @@ which records the stream's outcome.</p>
 <p>A slow or dead endpoint never holds the run up. The receipt is written, the chain goes on, and the
 stream for that receipt is recorded as not delivered. When the run closes, the manifest says how
 many receipts were delivered and how many were not:</p>
-<div class="code"><pre><code class="language-json">&quot;stream&quot;: {&quot;delivered&quot;: &quot;3&quot;, &quot;not_delivered&quot;: &quot;2&quot;, &quot;note&quot;: &quot;the stream was not delivered&quot;}
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: &quot;stream&quot;: {&quot;delivered&quot;: &quot;3&quot;, &quot;not_delivered&quot;: &quot;2" data-scroll-region><code class="language-json">&quot;stream&quot;: {&quot;delivered&quot;: &quot;3&quot;, &quot;not_delivered&quot;: &quot;2&quot;, &quot;note&quot;: &quot;the stream was not delivered&quot;}
 </code></pre></div>
 <p>The endpoint URL is not recorded. A failed stream changes no receipt: the run records as before and
 verifies as before.</p>

@@ -91,6 +91,7 @@
   .three .k{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-text);padding-top:4px}
   .three .k b{display:block;font-family:var(--serif);font-size:19px;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:600;margin-top:2px}
   @media (max-width:640px){.three .row{grid-template-columns:1fr}}
+[data-scroll-region]:focus-visible{outline:2px solid var(--gold-text);outline-offset:3px;border-radius:2px}
 </style>
 <script data-goatcounter="https://shamik85.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -116,7 +117,7 @@
   <h2><span class="n">THE PICTURE</span>A typical AI system, with the evidence plane beside it</h2>
   <p>Left: the tools you already run, for the people who operate the system. Centre: the stack itself. Right: the receipts, for the person who was not in the room. The dotted line between the two planes is a pointer each way, so a trace can find its receipt and a receipt its trace.</p>
 
-  <div class="diagram">
+  <div class="diagram" tabindex="0" role="region" aria-label="Diagram: Where oneproof sits in a generic GenAI solution" data-scroll-region>
 <svg viewBox="0 90 1520 920" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Where oneproof sits in a generic GenAI solution">
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ab9b82"/></marker>

@@ -92,6 +92,7 @@
   footer .fine{font-size:13.5px;margin-top:14px}
   @media (max-width:640px){h1{font-size:33px} body{font-size:17px} .lede{font-size:19px} .pull{font-size:19px}
     .bignum .v{font-size:38px} .lab .headline{font-size:21px}}
+[data-scroll-region]:focus-visible{outline:2px solid var(--gold-text);outline-offset:3px;border-radius:2px}
 </style>
 <script data-goatcounter="https://shamik85.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -124,7 +125,7 @@
 
 <h2><span class="n">The incident</span>One question, two runs, three weeks apart</h2>
 
-<div class="tbl"><table>
+<div class="tbl" tabindex="0" role="region" aria-label="Table: BEFORE THE UPGRADE, AFTER" data-scroll-region><table>
   <tr><th>&nbsp;</th><th>before the upgrade</th><th>after</th></tr>
   <tr><td><b>What notice is required to terminate the agreement early?</b></td>
       <td><b>ninety days</b><br><span style="color:var(--dim);font-size:14.5px">taken from a passage the system retrieved and read</span></td>
@@ -195,7 +196,7 @@ point at it.</p>
 them. The same method was then run over <b>47,430 real SEC filings — 19,282,360,450 bytes</b>,
 with the same one-line change to how documents are cut. This is what it printed, unedited:</p>
 
-<pre>stage         baseline            candidate           verdict
+<pre tabindex="0" role="region" aria-label="Code: stage         baseline            candidate     " data-scroll-region>stage         baseline            candidate           verdict
 --------------------------------------------------------------------
 document in   0211c293efe0        0211c293efe0        <span class="g">same root</span>
 converted     0211c293efe0        0211c293efe0        <span class="g">same root</span>
@@ -256,7 +257,7 @@ and a rented Linux box with a different minor version of the numerical library �
 <p>Then the same test on a graphics card, over 300,000 passages, changing nothing but how many
 items were processed at a time:</p>
 
-<div class="tbl"><table>
+<div class="tbl" tabindex="0" role="region" aria-label="Table: WHAT CHANGED, LARGEST NUMERIC DIFFERENCE, SAME DOCUMENTS RETRIEVED?" data-scroll-region><table>
   <tr><th>what changed</th><th>largest numeric difference</th><th>same documents retrieved?</th><th>consequence</th></tr>
   <tr><td>nothing — run it twice</td><td><code>0</code></td><td>yes</td><td>reproduced exactly</td></tr>
   <tr><td>one item at a time</td><td><code>0.0000000596</code></td><td>yes</td><td>none</td></tr>

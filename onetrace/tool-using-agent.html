@@ -24,7 +24,7 @@ a stand-in model and an invented order table, so it runs with no network calls a
 then says what to decide for a real one.</p>
 <h2 id="the-example">The example</h2>
 <p>Save this as <code>agent.py</code>:</p>
-<div class="code"><pre><code class="language-python">import onetrace as ot
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: import onetrace as ot" data-scroll-region><code class="language-python">import onetrace as ot
 
 ORDERS = {&quot;A-100&quot;: &quot;shipped&quot;, &quot;A-101&quot;: &quot;waiting for stock&quot;}    # invented; your own system goes here
 
@@ -63,7 +63,7 @@ if __name__ == &quot;__main__&quot;:
     print(agent(&quot;Where is my order A-101?&quot;))
 </code></pre></div>
 <p>Run it and check the record:</p>
-<div class="code"><pre><code class="language-bash">python agent.py
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: python agent.py" data-scroll-region><code class="language-bash">python agent.py
 onetrace-verify --require-artifacts runs/&lt;run_id&gt;
 </code></pre></div>
 <p>The run folder holds four stages: <code>intake</code> (the question), <code>model#1</code>, <code>tool#1</code> and <code>model#2</code>.
@@ -92,7 +92,7 @@ API is <code>externally-sourced</code>.</li>
 </ul>
 <p>A tool that reads a file or a fetched page records it with its own class, through the running
 stage's context:</p>
-<div class="code"><pre><code class="language-python">from onetrace.emit import current_stage
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: from onetrace.emit import current_stage" data-scroll-region><code class="language-python">from onetrace.emit import current_stage
 
 @ot.stage(&quot;fetch&quot;, instrument=ot.pkg(&quot;fetch&quot;, &quot;onetrace&quot;, kind=&quot;tool&quot;), output_trust=&quot;externally-sourced&quot;)
 def fetch(path):

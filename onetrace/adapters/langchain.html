@@ -20,7 +20,7 @@
 <p><code>examples/langchain_adapter/pipeline.py</code> — the same nine stages as the
 <a href="plain-python.html">plain-Python reference</a>, wired onto real LangChain constructs wherever one
 exists for the job:</p>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Stage, LangChain construct" data-scroll-region><table>
 <thead>
 <tr>
 <th>Stage</th>
@@ -66,7 +66,7 @@ LangChain does.&quot;</p>
 its pydantic fields, including <code>id</code> (<code>lc_run--…</code>), which is different on every run: two identical
 runs then compare as different at that stage. Register an encoder before the run that leaves it out:</p>
 <!-- not executed: a snippet to add to your own pipeline, before its run -->
-<div class="code"><pre><code class="language-python">from langchain_core.messages import BaseMessage
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: from langchain_core.messages import BaseMessage" data-scroll-region><code class="language-python">from langchain_core.messages import BaseMessage
 ot.encoder(BaseMessage, lambda m: {&quot;type&quot;: m.type, &quot;content&quot;: m.content,
                                    &quot;tool_calls&quot;: getattr(m, &quot;tool_calls&quot;, [])})
 </code></pre></div>
@@ -81,7 +81,7 @@ records what it handed on.</p>
 package on PyPI, a <code>.tar.gz</code> file you download and unpack. In a terminal, in an empty folder, with
 your virtual environment active, run:</p>
 <!-- quickstart: run -->
-<div class="code"><pre><code>pip download onetrace==0.8.0 --no-binary :all: --no-deps
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: pip download onetrace==0.8.0 --no-binary :all: -" data-scroll-region><code>pip download onetrace==0.8.0 --no-binary :all: --no-deps
 tar -xzf onetrace-0.8.0.tar.gz
 cd onetrace-0.8.0
 </code></pre></div>
@@ -93,13 +93,13 @@ there. <code>tar</code> comes with current Windows, macOS and Linux; on Windows,
 pin conflicting <code>numpy</code> versions — install one adapter's requirements at a time, or use a
 dedicated virtual environment per adapter; see <code>examples/PIN_DISCIPLINE.md</code>).</p>
 <!-- quickstart: run -->
-<div class="code"><pre><code>pip install -r examples/langchain_adapter/requirements.txt
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: pip install -r examples/langchain_adapter/requir" data-scroll-region><code>pip install -r examples/langchain_adapter/requirements.txt
 python examples/langchain_adapter/pipeline.py OUT_DIR RUN_ID
 </code></pre></div>
 <p><code>OUT_DIR</code> is a new folder for the run's record, for example <code>runs/first</code>: a folder that already holds a run is refused. <code>RUN_ID</code> is a name you choose for the run, for example <code>first</code>.</p>
 <h2 id="keeping-chunk-text-keep_text">Keeping chunk text: <code>keep_text</code></h2>
 <!-- quickstart: run -->
-<div class="code"><pre><code>python examples/langchain_adapter/pipeline.py TEXT_OUT_DIR RUN_ID --keep-text
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: python examples/langchain_adapter/pipeline.py TE" data-scroll-region><code>python examples/langchain_adapter/pipeline.py TEXT_OUT_DIR RUN_ID --keep-text
 </code></pre></div>
 <p><code>TEXT_OUT_DIR</code> is another new folder: each run needs a folder of its own.</p>
 <p>or <code>main(out_dir, run_id, keep_text=True)</code> from Python. It is off by default.</p>

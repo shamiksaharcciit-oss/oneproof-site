@@ -68,6 +68,7 @@
   footer a{color:var(--gold-text)}
   .fine{font-size:13.5px;margin-top:14px}
   @media (max-width:640px){h1{font-size:34px} body{font-size:17px} .lede{font-size:19px}}
+[data-scroll-region]:focus-visible{outline:2px solid var(--gold-text);outline-offset:3px;border-radius:2px}
 </style>
 <script data-goatcounter="https://shamik85.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -118,7 +119,7 @@ like one.</p></div>
 record that lacks any of them. Nothing is inferred and nothing is defaulted: an absent field is
 absent.</p>
 
-<div class="tbl"><table>
+<div class="tbl" tabindex="0" role="region" aria-label="Table: FIELD, WHAT IT MUST CONTAIN" data-scroll-region><table>
 <tr><th>Field</th><th>What it must contain</th></tr>
 <tr><td><code>format</code></td><td>The format identifier, <code>stage-receipt/0.0-preview</code>. Names the algorithm and the canonical form for the whole record.</td></tr>
 <tr><td><code>run_id</code></td><td>Identifier of the run this stage belongs to. Every record in one chain shares it.</td></tr>
@@ -172,7 +173,7 @@ canonical form, in full:</p>
 <li><b>A record never contains its own digest.</b> A record cannot contain the proof of its own final state; the digest lives in the chain manifest and in the next record's <code>prev</code>.</li>
 </ol>
 
-<pre>import hashlib, json
+<pre tabindex="0" role="region" aria-label="Code: import hashlib, json" data-scroll-region>import hashlib, json
 
 def canonical(obj) -> bytes:
     <span class="c"># refuse any JSON number, refuse a self-digest, then:</span>
@@ -194,7 +195,7 @@ kind of thing a stage can touch.</p>
 
 <h3>R1 · File bytes — binary artifacts (PDF, image, wheel, model weights)</h3>
 <p>Hash the file exactly as stored. No transformation of any kind.</p>
-<pre>sha256sum FrameworkAgreement_2025.pdf            <span class="c"># Linux / macOS</span>
+<pre tabindex="0" role="region" aria-label="Code: sha256sum FrameworkAgreement_2025.pdf           " data-scroll-region>sha256sum FrameworkAgreement_2025.pdf            <span class="c"># Linux / macOS</span>
 certutil -hashfile file.pdf SHA256               <span class="c"># Windows</span>
 python -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" f.pdf</pre>
 
@@ -281,7 +282,7 @@ does not have is the defect this distinction exists to prevent.</p>
 <a href="/#doors">home-page diagram</a> — one worked example, not a required shape. The sample
 chain published beside this page is a four-stage subset of it.</p>
 
-<div class="tbl"><table>
+<div class="tbl" tabindex="0" role="region" aria-label="Table: STAGE, BEYOND THE ENVELOPE, THE RECORD MUST CARRY, RECIPES" data-scroll-region><table>
 <tr><th>Stage</th><th>Beyond the envelope, the record must carry</th><th>Recipes</th><th>Promise</th></tr>
 <tr><td><b>S0</b> Source custody</td><td>file digest, byte length, depositor, acquisition time</td><td>R1</td><td><span class="badge b-rec">receipt</span> — identity</td></tr>
 <tr><td><b>S1</b> Conversion</td><td>tool publicly obtainable at pinned version; in and out digests</td><td>R1 in → R2 out</td><td><span class="badge b-rec">receipt</span></td></tr>
@@ -325,7 +326,7 @@ conforming verifier, on any record marked <code>unanchored</code>, must emit <b>
 originality</b> with the reason stated. A verifier that lets a green chain imply originality is
 lying by omission. The reference verifier prints, for every unanchored sample:</p>
 
-<pre><span class="a">[NOT-RUN]</span> originality -- record is declared unanchored;
+<pre tabindex="0" role="region" aria-label="Code: [NOT-RUN] originality -- record is declared unan" data-scroll-region><span class="a">[NOT-RUN]</span> originality -- record is declared unanchored;
           this verifier can establish consistency, not originality</pre>
 
 <p>Anchoring, chaining, and signing are each <b>opt-in and off by default</b> in any
@@ -364,7 +365,7 @@ must be refused — are published at <a href="/samples/">oneproof.dev/samples/</
 (<b>11 September 2026</b>). Three commands check the whole thing:</p>
 
 <div class="cmds">
-<pre>sha256sum receipts/*.json MANIFEST.json   <span class="c"># our digests, your tool</span>
+<pre tabindex="0" role="region" aria-label="Code: sha256sum receipts/*.json MANIFEST.json   # our " data-scroll-region>sha256sum receipts/*.json MANIFEST.json   <span class="c"># our digests, your tool</span>
 python3 canonicalize.py receipts/*.json   <span class="c"># is each file its own canonical form?</span>
 python3 verify.py MANIFEST.json           <span class="c"># the chain, offline</span></pre>
 </div>

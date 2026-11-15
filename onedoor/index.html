@@ -141,7 +141,7 @@
     <p class="kicker">Four tiers</p>
     <h2 id="tiers-title">How much an action may do on its own.</h2>
     <p class="sub">Each policy puts an action type in one tier. New action types can start in dry-run: decided and recorded as "would have executed", with nothing done and no budget spent.</p>
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Table: Tier, Meaning, From the shipped payments examples" data-scroll-region>
       <table class="od-tiers">
         <thead><tr><th scope="col">Tier</th><th scope="col">Meaning</th><th scope="col">From the shipped payments examples</th></tr></thead>
         <tbody>
@@ -241,7 +241,7 @@
       <div class="card"><h3>Together</h3><p>A step marked as gated must cite a onedoor decision. The verifier fails a step that acted on a deny, or cited nothing, and matches each reference to a row of onedoor's export. <a href="/onedoor/developers.html#onetrace">Add onetrace</a>.</p></div>
     </div>
     <p style="margin-top:24px;color:var(--ink-2)">From a real run of onetrace 0.7.0 against onedoor 0.10.2's decision service, checked with <code>onetrace-verify --decisions</code>:</p>
-<pre class="od-out"><span class="p">[PASS   ]</span> decisions: gated steps cite a decision -- 1 gated step(s), each citing a decision
+<pre class="od-out" tabindex="0" role="region" aria-label="Code: [PASS   ] decisions: gated steps cite a decision" data-scroll-region><span class="p">[PASS   ]</span> decisions: gated steps cite a decision -- 1 gated step(s), each citing a decision
 <span class="p">[PASS   ]</span> decisions: references are well formed -- 1 reference(s), each a well-formed onedoor-decision-ref/1
 <span class="p">[PASS   ]</span> decisions: a step that acted cites a permitting decision -- 1 acting step(s), each citing a permitting decision
 <span class="n">[NOT-RUN]</span> decisions: the permit covers the recorded action -- no permit recorded

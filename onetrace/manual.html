@@ -72,13 +72,13 @@
 <hr />
 <h2 id="2-install">2. Install</h2>
 <p>Requirements: <strong>Python 3.10 or newer</strong>. The console (<code>onetrace-console</code>) needs Python 3.12 or later and pins the onetrace release it runs on (console 0.7.0: onetrace 0.7.1). With a newer onetrace, give the console an environment of its own until a console release supports it. Use a virtual environment.</p>
-<div class="code"><pre><code class="language-bash">python -m venv .venv
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: python -m venv .venv" data-scroll-region><code class="language-bash">python -m venv .venv
 # Windows PowerShell:  .\.venv\Scripts\Activate.ps1
 # macOS / Linux:       source .venv/bin/activate
 pip install onetrace
 </code></pre></div>
 <p>This installs two packages:</p>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Package, Import / command, Role" data-scroll-region><table>
 <thead>
 <tr>
 <th>Package</th>
@@ -100,10 +100,10 @@ pip install onetrace
 </tbody>
 </table></div>
 <p>Check the install:</p>
-<div class="code"><pre><code class="language-bash">python -c &quot;import onetrace; print(onetrace.__version__)&quot;   # 0.8.0
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: python -c &quot;import onetrace; print(onetrace.__ver" data-scroll-region><code class="language-bash">python -c &quot;import onetrace; print(onetrace.__version__)&quot;   # 0.8.0
 </code></pre></div>
 <p>To pin exactly what was published, take each file's sha256 from the <strong>Download files</strong> page of the project on PyPI and put it in a requirements file:</p>
-<div class="code"><pre><code>onetrace==0.4.0         --hash=sha256:&lt;from the PyPI page&gt;
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace==0.4.0         --hash=sha256:&lt;from the " data-scroll-region><code>onetrace==0.4.0         --hash=sha256:&lt;from the PyPI page&gt;
 onetrace-verify==0.4.0  --hash=sha256:&lt;from the PyPI page&gt;
 </code></pre></div>
 <p>Then install with <code>pip install --require-hashes -r requirements.txt</code>. The hashes can't be printed here, because this manual ships inside one of the files they describe.</p>
@@ -117,7 +117,7 @@ onetrace-verify==0.4.0  --hash=sha256:&lt;from the PyPI page&gt;
 <hr />
 <h2 id="3-five-minute-quickstart">3. Five-minute quickstart</h2>
 <p>Save as <code>demo.py</code>:</p>
-<div class="code"><pre><code class="language-python">import json, sys
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: import json, sys" data-scroll-region><code class="language-python">import json, sys
 from pathlib import Path
 from onetrace.emit import Instrument, Recorder
 
@@ -165,7 +165,7 @@ if __name__ == &quot;__main__&quot;:
     main(sys.argv[1], sys.argv[2])
 </code></pre></div>
 <p>Run it twice, verify one run, and compare the two:</p>
-<div class="code"><pre><code class="language-bash">python demo.py run_a run-a
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: python demo.py run_a run-a" data-scroll-region><code class="language-bash">python demo.py run_a run-a
 python demo.py run_b run-b
 onetrace-verify run_a          # ... &quot;56 pass, 0 fail, 2 not-run  -&gt;  PASS&quot;
 onetrace diff run_a run_b      # &quot;diff: identical&quot;, exit 0
@@ -229,7 +229,7 @@ onetrace diff run_a run_b      # &quot;diff: identical&quot;, exit 0
 <hr />
 <h2 id="5-integrating-onetrace-into-your-code-step-by-step">5. Integrating onetrace into your code, step by step</h2>
 <h3 id="51-create-one-recorder-per-run">5.1 Create one <code>Recorder</code> per run</h3>
-<div class="code"><pre><code class="language-python">from pathlib import Path
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: from pathlib import Path" data-scroll-region><code class="language-python">from pathlib import Path
 from onetrace.emit import Recorder
 
 rec = Recorder(
@@ -241,7 +241,7 @@ rec = Recorder(
     run_id=None,                       # optional; generated if omitted
 )
 </code></pre></div>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Argument, Required, Notes" data-scroll-region><table>
 <thead>
 <tr>
 <th>Argument</th>
@@ -309,7 +309,7 @@ rec = Recorder(
 </table></div>
 <h3 id="52-wrap-each-step-as-a-stage">5.2 Wrap each step as a stage</h3>
 <p>Use the decorator. onetrace passes a <strong>context</strong> (<code>ctx</code>) as the first argument. Your other arguments pass through unchanged, and your return value comes back to the caller.</p>
-<div class="code"><pre><code class="language-python">from onetrace.emit import Instrument
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: from onetrace.emit import Instrument" data-scroll-region><code class="language-python">from onetrace.emit import Instrument
 
 @rec.stage(&quot;chunk&quot;, Instrument(&quot;recursive-splitter&quot;, &quot;chunker&quot;, &quot;2.3.1&quot;,
                                {&quot;chunk_size&quot;: 900, &quot;overlap&quot;: 0}))
@@ -326,7 +326,7 @@ chunks_artifact = chunk(doc_artifact)
 <p><strong>Stages must run in the declared order.</strong> Calling <code>answer</code> before <code>retrieve</code> raises <code>EmissionRefused: stage 'answer' is not the next declared stage (expected retrieve)</code>.</p>
 <p>The same stage can be written without a decorator: <code>rec.run_stage(&quot;chunk&quot;, instrument, fn, *args)</code>.</p>
 <h3 id="53-describe-the-instrument-honestly">5.3 Describe the instrument honestly</h3>
-<div class="code"><pre><code class="language-python">Instrument(id, kind, version, config, rederivable=&quot;true&quot;, rederivable_note=None)
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: Instrument(id, kind, version, config, rederivabl" data-scroll-region><code class="language-python">Instrument(id, kind, version, config, rederivable=&quot;true&quot;, rederivable_note=None)
 </code></pre></div>
 <ul>
 <li><code>id</code>: your name for the tool, for example <code>&quot;gpt-4o-mini&quot;</code> or <code>&quot;recursive-splitter&quot;</code>.</li>
@@ -336,14 +336,14 @@ chunks_artifact = chunk(doc_artifact)
 <li><code>rederivable=&quot;false&quot;</code>: set this when re-running can't reproduce the output, for example a sampled LLM call. Explain why in <code>rederivable_note</code>.</li>
 </ul>
 <p>If you don't want to repeat instruments at every call site, declare them once:</p>
-<div class="code"><pre><code class="language-python">rec = Recorder(..., instruments={&quot;chunk&quot;: Instrument(...), &quot;answer&quot;: Instrument(...)})
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: rec = Recorder(..., instruments={&quot;chunk&quot;: Instru" data-scroll-region><code class="language-python">rec = Recorder(..., instruments={&quot;chunk&quot;: Instrument(...), &quot;answer&quot;: Instrument(...)})
 
 @rec.stage(&quot;chunk&quot;)          # no instrument here; it comes from the declaration
 def chunk(ctx, ...): ...
 </code></pre></div>
 <p>A run that declares instruments refuses a stage that brings its own, or one that has none declared.</p>
 <h3 id="54-inputs-everything-a-stage-reads-goes-through-ctx">5.4 Inputs: everything a stage reads goes through <code>ctx</code></h3>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Call, Use it for, Returns" data-scroll-region><table>
 <thead>
 <tr>
 <th>Call</th>
@@ -388,7 +388,7 @@ def chunk(ctx, ...): ...
 <p>A value passed to a decorated stage as an argument is recorded as its digest, never its text. A digest of a value that can be guessed (a short PIN, an email address, a key from a small set) can be matched by trying the guesses, so a digest is not a secret's protection: keep such values out of stage arguments, or declare them <code>secret</code>.</p>
 <p>Reads that bypass <code>ctx</code>, such as a direct <code>open()</code> or an HTTP call, aren't recorded. That's allowed, but the receipt won't mention them. Put anything that affects the output through <code>ctx</code>.</p>
 <h3 id="55-outputs">5.5 Outputs</h3>
-<div class="code"><pre><code class="language-python">art = ctx.write(&quot;report.pdf&quot;, pdf_bytes, &quot;application/pdf&quot;, trust_class=&quot;operator-authored&quot;)
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: art = ctx.write(&quot;report.pdf&quot;, pdf_bytes, &quot;applic" data-scroll-region><code class="language-python">art = ctx.write(&quot;report.pdf&quot;, pdf_bytes, &quot;application/pdf&quot;, trust_class=&quot;operator-authored&quot;)
 art = ctx.write_json(&quot;answer.json&quot;, obj, trust_class=&quot;model-generated&quot;)
 </code></pre></div>
 <ul>
@@ -409,7 +409,7 @@ other name is refused before anything is written.</li>
 <li>Once the stage has ended, <code>artifact.path</code> is the file's location relative to the run folder, for example <code>artifacts/01-retrieve/retrieved.json</code>.</li>
 </ul>
 <h3 id="56-constants-and-assertions">5.6 Constants and assertions</h3>
-<div class="code"><pre><code class="language-python">ctx.constant(&quot;top_k&quot;, 4)                   # a setting the stage ran under
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: ctx.constant(&quot;top_k&quot;, 4)                   # a s" data-scroll-region><code class="language-python">ctx.constant(&quot;top_k&quot;, 4)                   # a setting the stage ran under
 ctx.assertion(&quot;hits&quot;, 4)                   # a fact the stage states about its work
 </code></pre></div>
 <ul>
@@ -417,7 +417,7 @@ ctx.assertion(&quot;hits&quot;, 4)                   # a fact the stage states a
 <li><strong>A stage that makes assertions must declare at least one constant.</strong> Otherwise you'll get <code>EmissionRefused: ... assertions [...] declare no constant</code>. The rule exists so that no stated fact can depend on an unstated setting.</li>
 </ul>
 <h3 id="57-how-a-stage-ends">5.7 How a stage ends</h3>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Your function…, Receipt outcome, What your caller sees" data-scroll-region><table>
 <thead>
 <tr>
 <th>Your function…</th>
@@ -444,7 +444,7 @@ ctx.assertion(&quot;hits&quot;, 4)                   # a fact the stage states a
 </tbody>
 </table></div>
 <p>Use <code>Refusal</code> when your stage deliberately declines, for example a policy check fails or the input is empty:</p>
-<div class="code"><pre><code class="language-python">from onetrace.emit import Refusal
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: from onetrace.emit import Refusal" data-scroll-region><code class="language-python">from onetrace.emit import Refusal
 
 @rec.stage(&quot;answer&quot;, instr)
 def answer(ctx, hits_artifact):
@@ -462,18 +462,18 @@ def answer(ctx, hits_artifact):
 <p>Either way, the record never pretends: a missing receipt is written down as missing.</p>
 <h3 id="59-boundaries-and-gaps">5.9 Boundaries and gaps</h3>
 <p>A <strong>boundary</strong> says the record can't see past a point, for example a stage that calls a third-party system you can't instrument:</p>
-<div class="code"><pre><code class="language-python">rec = Recorder(..., boundaries=[{&quot;name&quot;: &quot;answer&quot;, &quot;kind&quot;: &quot;external service&quot;,
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: rec = Recorder(..., boundaries=[{&quot;name&quot;: &quot;answer" data-scroll-region><code class="language-python">rec = Recorder(..., boundaries=[{&quot;name&quot;: &quot;answer&quot;, &quot;kind&quot;: &quot;external service&quot;,
                                  &quot;note&quot;: &quot;vendor API; its implementation is not visible&quot;}])
 # or during the run:
 rec.boundary(&quot;answer&quot;, &quot;external service&quot;, &quot;vendor API; its implementation is not visible&quot;)
 </code></pre></div>
 <p>A <strong>gap</strong> records a receipt you know you failed to write:</p>
-<div class="code"><pre><code class="language-python">rec.gap(&quot;embed&quot;, &quot;embedding worker crashed before emitting&quot;)
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: rec.gap(&quot;embed&quot;, &quot;embedding worker crashed befor" data-scroll-region><code class="language-python">rec.gap(&quot;embed&quot;, &quot;embedding worker crashed before emitting&quot;)
 </code></pre></div>
 <p>Both must name a <strong>declared</strong> stage, and both make coverage <code>incomplete</code>. They exist so that a record can be honest about what it doesn't show.</p>
 <h3 id="510-closing-the-run-and-verifying-automatically">5.10 Closing the run, and verifying automatically</h3>
 <p><strong>Always call <code>rec.close()</code></strong> at the end, in a <code>finally:</code> block if stages may raise. It writes the run's close receipt (stage <code>onetrace.close</code>, the last in every run's chain; see <a href="format.html#format-04-every-run-ends-with-a-close-receipt">the record format</a>), then the final manifest, including any gaps or boundaries declared after the last receipt, and runs the verify hook if you configured one. <code>close(ended_by=...)</code> says how the run ended, as the close receipt records it: <code>&quot;exit&quot;</code> (the default), <code>&quot;SIGTERM&quot;</code>, or <code>&quot;unhandled exception: &lt;class&gt;&quot;</code>; <code>@ot.run</code> passes the class of an exception that left the run function. A run killed before <code>close()</code> holds no close receipt:</p>
-<div class="code"><pre><code class="language-python">from onetrace.verify_pin import VerifyPin
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: from onetrace.verify_pin import VerifyPin" data-scroll-region><code class="language-python">from onetrace.verify_pin import VerifyPin
 
 rec = Recorder(..., policy=&quot;fail-closed&quot;, verify_pin=VerifyPin())
 try:
@@ -494,7 +494,7 @@ finally:
 <li><strong>One process per run folder.</strong> The <code>.lock</code> file enforces it. Threads and asyncio tasks inside that process are fine, because emission is serialised inside the recorder.</li>
 <li><strong>Async stages:</strong></li>
 </ul>
-<div class="code"><pre><code class="language-python">async with rec.stage(&quot;answer&quot;, instr) as ctx:
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: async with rec.stage(&quot;answer&quot;, instr) as ctx:" data-scroll-region><code class="language-python">async with rec.stage(&quot;answer&quot;, instr) as ctx:
     hits = ctx.read_json(hits_artifact)
     ctx.constant(&quot;model&quot;, &quot;m-1&quot;)
     result = await call_model(hits)
@@ -503,7 +503,7 @@ finally:
 <hr />
 <h2 id="6-branching-pipelines-dags">6. Branching pipelines (DAGs)</h2>
 <p>If your pipeline fans out and back in, declare the approved edges between stage names, and run each instance with <code>run_node</code>:</p>
-<div class="code"><pre><code class="language-python">rec = Recorder(&quot;runs/dag-1&quot;, declared_stages=[&quot;load&quot;, &quot;normalise&quot;, &quot;merge&quot;],
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: rec = Recorder(&quot;runs/dag-1&quot;, declared_stages=[&quot;l" data-scroll-region><code class="language-python">rec = Recorder(&quot;runs/dag-1&quot;, declared_stages=[&quot;load&quot;, &quot;normalise&quot;, &quot;merge&quot;],
                manifest=Path(__file__), policy=&quot;fail-closed&quot;,
                declared_edges=[{&quot;from&quot;: &quot;load&quot;, &quot;to&quot;: &quot;normalise&quot;},
                                {&quot;from&quot;: &quot;normalise&quot;, &quot;to&quot;: &quot;merge&quot;}])
@@ -534,7 +534,7 @@ rec.close()
 </ul>
 <hr />
 <h2 id="7-what-a-run-folder-contains">7. What a run folder contains</h2>
-<div class="code"><pre><code>runs/run-a/
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: runs/run-a/" data-scroll-region><code>runs/run-a/
 ├── .lock                       one-process guard (leave it)
 ├── MANIFEST.json               the chain: receipt digests in order, and chain_head
 ├── receipts/
@@ -548,7 +548,7 @@ rec.close()
 <p>The files you pass to <code>read_external</code> stay where they are. The quickstart writes <code>corpus.json</code> into the run folder only for convenience.</p>
 <p><strong>What a run folder stores.</strong> Outputs are kept: a run folder holds each stage's outputs, which can include documents, prompts and answers. Inputs are fingerprinted, not stored: a receipt records an input's digest, length and trust class, never its bytes. So treat run folders like logs that may contain sensitive data.</p>
 <p>A receipt, abridged:</p>
-<div class="code"><pre><code class="language-json">{&quot;format&quot;: &quot;stage-receipt/0.2&quot;,
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: {&quot;format&quot;: &quot;stage-receipt/0.2&quot;," data-scroll-region><code class="language-json">{&quot;format&quot;: &quot;stage-receipt/0.2&quot;,
  &quot;stage&quot;: {&quot;index&quot;: &quot;2&quot;, &quot;name&quot;: &quot;answer&quot;},
  &quot;instrument&quot;: {&quot;id&quot;: &quot;extractive&quot;, &quot;kind&quot;: &quot;answerer&quot;, &quot;version&quot;: &quot;1.0.0&quot;,
                 &quot;config_digest&quot;: &quot;sha256:…&quot;, &quot;manifest_digest&quot;: &quot;sha256:…&quot;, &quot;rederivable&quot;: &quot;true&quot;},
@@ -565,7 +565,7 @@ rec.close()
 <hr />
 <h2 id="8-verifying-a-run">8. Verifying a run</h2>
 <h3 id="81-onetrace-verify">8.1 <code>onetrace-verify</code></h3>
-<div class="code"><pre><code class="language-bash">onetrace-verify runs/run-a            # a run folder, or a path to MANIFEST.json
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace-verify runs/run-a            # a run fo" data-scroll-region><code class="language-bash">onetrace-verify runs/run-a            # a run folder, or a path to MANIFEST.json
 onetrace-verify --help                # usage
 onetrace-verify --version             # 0.4.0
 onetrace-verify --require-artifacts runs/run-a   # also FAIL if the output files can&#x27;t be checked
@@ -608,7 +608,7 @@ and have no gates, so a run would pass them unchecked: in CI, pin <code>onetrace
 the text rows use. The exit code is the same either way: <code>--json</code> changes only how the result
 is printed, not what is checked.</p>
 <p>It prints one row per check: each receipt's own format, canonical bytes, required members, digests matching the manifest, <code>prev</code> links, stage order, coverage, the chain head, and — when it can recognise the run's own <code>artifacts/&lt;stage&gt;/&lt;output&gt;</code> layout — every output file against the digest its receipt recorded (section 8.3). It ends with a summary:</p>
-<div class="code"><pre><code>56 pass, 0 fail, 2 not-run  -&gt;  PASS
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: 56 pass, 0 fail, 2 not-run  -&gt;  PASS" data-scroll-region><code>56 pass, 0 fail, 2 not-run  -&gt;  PASS
 </code></pre></div>
 <div class="table"><table>
 <thead>
@@ -637,7 +637,7 @@ is printed, not what is checked.</p>
 <p>A missing, unreadable or malformed file the manifest names — a removed receipt, a truncated write, a directory where a file should be — gives a <code>[FAIL]</code> row naming it, never a Python traceback (fixed in 0.1.1; section 14).</p>
 <h3 id="82-what-tampering-looks-like">8.2 What tampering looks like</h3>
 <p>Edit a receipt and the verifier fails it, and the chain head:</p>
-<div class="code"><pre><code>[FAIL   ] receipts/02-answer.json: digest matches the manifest
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: [FAIL   ] receipts/02-answer.json: digest matche" data-scroll-region><code>[FAIL   ] receipts/02-answer.json: digest matches the manifest
 [FAIL   ] manifest: chain head matches the last receipt
 54 pass, 2 fail, 2 not-run  -&gt;  FAIL
 </code></pre></div>
@@ -652,7 +652,7 @@ is printed, not what is checked.</p>
 </ul>
 <div class="code"><pre><code class="language-bash">onetrace-verify runs/run-a
 </code></pre></div>
-<div class="code"><pre><code>...
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: ..." data-scroll-region><code>...
 [FAIL   ] receipts/02-answer.json: output artifact &#x27;answer.json&#x27; -- missing from artifacts/
 ...
 55 pass, 1 fail, 2 not-run  -&gt;  FAIL
@@ -672,7 +672,7 @@ not named here as left out is kept. A hosted model gives each tool call a new id
 with one the model stage is the first difference, as it is for any hosted model. <code>wrap(runnable, &quot;name&quot;, ...)</code>
 makes one Runnable a stage (every <code>ot.stage</code> option applies) and returns a Runnable, so an LCEL
 chain records one node per step, each linked to the one before it:</p>
-<div class="code"><pre><code class="language-python">import onetrace as ot
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: import onetrace as ot" data-scroll-region><code class="language-python">import onetrace as ot
 from onetrace.langchain import wrap
 
 chain = (wrap(prompt, &quot;prompt&quot;, output_trust=&quot;operator-authored&quot;)
@@ -687,7 +687,7 @@ def answer(q):
 node, records which node wrote each key of the state a node is given (section 16, <em>Lineage through a
 framework's state</em>).</p>
 <p>The pattern, using LangChain:</p>
-<div class="code"><pre><code class="language-python">import importlib.metadata as md
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: import importlib.metadata as md" data-scroll-region><code class="language-python">import importlib.metadata as md
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from onetrace.emit import Instrument
 
@@ -723,9 +723,9 @@ def answer(ctx, prompt_artifact):
 <hr />
 <h2 id="10-comparing-runs">10. Comparing runs</h2>
 <h3 id="101-diff-a-stage-by-stage-ladder">10.1 <code>diff</code>: a stage-by-stage ladder</h3>
-<div class="code"><pre><code class="language-bash">onetrace diff runs/monday runs/tuesday --out reports/diff
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace diff runs/monday runs/tuesday --out rep" data-scroll-region><code class="language-bash">onetrace diff runs/monday runs/tuesday --out reports/diff
 </code></pre></div>
-<div class="code"><pre><code>stage         baseline            candidate           verdict
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: stage         baseline            candidate     " data-scroll-region><code>stage         baseline            candidate           verdict
 retrieve      51bd312473c4        51bd312473c4        same
 answer        35a281ec6835        9f02c1d7a4be        FIRST DIFFERENCE
 </code></pre></div>
@@ -766,7 +766,7 @@ answer        35a281ec6835        9f02c1d7a4be        FIRST DIFFERENCE
 <p><strong>The outputs that changed at the end</strong> (0.3.1). When two runs diverge, the report lists each stage nothing else reads from whose output differs, with where its change starts (its origins; see <a href="#one-outputs-path-localize---for">one output's path</a>), under <code>end_outputs</code> in the JSON. The text prints the list as <code>outputs that changed at the end:</code> when it says more than the first difference does: more than one such stage, or one whose change starts somewhere else. On a straight line of stages there is one, and it isn't printed. When the origins are more than one stage, the report ranks them (<code>origins_ranked</code>): each stage, with how many of those outputs its change reaches. A stage none of whose recorded inputs differs at some origin (&quot;nothing it read differs&quot;) ranks above one that was only ever given an input that differs and that no recorded link traces to a stage (&quot;an input it was given differs&quot;), since the second may only be passing on a change from outside the record; then most outputs first. The list and the ranking never change a verdict or the exit code.</p>
 <h4 id="release-noise---mask-file">Release noise: <code>--mask FILE</code></h4>
 <p>A release changes things nobody needs to look at: a version string, a generated time, the folder a run happened in. <code>--mask FILE</code> (0.3.1, on <code>diff</code> and two-run <code>localize</code>) names them once, so the first difference is one that matters. It is opt-in: with no mask, nothing below applies.</p>
-<div class="code"><pre><code class="language-json">{&quot;format&quot;: &quot;onetrace-mask/0.1&quot;,
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: {&quot;format&quot;: &quot;onetrace-mask/0.1&quot;," data-scroll-region><code class="language-json">{&quot;format&quot;: &quot;onetrace-mask/0.1&quot;,
  &quot;settings&quot;: [&quot;instrument.version&quot;, {&quot;stage&quot;: &quot;load&quot;, &quot;setting&quot;: &quot;assertions.constants.app_version&quot;}],
  &quot;values&quot;:   [&quot;timestamp&quot;, &quot;uuid&quot;, &quot;run-id&quot;, &quot;absolute-path&quot;],
  &quot;fields&quot;:   [{&quot;stage&quot;: &quot;answer&quot;, &quot;output&quot;: &quot;return.json&quot;, &quot;pointer&quot;: &quot;/meta/generated_at&quot;}]}
@@ -782,7 +782,7 @@ answer        35a281ec6835        9f02c1d7a4be        FIRST DIFFERENCE
 <p><strong><code>onetrace doctor --entrypoint FILE</code></strong> (0.3.1) checks that the most recent run under <code>runs/</code> was recorded through <code>FILE</code>, the file holding the <code>@ot.run</code> function production calls. Every receipt of a decorated run records the sha256 of its manifest as its instrument's <code>manifest_digest</code>: that file, unless the <code>@ot.run</code> passes <code>manifest=</code>, in which case pass the file <code>manifest=</code> names. A run recorded through a separate runner or test harness records another file's. A mismatch is a fix: another file recorded the run, or <code>FILE</code> changed after it, and the fix line says to record a run the way production runs it after your last edit. Without <code>--entrypoint</code>, doctor checks nothing of this.</p>
 <p>A mask never changes a record, a verifier result, a refusal or a could-not-check. The runs' arguments (the inputs-differ line) are compared by digest and are not masked. <code>--text</code> shows the outputs' text as recorded, unmasked.</p>
 <h4 id="the-text-that-changed-diff---text">The text that changed: <code>diff --text</code></h4>
-<div class="code"><pre><code class="language-bash">onetrace diff runs/monday runs/tuesday --text [--stage NAME]... [--all] [--context N] [--max-lines N] [--no-color]
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace diff runs/monday runs/tuesday --text [-" data-scroll-region><code class="language-bash">onetrace diff runs/monday runs/tuesday --text [--stage NAME]... [--all] [--context N] [--max-lines N] [--no-color]
 </code></pre></div>
 <p>Both runs are verified first. A run that doesn't verify is refused, and no text from either run is shown. A node <em>differs</em> when anything compared differs between the runs: its outputs, its inputs, or any setting, the corpus link included. Which nodes are shown:</p>
 <ul>
@@ -811,7 +811,7 @@ answer        35a281ec6835        9f02c1d7a4be        FIRST DIFFERENCE
 </ul>
 <p>The trace never changes a verdict or the exit code.</p>
 <h3 id="102-localize-where-it-went-wrong">10.2 <code>localize</code>: where it went wrong</h3>
-<div class="code"><pre><code class="language-bash">onetrace localize runs/tuesday                        # one run: first unclean stage
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace localize runs/tuesday                  " data-scroll-region><code class="language-bash">onetrace localize runs/tuesday                        # one run: first unclean stage
 onetrace localize runs/monday runs/tuesday --out r    # two runs: first difference and what changed there
 </code></pre></div>
 <p>On one run, an unclean stage is a refusal, an error, or a failed check.</p>
@@ -825,7 +825,7 @@ onetrace localize runs/monday runs/tuesday --out r    # two runs: first differen
 <p><code>diff</code> annotates a changed corpus link on every node that carries one, the way it annotates a changed setting.</p>
 <p>When nothing recorded differs at the first difference (the same instrument, version and settings), the block says so in one sentence (0.3.0): <code>nothing recorded differs at '&lt;step&gt;' (same instrument, version and settings)</code>, whether the step's instrument declares itself not rederivable (a model call, say, whose output can vary on its own), and the next later step with a recorded change, or <code>nothing recorded changes after it</code>. On a run recorded with a topology, the next change is one downstream of the first difference (reachable over the observed edges), never a change on another branch.</p>
 <h4 id="one-outputs-path-localize---for">One output's path: <code>localize --for</code></h4>
-<div class="code"><pre><code class="language-bash">onetrace localize runs/monday runs/tuesday --for check --out r
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace localize runs/monday runs/tuesday --for" data-scroll-region><code class="language-bash">onetrace localize runs/monday runs/tuesday --for check --out r
 </code></pre></div>
 <p>A release changes many things at once, and the first difference in chain order is often one the output you care about never reads: a version string, a new config key, a reworded document that chunks to the same words. <code>--for STAGE</code> (0.3.1) starts from that stage's output instead and asks: where does the change it shows start?</p>
 <ul>
@@ -839,7 +839,7 @@ onetrace localize runs/monday runs/tuesday --out r    # two runs: first differen
 </ul>
 <p>The verdicts are the ladder's own; <code>--for</code> only reads them along one output's path, and changes none. The JSON report carries the answer under <code>for</code> (<code>origins</code>, <code>not_reaching</code>, <code>given_differs</code>, <code>path</code>). The walk is as good as the links the runs recorded: a stage given a value built between stages (a new dict made from two returns), or a string or number taken out of a return, has no link for it, and the walk can stop early there, naming the stage as an origin given an input that differs.</p>
 <h4 id="runs-on-the-same-input-onetrace-match">Runs on the same input: <code>onetrace match</code></h4>
-<div class="code"><pre><code class="language-bash">onetrace match runs/tuesday [--runs-root runs] --out r
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace match runs/tuesday [--runs-root runs] -" data-scroll-region><code class="language-bash">onetrace match runs/tuesday [--runs-root runs] --out r
 </code></pre></div>
 <p><code>match</code> (0.3.1) lists the runs given the same recorded inputs as this one, so a comparison can be between runs on the same job. It looks one level down in <code>--runs-root</code> (default: the folder holding the run), compares each run's arguments (its intake stage's inputs, as above) with this run's by digest, and checks each run that matches with the verifier. Only a run that verifies is listed, newest first by its first receipt's recorded start, each with the <code>onetrace diff</code> command that compares it with this one (both paths resolved, as the runs are found, so a linked folder or a Windows short folder name is not mixed with its other form); a run that matches but doesn't verify, or couldn't be checked, is named under <code>not listed</code>, with why. Exit 0 when one or more runs are listed, 1 when none, 3 when this run doesn't verify, 4 when it has no intake stage to match on or couldn't be checked. Nothing is read but the receipts.</p>
 <p>Each verb prints and writes a carried verifier line that repeats across receipts once, with a count (<code>[NOT-RUN] originality on 3 receipts -- ...</code>). <code>--verbose</code> prints and writes each line; the JSON report always keeps each.</p>
@@ -879,13 +879,13 @@ still made. With <code>--durations</code>, the time section has one column per r
 than in the run it was compared with is listed.</p>
 <h3 id="103-reproduce-re-run-and-compare">10.3 <code>reproduce</code>: re-run and compare</h3>
 <p><code>reproduce</code> re-executes recorded stages and compares their outputs with the record. It needs a <strong>runner file</strong> that says how to run your code:</p>
-<div class="code"><pre><code class="language-json">{&quot;format&quot;: &quot;onetrace-runner/0.1&quot;,
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: {&quot;format&quot;: &quot;onetrace-runner/0.1&quot;," data-scroll-region><code class="language-json">{&quot;format&quot;: &quot;onetrace-runner/0.1&quot;,
  &quot;code&quot;: &quot;pipeline.py&quot;,
  &quot;argv&quot;: [&quot;{python}&quot;, &quot;-B&quot;, &quot;{code}&quot;, &quot;{out}&quot;],
  &quot;cwd&quot;: &quot;{code_dir}&quot;,
  &quot;timeout_seconds&quot;: &quot;600&quot;}
 </code></pre></div>
-<div class="code"><pre><code class="language-bash">onetrace reproduce runs/monday --runner runner.json --out reports/repro          # whole run
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace reproduce runs/monday --runner runner.j" data-scroll-region><code class="language-bash">onetrace reproduce runs/monday --runner runner.json --out reports/repro          # whole run
 </code></pre></div>
 <ul>
 <li>
@@ -918,7 +918,7 @@ than in the run it was compared with is listed.</p>
 <li>Mark a stage with <code>@ot.stage(..., effect=&quot;write&quot;)</code> for a step that acts on the world outside the run, or <code>effect=&quot;read&quot;</code> for one that does not. The label is recorded on its receipt, basis <code>declared on the stage</code>. onetrace-auto labels each hooked call itself.</li>
 </ul>
 <p><strong>The twin: <code>--config-of</code> (0.7).</strong> A twin answers &quot;what would this run have given under that run's configuration?&quot;:</p>
-<div class="code"><pre><code class="language-bash">onetrace reproduce runs/tuesday --config-of runs/monday --runner runner.json --out reports/twin
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace reproduce runs/tuesday --config-of runs" data-scroll-region><code class="language-bash">onetrace reproduce runs/tuesday --config-of runs/monday --runner runner.json --out reports/twin
 </code></pre></div>
 <ul>
 <li>RUN's kept inputs (<code>runs/tuesday</code>) run once through REFERENCE_RUN's code and kept configuration (<code>runs/monday</code>). Every runner param is read from REFERENCE_RUN's record, and each <code>{input:&lt;name&gt;}</code> from RUN's.</li>
@@ -929,7 +929,7 @@ than in the run it was compared with is listed.</p>
 <li>A twin shows what REFERENCE_RUN's configuration does on RUN's inputs today, with today's tools and services. They may answer differently than they did when either run was recorded.</li>
 </ul>
 <p><strong>The counterfactual: <code>--substitute STEP --from B</code> (0.7).</strong> A counterfactual answers &quot;what would the rest of A have done with B's value at this step?&quot;:</p>
-<div class="code"><pre><code class="language-bash">onetrace reproduce runs/monday --substitute summarise --from runs/tuesday --runner runner.json --out reports/cf
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace reproduce runs/monday --substitute summ" data-scroll-region><code class="language-bash">onetrace reproduce runs/monday --substitute summarise --from runs/tuesday --runner runner.json --out reports/cf
 </code></pre></div>
 <ul>
 <li>A's code runs once, with A's kept inputs and params. Each step before STEP is not run: its body is replaced by A's own kept output. At STEP, B's kept output is put in place. Each file is checked against its digest first. The steps after STEP run.</li>
@@ -945,14 +945,14 @@ than in the run it was compared with is listed.</p>
 <p>The produced run is marked as a re-run: every receipt, the intake and the close included, and the manifest carry <code>rerun</code>, kind <code>reproduce</code>, naming the run re-run and its chain head, and <code>writes_allowed</code> <code>&quot;true&quot;</code> with <code>--allow-writes</code>, else <code>&quot;false&quot;</code>. <code>onetrace reference make</code> refuses a marked run, and <code>onetrace verdict</code> says on its first line that the run is a re-run and not counted. The replay rule covers recorded steps and hooked calls only: code your pipeline runs outside any stage or hook is not seen and not stopped.</p>
 <h3 id="1031-a-check-of-a-claim-onetrace-check-07">10.3.1 A check of a claim: <code>onetrace check</code> (0.7)</h3>
 <p>A check runs one verb to test one claim an explanation makes, and records what came back as a run of its own, so the result is bound to a chain head. It is what the console's &quot;Prove it&quot; button calls.</p>
-<div class="code"><pre><code class="language-bash">onetrace check reproduce runs/baseline runs/candidate --stage split \
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace check reproduce runs/baseline runs/cand" data-scroll-region><code class="language-bash">onetrace check reproduce runs/baseline runs/candidate --stage split \
     --predicted &quot;equal to the baseline&#x27;s&quot; --claim sha256:… --out checks/claim-2
 onetrace check localize  runs/baseline runs/candidate --predicted split --claim sha256:… --out checks/claim-3
 onetrace check diff-text runs/baseline runs/candidate --predicted split --claim sha256:… --out checks/claim-4
 onetrace check match     runs/candidate --runs-root runs --predicted PASS --claim sha256:… --out checks/claim-5
 </code></pre></div>
 <p><strong>The runner for a check of <code>reproduce</code></strong> is declared in onetrace-explain's configuration file (<code>ONETRACE_EXPLAIN_CONFIG</code>, else <code>~/.config/onetrace/explain.toml</code>), one <code>[[runner]]</code> table per pipeline:</p>
-<div class="code"><pre><code class="language-toml">[[runner]]
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: [[runner]]" data-scroll-region><code class="language-toml">[[runner]]
 code = &quot;~/work/pipeline.py&quot;
 command = [&quot;python&quot;, &quot;pipeline.py&quot;, &quot;--from&quot;, &quot;{stage}&quot;, &quot;--run&quot;, &quot;{run}&quot;]
 cwd = &quot;~/work&quot;
@@ -968,7 +968,7 @@ timeout_seconds = 600
 <ul>
 <li>The command starts in a new session with the environment the check started with, every <code>ONETRACE_</code> variable removed, plus <code>ONETRACE_RUN_ID</code>, <code>ONETRACE_RUNS</code> and <code>ONETRACE_RERUN_PLAN</code>. Nothing else is added, and nothing from the environment is recorded.</li>
 <li>Each step before the stage is put in place from the candidate's kept outputs: its body is not called, and its receipt is labelled <code>read</code>, <code>substituted, not executed</code>. A run that kept no outputs can't be checked from a later stage.</li>
-<li>Each step from the stage on must be recorded <code>read</code>. Otherwise nothing starts, and onetrace prints why, then the filled command so you can run it yourself:<div class="code"><pre><code>Prove it can&#x27;t run this check: send_email is recorded as write (declared on the stage).
+<li>Each step from the stage on must be recorded <code>read</code>. Otherwise nothing starts, and onetrace prints why, then the filled command so you can run it yourself:<div class="code"><pre tabindex="0" role="region" aria-label="Code: Prove it can&#x27;t run this check: send_email is rec" data-scroll-region><code>Prove it can&#x27;t run this check: send_email is recorded as write (declared on the stage).
 A check never runs a step that writes, or whose effect is not recorded.
 To run it yourself, on your machine:
   python pipeline.py --from split --run /home/me/runs/candidate
@@ -986,13 +986,13 @@ In the run, a step runs only where the record's label and the code's both say <c
 <p><code>onetrace check</code> prints the result's words first: <code>confirmed by a check (check 4be1…)</code>, <code>not supported by its check (check 4be1…)</code>, or <code>the check did not run: &lt;reason&gt; (check 4be1…)</code>, the check's run named by its chain head. Neither word is a verdict on the run. It exits 0 when the check ran, whatever came back, and 3 when it was refused and nothing ran. A check's run is never a reference: <code>onetrace reference make</code> refuses one.</p>
 <p>A check runs your own command: onetrace checks the code's identity and passes the stage and the run; it does not know what the command does with them. Code the command runs outside any stage or hook is not seen and not stopped. &quot;Confirmed by a check&quot; says one check's result matched what the claim predicted, on this machine, once; it is not a proof of the claim.</p>
 <h3 id="104-a-summary-for-a-pull-request-onetrace-summary">10.4 A summary for a pull request: <code>onetrace summary</code></h3>
-<div class="code"><pre><code class="language-bash">onetrace-verify --json runs/candidate &gt; verify.json
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace-verify --json runs/candidate &gt; verify.j" data-scroll-region><code class="language-bash">onetrace-verify --json runs/candidate &gt; verify.json
 onetrace diff runs/baseline runs/candidate --out r
 onetrace summary r --verify-json verify.json --title &quot;release check&quot;
 </code></pre></div>
 <p><code>onetrace summary DIR</code> (0.3.1) prints a short Markdown summary of what a <code>diff</code> or <code>localize</code> run wrote in <code>DIR</code>, and of <code>onetrace-verify --json</code>'s output if you pass it: the verifier's result and any failing row, the comparison's verdict and first difference, and, when the report holds them, the inputs-differ line, the mask used, the <code>--for</code> answer, the outputs that changed at the end and the sentence that nothing recorded differs at the first difference. It runs nothing and decides nothing: it repeats the verdicts already reached, and exits 0. Every string taken from a record is shown as inline code, so a record can't add a link, an image, HTML, a mention (<code>@name</code>) or an automatic link (a bare URL or address) to a comment; control characters (C0 and C1) are shown as <code>\xNN</code>, and format characters (right-to-left overrides, zero-width marks) as <code>\uNNNN</code>, so no text is reordered or hidden. The title you pass is escaped for Markdown, with <code>@</code> written as an entity. Its first line is the marker <code>&lt;!-- onetrace summary --&gt;</code>, so a CI job can find and update its own comment.</p>
 <h3 id="105-exit-codes-and-reports">10.5 Exit codes and reports</h3>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Command, 0, 1" data-scroll-region><table>
 <thead>
 <tr>
 <th>Command</th>
@@ -1071,10 +1071,10 @@ onetrace summary r --verify-json verify.json --title &quot;release check&quot;
 <hr />
 <h3 id="105-seeing-what-changed">10.5 Seeing what changed</h3>
 <p>The repository's warranty example is a help-centre corpus in two versions, where one sentence in <code>warranty.md</code> says &quot;twelve months&quot; in v1 and &quot;six months&quot; in v2. Each version is ingested (<code>load</code>, <code>split</code> with <code>ot.chunks(..., keep_text=True)</code>, <code>index</code>), and a query pipeline (<code>retrieve</code>, <code>prompt</code>, <code>answer</code>) runs over each, linked to its own ingest run with <code>ot.corpus_from</code>. The four runs are in <code>tests/fixtures/warranty/</code>. From that folder:</p>
-<div class="code"><pre><code class="language-bash">onetrace diff runs/query-v1 runs/query-v2 --text --no-color
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace diff runs/query-v1 runs/query-v2 --text" data-scroll-region><code class="language-bash">onetrace diff runs/query-v1 runs/query-v2 --text --no-color
 </code></pre></div>
 <p>prints this before the ladder report (this is the test suite's committed transcript, byte for byte):</p>
-<div class="code"><pre><code class="language-text">first difference: retrieve — output text changed; settings unchanged; corpus link changed; input help_centre changed
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: first difference: retrieve — output text changed" data-scroll-region><code class="language-text">first difference: retrieve — output text changed; settings unchanged; corpus link changed; input help_centre changed
 
 == retrieve (FIRST DIFFERENCE)
 settings: none changed
@@ -1157,7 +1157,7 @@ settings: none changed
 <li><em>Inputs are fingerprinted, so their content is not shown.</em></li>
 </ul>
 <h2 id="11-using-onetrace-in-ci">11. Using onetrace in CI</h2>
-<div class="code"><pre><code class="language-yaml"># example: fail the build if the pipeline&#x27;s record is broken or its output drifted
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: # example: fail the build if the pipeline&#x27;s reco" data-scroll-region><code class="language-yaml"># example: fail the build if the pipeline&#x27;s record is broken or its output drifted
 - run: python pipeline.py runs/ci run-ci-${{ github.run_id }}
 - run: onetrace-verify --require-artifacts runs/ci
 - run: onetrace diff baselines/golden runs/ci --out reports/diff   # exit 1 means the output changed
@@ -1165,7 +1165,7 @@ settings: none changed
 <p>Keep a known-good run as <code>baselines/golden</code>. When a change is intended, regenerate the baseline in the same pull request, so the diff is reviewed rather than hidden. <code>onetrace-verify --require-artifacts</code> checks your output files too, and fails if they can't be checked (section 8.3), so no separate script is needed.</p>
 <hr />
 <h2 id="12-common-errors-and-what-they-mean">12. Common errors and what they mean</h2>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Message (abridged), Cause, Fix" data-scroll-region><table>
 <thead>
 <tr>
 <th>Message (abridged)</th>
@@ -1243,7 +1243,7 @@ settings: none changed
 </table></div>
 <hr />
 <h2 id="13-api-summary">13. API summary</h2>
-<div class="code"><pre><code class="language-python">import onetrace
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: import onetrace" data-scroll-region><code class="language-python">import onetrace
 onetrace.__version__                         # &quot;0.8.0&quot;
 onetrace.digest(path_or_bytes) -&gt; &quot;sha256:&lt;hex&gt;&quot;
 onetrace.current_stage()                     # the running step&#x27;s context (its .name, its .write_json), or None
@@ -1351,7 +1351,7 @@ VerifyPin(verifier=None, expect_sums=None, per_receipt=False)
 </ul>
 <h3 id="154-anchoring-with-rfc-3161-a-time-stamp-authority">15.4 Anchoring with RFC 3161 (a time-stamp authority)</h3>
 <p>An RFC 3161 time-stamp service (TSA) is the method to use where no outside calendar can be reached: its answer is checked against the service's certificate with no network call. With no outside access, point <code>--tsa-url</code> at a time-stamp service you run yourself and pin its certificate; onetrace has none built in. It needs the <code>[crypto]</code> extra (15.6).</p>
-<div class="code"><pre><code>onetrace anchor runs/&lt;run_id&gt; --source rfc3161 --tsa-url https://tsa.example/tsr \
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace anchor runs/&lt;run_id&gt; --source rfc3161 -" data-scroll-region><code>onetrace anchor runs/&lt;run_id&gt; --source rfc3161 --tsa-url https://tsa.example/tsr \
     --tsa-cert tsa.pem --tsa-root root.pem
 </code></pre></div>
 <ul>
@@ -1361,12 +1361,12 @@ VerifyPin(verifier=None, expect_sums=None, per_receipt=False)
 <li>Exit status: 0 stored, 1 refused (nothing stored), 2 a usage error (nothing asked of any source), 3 stored but not confirmed (15.1, 15.2). For <code>--upgrade</code>, 0 also when every upgrade is already stored and nothing is still pending (it names the record that holds it, and stores nothing).</li>
 </ul>
 <p>To check the anchor, pin the same certificate and root:</p>
-<div class="code"><pre><code>onetrace-verify runs/&lt;run_id&gt; --tsa-cert tsa.pem --tsa-root root.pem
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace-verify runs/&lt;run_id&gt; --tsa-cert tsa.pem" data-scroll-region><code>onetrace-verify runs/&lt;run_id&gt; --tsa-cert tsa.pem --tsa-root root.pem
 </code></pre></div>
 <p>Without them, the row reads NOT-RUN: &quot;needs the TSA certificate and root you trust&quot;. Some TSAs built on OpenSSL send their certificates in an order the parser refuses. The verifier puts only that set in order (it is not covered by the TSA's signature), and the row says so: &quot;certificate set re-ordered, unsigned; signature unaffected&quot;.</p>
 <h3 id="155-anchoring-with-opentimestamps-public-calendars">15.5 Anchoring with OpenTimestamps (public calendars)</h3>
 <p>OpenTimestamps is public and free. A proof is first pending, then, after some hours, completed in a Bitcoin block. It needs no extra to write.</p>
-<div class="code"><pre><code>onetrace anchor runs/&lt;run_id&gt; --source opentimestamps \
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace anchor runs/&lt;run_id&gt; --source opentimes" data-scroll-region><code>onetrace anchor runs/&lt;run_id&gt; --source opentimestamps \
     --calendar https://a.pool.opentimestamps.org --calendar https://b.pool.opentimestamps.org
 </code></pre></div>
 <ul>
@@ -1378,7 +1378,7 @@ VerifyPin(verifier=None, expect_sums=None, per_receipt=False)
 </li>
 <li>
 <p>Later, complete it:</p>
-<div class="code"><pre><code>onetrace anchor runs/&lt;run_id&gt; --source opentimestamps --upgrade --headers headers.json
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace anchor runs/&lt;run_id&gt; --source opentimes" data-scroll-region><code>onetrace anchor runs/&lt;run_id&gt; --source opentimestamps --upgrade --headers headers.json
 </code></pre></div>
 <p>The completed proof is stored as a new record; the pending one is kept, since a record is never rewritten. Its <code>asserted_time</code> is the block's time, from your header file. You learn which block to fetch only once a calendar has completed the proof: if that block isn't in your header file yet, <code>--upgrade</code> stores nothing and names its height. Add that block's header and run it again. Every upgrade is checked before any is stored, so a refusal stores nothing. An upgrade already stored is named and not stored again; that exits 0 only when no proof is still pending.</p>
 </li>
@@ -1387,7 +1387,7 @@ VerifyPin(verifier=None, expect_sums=None, per_receipt=False)
 </li>
 <li>
 <p>To check a completed anchor:</p>
-<div class="code"><pre><code>onetrace-verify runs/&lt;run_id&gt; --headers headers.json
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace-verify runs/&lt;run_id&gt; --headers headers." data-scroll-region><code>onetrace-verify runs/&lt;run_id&gt; --headers headers.json
 </code></pre></div>
 <p>Without a header file, the row reads NOT-RUN, &quot;needs block headers&quot;. The block's time is Bitcoin's own and can be up to two hours off: Bitcoin's own consensus rule allows a block's timestamp that much leeway. So an <code>asserted_time</code> within two hours of it agrees.</p>
 </li>
@@ -1395,7 +1395,7 @@ VerifyPin(verifier=None, expect_sums=None, per_receipt=False)
 <p><code>onetrace diff</code> and <code>onetrace localize</code> show each run's anchors as an annotation (<code>anchoring [side]: …</code>). An anchor never changes a stage's verdict or the exit status.</p>
 <h3 id="156-the-crypto-extra-pinned">15.6 The <code>[crypto]</code> extra, pinned</h3>
 <p>Anchor checks, and RFC 3161 anchoring, need one extra: <code>pip install &quot;onetrace-verify[crypto]&quot;</code> (or <code>onetrace[crypto]</code>). Its dependencies are pinned exactly, and <code>requirements-crypto.txt</code> beside each <code>pyproject.toml</code> lists every file of each by its sha256. For a hash-checked install:</p>
-<div class="code"><pre><code>pip install --require-hashes -r requirements-crypto.txt
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: pip install --require-hashes -r requirements-cry" data-scroll-region><code>pip install --require-hashes -r requirements-crypto.txt
 pip install --no-deps onetrace-verify
 </code></pre></div>
 <p>Without the extra, each anchor still has its structure, size limits and chain-head binding checked; a failure there is FAIL, and only then does it read NOT-RUN, &quot;install onetrace-verify[crypto] to check anchors&quot;.</p>
@@ -1500,7 +1500,7 @@ decorated. The examples state it on every stage; none of them calls a model, so 
 </ul>
 <p>The list is written by onetrace, not by your code, so it needs no constant beside it. A stage that
 declared no constants of its own carries no <code>constants</code> at all:</p>
-<div class="code"><pre><code class="language-json">&quot;assertions&quot;: {&quot;undeclared&quot;: [&quot;output_trust&quot;, &quot;rederivable&quot;, &quot;trust&quot;]}
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: &quot;assertions&quot;: {&quot;undeclared&quot;: [&quot;output_trust&quot;, &quot;r" data-scroll-region><code class="language-json">&quot;assertions&quot;: {&quot;undeclared&quot;: [&quot;output_trust&quot;, &quot;rederivable&quot;, &quot;trust&quot;]}
 </code></pre></div>
 <p>A run with undeclared fields is valid and verifies. Nothing is inferred: a field listed in
 <code>undeclared</code> was not stated by a person, and its recorded value is the cautious default. Add the
@@ -1577,7 +1577,7 @@ dicts of these) are recorded as they are. Two more kinds are recorded without an
 <li>a <strong>pydantic model</strong>, as <code>model_dump(mode=&quot;json&quot;)</code>. onetrace never imports pydantic itself.</li>
 </ul>
 <p>For any other type, register an encoder, a function that turns the value into one of the above:</p>
-<div class="code"><pre><code class="language-python">ot.encoder(Money, lambda m: {&quot;currency&quot;: m.currency, &quot;cents&quot;: str(m.cents)})
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: ot.encoder(Money, lambda m: {&quot;currency&quot;: m.curre" data-scroll-region><code class="language-python">ot.encoder(Money, lambda m: {&quot;currency&quot;: m.currency, &quot;cents&quot;: str(m.cents)})
 </code></pre></div>
 <p>An encoder covers subclasses of its type too, unless they have their own, and a registered encoder
 wins over the built-in ones. If the encoder raises, or hands back a value of the same type, the
@@ -1616,7 +1616,7 @@ empty one. So <code>pool.submit(stage, x)</code> or <code>pool.map(stage, xs)</c
 as a plain function, record nothing. That is refused instead: a decorated stage called in a thread
 with no run, while a decorated run is active anywhere in the process, raises <code>EmissionRefused</code>
 naming the stage. Carry the run into the thread, with one of these (since 0.4.0):</p>
-<div class="code"><pre><code class="language-python"># one call per item, each named by the item&#x27;s position (embed#0, embed#1, ...) or by key=
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: # one call per item, each named by the item&#x27;s po" data-scroll-region><code class="language-python"># one call per item, each named by the item&#x27;s position (embed#0, embed#1, ...) or by key=
 vectors = ot.map(embed, docs, key=lambda d: d.id, workers=8)
 
 # the same for an async def stage, as asyncio tasks
@@ -1665,7 +1665,7 @@ a name check can't see: keep run folders and names short there.</p>
 <h3 id="1613-linking-a-query-run-to-its-ingest-run">16.13 Linking a query run to its ingest run</h3>
 <p>Ingest (load, split, embed, index) usually runs once, and query runs read what it built. Say which
 recorded ingest run a query run read, on the stages that read it:</p>
-<div class="code"><pre><code class="language-python">@ot.run(corpus=ot.corpus_from(&quot;runs/2026-10-01T09-00-00Z-ingest&quot;, stages=[&quot;retrieve&quot;],
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: @ot.run(corpus=ot.corpus_from(&quot;runs/2026-10-01T0" data-scroll-region><code class="language-python">@ot.run(corpus=ot.corpus_from(&quot;runs/2026-10-01T09-00-00Z-ingest&quot;, stages=[&quot;retrieve&quot;],
                               index_stage=&quot;split&quot;))
 def query(question): ...
 </code></pre></div>
@@ -1698,7 +1698,7 @@ view reads COULD NOT CHECK and says which.</p>
 <h3 id="1614-settings-known-only-at-run-time-otconstant-and-otassertion">16.14 Settings known only at run time: <code>ot.constant</code> and <code>ot.assertion</code></h3>
 <p>A setting read from a file or an argument can't go in <code>ot.pkg(config=...)</code> when the stage is
 decorated. Record it from inside the stage instead:</p>
-<div class="code"><pre><code class="language-python">@ot.stage(&quot;split&quot;, instrument=ot.pkg(&quot;splitter&quot;, &quot;llama-index-core&quot;, kind=&quot;transformer&quot;))
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: @ot.stage(&quot;split&quot;, instrument=ot.pkg(&quot;splitter&quot;," data-scroll-region><code class="language-python">@ot.stage(&quot;split&quot;, instrument=ot.pkg(&quot;splitter&quot;, &quot;llama-index-core&quot;, kind=&quot;transformer&quot;))
 def split(docs, settings):
     ot.constant(&quot;chunk_size&quot;, settings.chunk_size)
     chunks = ...
@@ -1713,7 +1713,7 @@ any stage there is nothing to record them on, and they are refused.</p>
 returns, so a call anywhere in its body counts, including after the work. Record a setting the
 moment you know it, even if only the model's reply tells you (the model version it answered with,
 say):</p>
-<div class="code"><pre><code class="language-python">@ot.stage(&quot;answer&quot;, instrument=llm, output_trust=&quot;model-generated&quot;)
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: @ot.stage(&quot;answer&quot;, instrument=llm, output_trust" data-scroll-region><code class="language-python">@ot.stage(&quot;answer&quot;, instrument=llm, output_trust=&quot;model-generated&quot;)
 def answer(prompt):
     reply = client.generate(prompt, temperature=0.2)
     ot.constant(&quot;temperature&quot;, 0.2)
@@ -1782,7 +1782,7 @@ unchanged: it refuses a number, so a value you write yourself is always a string
 not how its bytes were encoded.</p>
 <h3 id="1617-otruns-defaults">16.17 <code>@ot.run</code>'s defaults</h3>
 <p>Everything <code>@ot.run</code> doesn't take from its arguments, it takes from these defaults:</p>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Option, Default" data-scroll-region><table>
 <thead>
 <tr>
 <th>Option</th>
@@ -1835,7 +1835,7 @@ not how its bytes were encoded.</p>
 <h3 id="1618-what-a-run-says-when-it-closes-onetrace_quiet1">16.18 What a run says when it closes: <code>ONETRACE_QUIET=1</code></h3>
 <p>When a decorated run closes, <code>@ot.run</code> writes two lines to stderr: the folder the run was written to,
 and the <code>onetrace-verify</code> command that verifies it.</p>
-<div class="code"><pre><code>onetrace: run written to runs/demo
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace: run written to runs/demo" data-scroll-region><code>onetrace: run written to runs/demo
 next: onetrace-verify --require-artifacts runs/demo
 </code></pre></div>
 <p>They are written once per run, after the run's record is complete, also when a stage raised and the
@@ -1853,7 +1853,7 @@ stages inside it.</p>
 <p>The same setting also silences <code>onetrace-verify</code>'s summary line and its <code>fix</code> lines, which it writes to stderr (section 8.1). Its rows and verdict on stdout, its exit code and <code>--json</code> don't change.</p>
 <h3 id="1619-keeping-a-stages-text-inputs-keep_inputs">16.19 Keeping a stage's text inputs: <code>keep_inputs</code></h3>
 <p>A stage's inputs are recorded as digests, never as text. To read what a stage was given, keep the text of named inputs beside their digests:</p>
-<div class="code"><pre><code class="language-python">@ot.stage(&quot;answer&quot;, instrument=llm, keep_inputs=[&quot;question&quot;])
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: @ot.stage(&quot;answer&quot;, instrument=llm, keep_inputs=" data-scroll-region><code class="language-python">@ot.stage(&quot;answer&quot;, instrument=llm, keep_inputs=[&quot;question&quot;])
 def answer(question, passages):
     ...
 </code></pre></div>
@@ -1869,7 +1869,7 @@ def answer(question, passages):
 </ul>
 <h3 id="1620-the-model-call-record-onetracemodel-call">16.20 The model-call record: <code>onetrace[model-call]</code></h3>
 <p><code>onetrace.model_call</code> writes one canonical <strong>model-call record</strong> per model call, as an ordinary output of the stage that made it. It never changes the receipt format and never changes the reading of a run's receipts; its own verifier rows read as every other row does, and a FAIL on one fails the run like any other FAIL. A run that writes no record is byte-for-byte the run it would be without the feature. Installed with <code>onetrace[model-call]</code>; the vLLM and transformers adapters import the engine only when used, so the engine stays your own version.</p>
-<div class="code"><pre><code class="language-python">import onetrace.model_call as mc
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: import onetrace.model_call as mc" data-scroll-region><code class="language-python">import onetrace.model_call as mc
 from onetrace.model_call import hosted, record
 
 def answer(ctx, question):
@@ -1878,7 +1878,7 @@ def answer(ctx, question):
 </code></pre></div>
 <p>Every field that describes the call is a value object in one of five states — <code>observed</code>, <code>declared, not observed</code>, <code>declared, contradicted</code>, <code>not observed</code>, <code>not applicable</code> — with its source; a field the writer cannot fill is <code>not observed</code> or <code>not applicable</code>, never left out. The first record a stage writes is <code>model_call.json</code>, then <code>model_call.2.json</code> and so on. A per-step capture, when taken, is a separate <code>model-generated</code> output (<code>model_call.&lt;n&gt;.steps.json</code>) the record names by digest; the record holds no token id or text at any level. <code>mc.compare(a, b)</code> returns <code>same</code>, <code>diverged</code> or <code>could not compare</code>, and nothing else. <code>ot.model_from(run, stages=[...], serve_stage=...)</code> passed as <code>@ot.run(model=...)</code> records a verified model link in the corpus-link form. A verifier gains record rows for a run that holds a record, reading as its receipt rows do. The record, its states and sources, the capture levels, the comparator's results, the verifier's rows and what the record does not claim are specified in <a href="model-call-record.html">the model-call record</a>, with its schema <code>docs/model_call_record.schema.json</code> (<code>model-call-record/1.0</code>).</p>
 <h3 id="1621-keeping-a-steps-configuration-keep_config-07">16.21 Keeping a step's configuration: <code>keep_config</code> (0.7)</h3>
-<div class="code"><pre><code class="language-python">@ot.stage(&quot;answer&quot;, instrument=llm, keep_config=True, keep_config_except=[&quot;api_key&quot;])
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: @ot.stage(&quot;answer&quot;, instrument=llm, keep_config=" data-scroll-region><code class="language-python">@ot.stage(&quot;answer&quot;, instrument=llm, keep_config=True, keep_config_except=[&quot;api_key&quot;])
 def answer(question): ...
 
 @ot.run(stages=[&quot;retrieve&quot;, &quot;answer&quot;], keep_config=True)   # every step&#x27;s, unless a stage says otherwise
@@ -1893,7 +1893,7 @@ def pipeline(question): ...
 <li><code>onetrace reproduce --config-of</code> (section 10.3) and a runner's <code>config.&lt;key&gt;</code> params read the kept file. onetrace-verify 0.6.1 does not read <code>config_kept</code>.</li>
 </ul>
 <h3 id="1622-step-expectations-otexpect-07">16.22 Step expectations: <code>ot.expect.*</code> (0.7)</h3>
-<div class="code"><pre><code class="language-python">@ot.stage(&quot;calibrate&quot;, instrument=cal, expect=[
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: @ot.stage(&quot;calibrate&quot;, instrument=cal, expect=[" data-scroll-region><code class="language-python">@ot.stage(&quot;calibrate&quot;, instrument=cal, expect=[
     ot.expect.range(&quot;value&quot;, lo=&quot;0&quot;, hi=&quot;500&quot;, unit=&quot;kPa&quot;),
     ot.expect.relation(&quot;value&quot;, &quot;difference&quot;, of=(&quot;raw&quot;, &quot;offset&quot;), within=&quot;0.01&quot;),
     ot.expect.member(&quot;value&quot;),
@@ -1937,11 +1937,11 @@ def calibrate(reading): ...
 <p>What it does show: the holder of that private key signed this exact record.</p>
 <h3 id="171-making-a-key">17.1 Making a key</h3>
 <p>On macOS or Linux:</p>
-<div class="code"><pre><code>mkdir -p ~/keys
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: mkdir -p ~/keys" data-scroll-region><code>mkdir -p ~/keys
 onetrace keygen --out ~/keys/recorder.key
 </code></pre></div>
 <p>On Windows, in PowerShell:</p>
-<div class="code"><pre><code>New-Item -ItemType Directory -Force &quot;$HOME\keys&quot;
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: New-Item -ItemType Directory -Force &quot;$HOME\keys&quot;" data-scroll-region><code>New-Item -ItemType Directory -Force &quot;$HOME\keys&quot;
 onetrace keygen --out &quot;$HOME\keys\recorder.key&quot;
 </code></pre></div>
 <p>On Windows, a folder in your user profile (<code>$HOME</code>, which is <code>C:\Users\&lt;you&gt;</code>) is private to you by default: other standard users on the machine can't read it, but administrators can. Step 8 of <a href="https://oneproof.dev/get-started.html">Get started</a> makes a key and signs a run, start to finish.</p>
@@ -1964,7 +1964,7 @@ onetrace keygen --out &quot;$HOME\keys\recorder.key&quot;
 <p>Signatures are stored the way anchors are (section 15): names are allocated without overwriting, the record is linked in from beside <code>signatures/</code>, and it is reported stored only when it is confirmed in this run's folder. <strong>Sign a run folder that nobody else is writing to.</strong></p>
 <h3 id="173-checking-signatures-onetrace-verify-run---trust-file">17.3 Checking signatures: <code>onetrace-verify RUN --trust FILE</code></h3>
 <p>The trust file lists the keys you trust, each with your label for it:</p>
-<div class="code"><pre><code class="language-json">{&quot;format&quot;: &quot;onetrace-trust/0.1&quot;, &quot;keys&quot;: [{&quot;key_id&quot;: &quot;sha256:&lt;64 hex&gt;&quot;, &quot;label&quot;: &quot;ci-key&quot;}]}
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: {&quot;format&quot;: &quot;onetrace-trust/0.1&quot;, &quot;keys&quot;: [{&quot;key_" data-scroll-region><code class="language-json">{&quot;format&quot;: &quot;onetrace-trust/0.1&quot;, &quot;keys&quot;: [{&quot;key_id&quot;: &quot;sha256:&lt;64 hex&gt;&quot;, &quot;label&quot;: &quot;ci-key&quot;}]}
 </code></pre></div>
 <p>Each file in <code>signatures/</code> gets one row, after the anchors' rows:</p>
 <div class="table"><table>
@@ -2011,14 +2011,14 @@ onetrace keygen --out &quot;$HOME\keys\recorder.key&quot;
 <p><strong>A trace is a view of a record, never evidence.</strong> Collectors drop, sample, rewrite and re-time
 spans. Whether two runs agree, or whether a run is intact, is answered by <code>onetrace-verify</code> and the
 comparison verbs reading the record, never by a trace. Nothing in onetrace reads a trace back.</p>
-<div class="code"><pre><code class="language-sh">onetrace export otel runs/&lt;run id&gt; --out trace.json
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace export otel runs/&lt;run id&gt; --out trace.j" data-scroll-region><code class="language-sh">onetrace export otel runs/&lt;run id&gt; --out trace.json
 </code></pre></div>
 <p>writes the run as one OpenTelemetry trace in OTLP/JSON. It makes no network calls and needs no
 OpenTelemetry package. Sending the file to your collector is your step, with the collector's own
 file receiver. <code>--service-name NAME</code> sets the resource's <code>service.name</code> (default <code>onetrace</code>). A run
 that can't be read is refused (exit 2) and nothing is written.</p>
 <p>What it writes:</p>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: onetrace, the trace" data-scroll-region><table>
 <thead>
 <tr>
 <th>onetrace</th>

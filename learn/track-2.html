@@ -74,7 +74,7 @@
       <div class="stepx"><div>
         <h3>2.1 Gate a step</h3>
         <p>A run can declare which of its steps must be gated: each must cite the onedoor decision that allowed it. Create <code>pay.py</code> in your track 1 folder. Its decision reference is a stand-in with the right shape, written by hand: there is no onedoor here, and the page says what that leaves unchecked.</p>
-        <pre>import onetrace as ot
+        <pre tabindex="0" role="region" aria-label="Code: import onetrace as ot" data-scroll-region>import onetrace as ot
 
 # A stand-in for the reference onedoor returns. Not from onedoor: there is no onedoor here.
 REF = {
@@ -100,12 +100,12 @@ def main(invoice):
 if __name__ == &quot;__main__&quot;:
     main(&quot;INV-1&quot;)
 </pre>
-        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre>$env:ONETRACE_RUN_ID = &quot;level-2-1&quot;
+        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre tabindex="0" role="region" aria-label="Code: $env:ONETRACE_RUN_ID = &quot;level-2-1&quot;" data-scroll-region>$env:ONETRACE_RUN_ID = &quot;level-2-1&quot;
 python pay.py
-onetrace-verify --require-artifacts runs/level-2-1</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre>ONETRACE_RUN_ID=level-2-1 python pay.py
+onetrace-verify --require-artifacts runs/level-2-1</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre tabindex="0" role="region" aria-label="Code: ONETRACE_RUN_ID=level-2-1 python pay.py" data-scroll-region>ONETRACE_RUN_ID=level-2-1 python pay.py
 onetrace-verify --require-artifacts runs/level-2-1</pre></div></div>
         <p><b>Pass when:</b> the check ends <code>-&gt; PASS</code>, with five <code>decisions:</code> rows:</p>
-        <pre>[PASS   ] decisions: gated steps cite a decision -- 1 gated step(s), each citing a decision
+        <pre tabindex="0" role="region" aria-label="Code: [PASS   ] decisions: gated steps cite a decision" data-scroll-region>[PASS   ] decisions: gated steps cite a decision -- 1 gated step(s), each citing a decision
 [PASS   ] decisions: references are well formed -- 1 reference(s), each a well-formed onedoor-decision-ref/1
 [PASS   ] decisions: a step that acted cites a permitting decision -- 1 acting step(s), each citing a permitting decision
 [NOT-RUN] decisions: the permit covers the recorded action -- no permit recorded
@@ -116,24 +116,24 @@ onetrace-verify --require-artifacts runs/level-2-1</pre></div></div>
       <div class="stepx"><div>
         <h3>2.2 Pay on a deny, and catch it</h3>
         <p>Copy <code>pay.py</code> to <code>pay_deny.py</code> and change <code>&quot;verdict&quot;: &quot;permit&quot;</code> to <code>&quot;verdict&quot;: &quot;deny&quot;</code>. The step still pays. Run it and check:</p>
-        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre>$env:ONETRACE_RUN_ID = &quot;level-2-2&quot;
+        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre tabindex="0" role="region" aria-label="Code: $env:ONETRACE_RUN_ID = &quot;level-2-2&quot;" data-scroll-region>$env:ONETRACE_RUN_ID = &quot;level-2-2&quot;
 python pay_deny.py
-onetrace-verify --require-artifacts runs/level-2-2</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre>ONETRACE_RUN_ID=level-2-2 python pay_deny.py
+onetrace-verify --require-artifacts runs/level-2-2</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre tabindex="0" role="region" aria-label="Code: ONETRACE_RUN_ID=level-2-2 python pay_deny.py" data-scroll-region>ONETRACE_RUN_ID=level-2-2 python pay_deny.py
 onetrace-verify --require-artifacts runs/level-2-2</pre></div></div>
         <p><b>Pass when:</b> the first line reads <code>record NOT intact: decisions: a step that acted cites a permitting decision</code>, the summary ends <code>-&gt; FAIL</code>, and the failing row is:</p>
-        <pre>[FAIL   ] decisions: a step that acted cites a permitting decision -- approve_payment: acted on a decision whose last verdict is &#x27;deny&#x27;, not &#x27;permit&#x27;</pre>
+        <pre tabindex="0" role="region" aria-label="Code: [FAIL   ] decisions: a step that acted cites a p" data-scroll-region>[FAIL   ] decisions: a step that acted cites a permitting decision -- approve_payment: acted on a decision whose last verdict is &#x27;deny&#x27;, not &#x27;permit&#x27;</pre>
         <p>Now the other way to get it wrong: copy <code>pay.py</code> to <code>pay_none.py</code> and delete the <code>ot.decision(...)</code> line, so the gated step cites nothing.</p>
-        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre>$env:ONETRACE_RUN_ID = &quot;level-2-2-none&quot;
+        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre tabindex="0" role="region" aria-label="Code: $env:ONETRACE_RUN_ID = &quot;level-2-2-none&quot;" data-scroll-region>$env:ONETRACE_RUN_ID = &quot;level-2-2-none&quot;
 python pay_none.py
-onetrace-verify --require-artifacts runs/level-2-2-none</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre>ONETRACE_RUN_ID=level-2-2-none python pay_none.py
+onetrace-verify --require-artifacts runs/level-2-2-none</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre tabindex="0" role="region" aria-label="Code: ONETRACE_RUN_ID=level-2-2-none python pay_none.p" data-scroll-region>ONETRACE_RUN_ID=level-2-2-none python pay_none.py
 onetrace-verify --require-artifacts runs/level-2-2-none</pre></div></div>
         <p>It fails with <code>[FAIL   ] decisions: gated steps cite a decision -- declared gated, cited no decision: approve_payment</code>, and the three rows that need a reference read <code>NOT-RUN</code>.</p>
         <p>The right way to handle a deny is not to act. In <code>pay_deny.py</code>, put these two lines just before <code>return {&quot;paid&quot;: invoice}</code>:</p>
-        <pre>    if REF[&quot;verdict&quot;] != &quot;permit&quot;:
+        <pre tabindex="0" role="region" aria-label="Code: if REF[&quot;verdict&quot;] != &quot;permit&quot;:" data-scroll-region>    if REF[&quot;verdict&quot;] != &quot;permit&quot;:
         raise PermissionError(&quot;onedoor did not permit this payment&quot;)</pre>
-        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre>$env:ONETRACE_RUN_ID = &quot;level-2-2-ok&quot;
+        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre tabindex="0" role="region" aria-label="Code: $env:ONETRACE_RUN_ID = &quot;level-2-2-ok&quot;" data-scroll-region>$env:ONETRACE_RUN_ID = &quot;level-2-2-ok&quot;
 python pay_deny.py
-onetrace-verify runs/level-2-2-ok</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre>ONETRACE_RUN_ID=level-2-2-ok python pay_deny.py
+onetrace-verify runs/level-2-2-ok</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre tabindex="0" role="region" aria-label="Code: ONETRACE_RUN_ID=level-2-2-ok python pay_deny.py" data-scroll-region>ONETRACE_RUN_ID=level-2-2-ok python pay_deny.py
 onetrace-verify runs/level-2-2-ok</pre></div></div>
         <p>The script stops with the <code>PermissionError</code>, as it should. Verify without <code>--require-artifacts</code>: a step that did not act wrote no output. The row reads <code>[NOT-RUN] decisions: a step that acted cites a permitting decision -- no references on a step that acted</code> and the check ends <code>-&gt; PASS</code>. A deny is fine; paying on one is the finding.</p>
         <p class="gs-note"><b>Badge:</b> caught a deny. Keep <code>runs/level-2-2</code> and <code>runs/level-2-2-none</code>, and the two refusals as text.</p>
@@ -141,26 +141,26 @@ onetrace-verify runs/level-2-2-ok</pre></div></div>
       <div class="stepx"><div>
         <h3>2.3 Run inside a trace</h3>
         <p>When a run starts inside a trace, each step's receipt records the trace and span it ran in. No OpenTelemetry package is needed: onetrace reads the <code>TRACEPARENT</code> environment variable. Run <code>pay.py</code> inside the W3C specification's own example trace:</p>
-        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre>$env:TRACEPARENT = &quot;00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01&quot;
+        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre tabindex="0" role="region" aria-label="Code: $env:TRACEPARENT = &quot;00-4bf92f3577b34da6a3ce929d0" data-scroll-region>$env:TRACEPARENT = &quot;00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01&quot;
 $env:ONETRACE_RUN_ID = &quot;level-2-3&quot;
 python pay.py
 Select-String -Path runs\level-2-3\MANIFEST.json -Pattern traceparent -Quiet
-Select-String -Path runs\level-2-3\receipts\*.json -Pattern 4bf92f3577b34da6a3ce929d0e0e4736 | Measure-Object | Select-Object Count</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre>TRACEPARENT=00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01 ONETRACE_RUN_ID=level-2-3 python pay.py
+Select-String -Path runs\level-2-3\receipts\*.json -Pattern 4bf92f3577b34da6a3ce929d0e0e4736 | Measure-Object | Select-Object Count</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre tabindex="0" role="region" aria-label="Code: TRACEPARENT=00-4bf92f3577b34da6a3ce929d0e0e4736-" data-scroll-region>TRACEPARENT=00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01 ONETRACE_RUN_ID=level-2-3 python pay.py
 grep -c traceparent runs/level-2-3/MANIFEST.json
 grep -l 4bf92f3577b34da6a3ce929d0e0e4736 runs/level-2-3/receipts/*.json</pre></div></div>
         <p><b>Pass when:</b> the manifest holds the run's <code>traceparent</code>, both receipts (<code>01-intake.json</code> and <code>02-approve-payment.json</code>) hold a <code>trace</code> block with that trace id and span id <code>00f067aa0ba902b7</code>, and <code>onetrace-verify --require-artifacts runs/level-2-3</code> still ends <code>-&gt; PASS</code>.</p>
         <p>Then give it a broken one, and a new run id:</p>
-        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre>$env:TRACEPARENT = &quot;not-a-trace&quot;
+        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre tabindex="0" role="region" aria-label="Code: $env:TRACEPARENT = &quot;not-a-trace&quot;" data-scroll-region>$env:TRACEPARENT = &quot;not-a-trace&quot;
 $env:ONETRACE_RUN_ID = &quot;level-2-3-bad&quot;
 python pay.py
-Remove-Item Env:TRACEPARENT</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre>TRACEPARENT=not-a-trace ONETRACE_RUN_ID=level-2-3-bad python pay.py</pre></div></div>
+Remove-Item Env:TRACEPARENT</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre tabindex="0" role="region" aria-label="Code: TRACEPARENT=not-a-trace ONETRACE_RUN_ID=level-2-" data-scroll-region>TRACEPARENT=not-a-trace ONETRACE_RUN_ID=level-2-3-bad python pay.py</pre></div></div>
         <p>The run is refused before any step: <code>EmissionRefused: TRACEPARENT &#x27;not-a-trace&#x27; is not a W3C traceparent</code>, with a fix line, and <code>runs/level-2-3-bad</code> holds no receipt. A broken trace is never written into the record. The trace stays a view: it says which trace the steps ran in, and only the record proves what went in and came out.</p>
         <p class="gs-note"><b>Badge:</b> traced a run. Keep <code>runs/level-2-3</code>.</p>
       </div></div>
       <div class="stepx"><div>
         <h3>2.4 A step inside a step</h3>
         <p>A step called while another runs records its caller, and the caller lists it. Create <code>order.py</code>: a <code>plan</code> step that calls a <code>price_lookup</code> step, with a setting recorded by name.</p>
-        <pre>import onetrace as ot
+        <pre tabindex="0" role="region" aria-label="Code: import onetrace as ot" data-scroll-region>import onetrace as ot
 
 RATE_CENTS = 120  # the price of one unit, in cents
 
@@ -185,16 +185,16 @@ def main(item, qty):
 if __name__ == &quot;__main__&quot;:
     main(&quot;widget&quot;, 3)
 </pre>
-        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre>$env:ONETRACE_RUN_ID = &quot;level-2-4&quot;
+        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre tabindex="0" role="region" aria-label="Code: $env:ONETRACE_RUN_ID = &quot;level-2-4&quot;" data-scroll-region>$env:ONETRACE_RUN_ID = &quot;level-2-4&quot;
 python order.py
-onetrace-verify --require-artifacts runs/level-2-4</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre>ONETRACE_RUN_ID=level-2-4 python order.py
+onetrace-verify --require-artifacts runs/level-2-4</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre tabindex="0" role="region" aria-label="Code: ONETRACE_RUN_ID=level-2-4 python order.py" data-scroll-region>ONETRACE_RUN_ID=level-2-4 python order.py
 onetrace-verify --require-artifacts runs/level-2-4</pre></div></div>
         <p>The check ends <code>-&gt; PASS</code>. Open the receipts: <code>02-price-lookup.json</code> holds <code>&quot;parent&quot;:&quot;plan&quot;</code> and <code>03-plan.json</code> holds <code>&quot;children&quot;:[&quot;price_lookup&quot;]</code>. The child finishes first, so its receipt comes first in the chain.</p>
         <p>Now change <code>RATE_CENTS = 120</code> to <code>RATE_CENTS = 125</code>, record again and compare:</p>
-        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre>$env:ONETRACE_RUN_ID = &quot;level-2-4-b&quot;
+        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre tabindex="0" role="region" aria-label="Code: $env:ONETRACE_RUN_ID = &quot;level-2-4-b&quot;" data-scroll-region>$env:ONETRACE_RUN_ID = &quot;level-2-4-b&quot;
 python order.py
 onetrace localize runs/level-2-4 runs/level-2-4-b --out r24
-Remove-Item Env:ONETRACE_RUN_ID</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre>ONETRACE_RUN_ID=level-2-4-b python order.py
+Remove-Item Env:ONETRACE_RUN_ID</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre tabindex="0" role="region" aria-label="Code: ONETRACE_RUN_ID=level-2-4-b python order.py" data-scroll-region>ONETRACE_RUN_ID=level-2-4-b python order.py
 onetrace localize runs/level-2-4 runs/level-2-4-b --out r24</pre></div></div>
         <p><b>Pass when:</b> <code>localize: diverged</code>; <code>price_lookup</code> reads <code>FIRST DIFFERENCE</code> with <code>constant rate_cents differs</code>; and <code>plan</code> also reads <code>FIRST DIFFERENCE</code>, the line below saying <code>first difference  price_lookup, plan   (2 branches)</code>.</p>
         <p>That second line is the lesson. <code>plan</code> used the child's result inside its own body, but nothing passed it in as an input, so the record links the call (parent and children) and not the data. Each output's change is traced to where it starts, and <code>plan</code>'s reads "nothing it read differs". When a result is passed from one step to another as an argument, the record links the two by digest, and a comparison follows it.</p>
@@ -207,7 +207,7 @@ onetrace localize runs/level-2-4 runs/level-2-4-b --out r24</pre></div></div>
         <p><b>2.</b> Open <code>p8-50-invoice-permit-other-amount</code>. Which row fails this time, and what was wrong with the permit?</p>
         <p><b>3.</b> Open pipeline P10, an agent whose one step calls a sub-agent's run (P11). In the comparison of <code>pz-51-agent-baseline</code> and <code>pz-53-agent-amount-changed</code>: in which step of the outer run do the runs part, into which run does the comparison descend, and at which of that run's steps?</p>
         <p><b>Pass when</b> your answers match what the demo shows:</p>
-        <pre>1. decisions: a step that acted cites a permitting decision -- approve_payment: acted on a decision whose last verdict is 'deny', not 'permit'
+        <pre tabindex="0" role="region" aria-label="Code: 1. decisions: a step that acted cites a permitti" data-scroll-region>1. decisions: a step that acted cites a permitting decision -- approve_payment: acted on a decision whose last verdict is 'deny', not 'permit'
 2. decisions: the permit covers the recorded action -- approve_payment: the permit covers a different action than the step recorded
 3. The runs first differ inside agent_step, into run pz-52-agent-baseline-subagent at settle.</pre>
         <p>On the demo the decisions and permits are invented example data, signed with a throwaway key made when the demo was built; the checks on them are the verifier's own.</p>

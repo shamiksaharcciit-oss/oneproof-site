@@ -29,7 +29,7 @@
 <li><strong>Never</strong> put secrets, tokens or keys into decorator arguments, <code>config</code>, <code>ot.constant</code>, or a decorated function's arguments: a step that receives a client holding a key gets a thin wrapper, as the recipe shows. Don't add or change <code>sign_with=</code>, and never create or commit signing keys: signing is a person's choice, with their own key.</li>
 <li><strong>Do not edit or delete</strong> anything under <code>runs/</code> or <code>baselines/</code>. A baseline changes only in a pull request a person approves.</li>
 <li><strong>After changing pipeline code, check:</strong><!-- not executed: the bracketed line is the project's own test command, filled in when pasted -->
-<div class="code"><pre><code>[project test command]
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: [project test command]" data-scroll-region><code>[project test command]
 onetrace-verify --require-artifacts runs/&lt;latest run&gt;
 </code></pre></div>
 If CI compares the run with a baseline (<code>onetrace diff baselines/golden runs/&lt;run&gt;</code>) and it reports a difference, the report names the first stage that changed; explain in the pull request whether that change was intended. Don't regenerate the baseline to make CI pass unless a person asked.</li>
