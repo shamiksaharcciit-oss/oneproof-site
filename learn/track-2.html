@@ -74,7 +74,7 @@
       <div class="stepx"><div>
         <h3>2.1 Gate a step</h3>
         <p>A run can declare which of its steps must be gated: each must cite the onedoor decision that allowed it. Create <code>pay.py</code> in your track 1 folder. Its decision reference is a stand-in with the right shape, written by hand: there is no onedoor here, and the page says what that leaves unchecked.</p>
-        <pre tabindex="0" role="region" aria-label="Code: import onetrace as ot" data-scroll-region>import onetrace as ot
+        <pre tabindex="0" role="region" aria-label="Code: import onetrace as ot (1 of 2)" data-scroll-region>import onetrace as ot
 
 # A stand-in for the reference onedoor returns. Not from onedoor: there is no onedoor here.
 REF = {
@@ -160,7 +160,7 @@ Remove-Item Env:TRACEPARENT</pre></div><div><p class="lbl">macOS or Linux (Termi
       <div class="stepx"><div>
         <h3>2.4 A step inside a step</h3>
         <p>A step called while another runs records its caller, and the caller lists it. Create <code>order.py</code>: a <code>plan</code> step that calls a <code>price_lookup</code> step, with a setting recorded by name.</p>
-        <pre tabindex="0" role="region" aria-label="Code: import onetrace as ot" data-scroll-region>import onetrace as ot
+        <pre tabindex="0" role="region" aria-label="Code: import onetrace as ot (2 of 2)" data-scroll-region>import onetrace as ot
 
 RATE_CENTS = 120  # the price of one unit, in cents
 

@@ -1366,7 +1366,7 @@ VerifyPin(verifier=None, expect_sums=None, per_receipt=False)
 <p>Without them, the row reads NOT-RUN: &quot;needs the TSA certificate and root you trust&quot;. Some TSAs built on OpenSSL send their certificates in an order the parser refuses. The verifier puts only that set in order (it is not covered by the TSA's signature), and the row says so: &quot;certificate set re-ordered, unsigned; signature unaffected&quot;.</p>
 <h3 id="155-anchoring-with-opentimestamps-public-calendars">15.5 Anchoring with OpenTimestamps (public calendars)</h3>
 <p>OpenTimestamps is public and free. A proof is first pending, then, after some hours, completed in a Bitcoin block. It needs no extra to write.</p>
-<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace anchor runs/&lt;run_id&gt; --source opentimes" data-scroll-region><code>onetrace anchor runs/&lt;run_id&gt; --source opentimestamps \
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace anchor runs/&lt;run_id&gt; --source opentimes (1 of 2)" data-scroll-region><code>onetrace anchor runs/&lt;run_id&gt; --source opentimestamps \
     --calendar https://a.pool.opentimestamps.org --calendar https://b.pool.opentimestamps.org
 </code></pre></div>
 <ul>
@@ -1378,7 +1378,7 @@ VerifyPin(verifier=None, expect_sums=None, per_receipt=False)
 </li>
 <li>
 <p>Later, complete it:</p>
-<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace anchor runs/&lt;run_id&gt; --source opentimes" data-scroll-region><code>onetrace anchor runs/&lt;run_id&gt; --source opentimestamps --upgrade --headers headers.json
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace anchor runs/&lt;run_id&gt; --source opentimes (2 of 2)" data-scroll-region><code>onetrace anchor runs/&lt;run_id&gt; --source opentimestamps --upgrade --headers headers.json
 </code></pre></div>
 <p>The completed proof is stored as a new record; the pending one is kept, since a record is never rewritten. Its <code>asserted_time</code> is the block's time, from your header file. You learn which block to fetch only once a calendar has completed the proof: if that block isn't in your header file yet, <code>--upgrade</code> stores nothing and names its height. Add that block's header and run it again. Every upgrade is checked before any is stored, so a refusal stores nothing. An upgrade already stored is named and not stored again; that exits 0 only when no proof is still pending.</p>
 </li>

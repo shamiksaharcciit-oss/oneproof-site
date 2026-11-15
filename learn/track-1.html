@@ -75,12 +75,12 @@
       <div class="stepx"><div>
         <h3>1.1 First run</h3>
         <p>Make a folder with a private Python space in it, and install onetrace with its signing and timestamp support (levels 1.7 and 1.8 need it):</p>
-        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre tabindex="0" role="region" aria-label="Code: mkdir onetrace-learn" data-scroll-region>mkdir onetrace-learn
+        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre tabindex="0" role="region" aria-label="Code: mkdir onetrace-learn (1 of 2)" data-scroll-region>mkdir onetrace-learn
 cd onetrace-learn
 py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install &quot;onetrace[crypto]&quot;
-onetrace --version</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre tabindex="0" role="region" aria-label="Code: mkdir onetrace-learn" data-scroll-region>mkdir onetrace-learn
+onetrace --version</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre tabindex="0" role="region" aria-label="Code: mkdir onetrace-learn (2 of 2)" data-scroll-region>mkdir onetrace-learn
 cd onetrace-learn
 python3 -m venv .venv
 source .venv/bin/activate
@@ -175,8 +175,8 @@ python app.py</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre t
         <pre tabindex="0" role="region" aria-label="Code: onetrace diff runs/level-1 runs/level-5" data-scroll-region>onetrace diff runs/level-1 runs/level-5
 onetrace mask suggest runs/level-1 runs/level-5</pre>
         <p>Save the suggestion as a mask file and compare again with it. In Windows PowerShell, <code>&gt;</code> writes UTF-16, which onetrace refuses; <code>Set-Content -Encoding ascii</code> writes the plain bytes it reads.</p>
-        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre tabindex="0" role="region" aria-label="Code: onetrace mask suggest runs/level-1 runs/level-5 " data-scroll-region>onetrace mask suggest runs/level-1 runs/level-5 --json | Set-Content -Encoding ascii mask.json
-onetrace diff runs/level-1 runs/level-5 --mask mask.json</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre tabindex="0" role="region" aria-label="Code: onetrace mask suggest runs/level-1 runs/level-5 " data-scroll-region>onetrace mask suggest runs/level-1 runs/level-5 --json &gt; mask.json
+        <div class="os"><div><p class="lbl">Windows (PowerShell)</p><pre tabindex="0" role="region" aria-label="Code: onetrace mask suggest runs/level-1 runs/level-5  (1 of 2)" data-scroll-region>onetrace mask suggest runs/level-1 runs/level-5 --json | Set-Content -Encoding ascii mask.json
+onetrace diff runs/level-1 runs/level-5 --mask mask.json</pre></div><div><p class="lbl">macOS or Linux (Terminal)</p><pre tabindex="0" role="region" aria-label="Code: onetrace mask suggest runs/level-1 runs/level-5  (2 of 2)" data-scroll-region>onetrace mask suggest runs/level-1 runs/level-5 --json &gt; mask.json
 onetrace diff runs/level-1 runs/level-5 --mask mask.json</pre></div></div>
         <p><b>Pass when:</b> the first comparison reads <code>diff: identical</code> with all three stages <code>same</code>; <code>mask suggest</code> says there is nothing to suggest; <code>mask.json</code> holds <code>{"format": "onetrace-mask/0.1"}</code>, a mask with no rules; and the masked comparison reads <code>diff: identical</code>, exit 0. This example records no noise: its outputs hold no run id, time or path. On a pipeline whose outputs do, <code>mask suggest</code> lists each such value with where it was seen, and a comparison equal only once masked reads <code>identical after masking</code>. Read each suggested line before you save it: a version change can be a real difference, not noise.</p>
         <p class="gs-note"><b>Badge:</b> read a comparison for noise. Keep <code>runs/level-5</code> and <code>mask.json</code>.</p>
@@ -211,7 +211,7 @@ onetrace sign runs/level-7 --key ~/onetrace-keys/recorder.key</pre></div></div>
         <p><code>keygen</code> prints a <code>key_id</code> starting <code>sha256:</code>; it only names your key, so it is safe to share. The key file is the secret: never in a run folder, your project or git. If you already made a key in Get started, use it and skip <code>keygen</code>. Create <code>trust.json</code> in the project folder, with your own <code>key_id</code> pasted in:</p>
         <pre tabindex="0" role="region" aria-label="Code: {&quot;format&quot;: &quot;onetrace-trust/0.1&quot;," data-scroll-region>{&quot;format&quot;: &quot;onetrace-trust/0.1&quot;,
  &quot;keys&quot;: [{&quot;key_id&quot;: &quot;sha256:PASTE-YOUR-KEY-ID-HERE&quot;, &quot;label&quot;: &quot;my laptop&quot;}]}</pre>
-        <pre tabindex="0" role="region" aria-label="Code: onetrace-verify --require-artifacts --trust trus" data-scroll-region>onetrace-verify --require-artifacts --trust trust.json runs/level-7</pre>
+        <pre tabindex="0" role="region" aria-label="Code: onetrace-verify --require-artifacts --trust trus (1 of 2)" data-scroll-region>onetrace-verify --require-artifacts --trust trust.json runs/level-7</pre>
         <p><b>Pass when:</b> the signature line reads <code>[PASS   ]</code> … <code>signed by my laptop (sha256:…)</code> and the summary ends <code>-&gt; PASS</code>. Then change one character of the key id in <code>trust.json</code>, save, and verify again: the same signature now reads <code>[SIGNED-UNTRUSTED]</code> … <code>signer not on the reader's trust list</code>, and the run still passes. That is a reading, not a refusal: the signature is valid and shows the record is unchanged since signing, but your list no longer names the key. Put the id back. Your trust list is what says whose key it is.</p>
         <p class="gs-note"><b>Badge:</b> signed it. Keep <code>runs/level-7</code> and <code>trust.json</code>.</p>
       </div></div>
@@ -229,7 +229,7 @@ curl -o tsa-root.pem https://freetsa.org/files/cacert.pem
 onetrace anchor runs/level-8 --source rfc3161 \
   --tsa-url https://freetsa.org/tsr \
   --tsa-cert tsa.crt --tsa-root tsa-root.pem</pre></div></div>
-        <pre tabindex="0" role="region" aria-label="Code: onetrace-verify --require-artifacts --trust trus" data-scroll-region>onetrace-verify --require-artifacts --trust trust.json --tsa-cert tsa.crt --tsa-root tsa-root.pem runs/level-8</pre>
+        <pre tabindex="0" role="region" aria-label="Code: onetrace-verify --require-artifacts --trust trus (2 of 2)" data-scroll-region>onetrace-verify --require-artifacts --trust trust.json --tsa-cert tsa.crt --tsa-root tsa-root.pem runs/level-8</pre>
         <p><b>Pass when:</b> the check gains a line <code>[PASS   ] anchors/1.json: originality -- time-stamp token</code> … with the attested time, and ends <code>-&gt; PASS</code>. Verify once more without the two <code>--tsa</code> options: that line reads <code>[NOT-RUN]</code> and names the two options it needs, and the run still passes. The anchor can't be checked without the authority's certificates, and the verifier says so rather than guessing.</p>
         <p class="gs-note"><b>Badge:</b> committed to a time. Keep <code>runs/level-8</code> and the two certificate files.</p>
       </div></div>

@@ -137,7 +137,7 @@ py-modules = []
 <li>A decorated stage must not call another decorated stage. Decorate the outer one or the inner ones, not both.</li>
 </ul>
 <h2 id="3-add-the-decorators">3. Add the decorators</h2>
-<div class="code"><pre tabindex="0" role="region" aria-label="Code: import onetrace as ot" data-scroll-region><code class="language-python">import onetrace as ot
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: import onetrace as ot (1 of 2)" data-scroll-region><code class="language-python">import onetrace as ot
 
 @ot.run(run_dir=&quot;runs/{run_id}&quot;)
 def answer_question(question: str) -&gt; str:
@@ -201,7 +201,7 @@ def load(docs_dir: str) -&gt; list[str]:
 </li>
 <li>
 <p><strong>A step that is a method on an object, or that receives an SDK client holding a key</strong> (a retriever index's <code>search</code>, a function given <code>client</code>): don't decorate it. Add a <strong>thin wrapper</strong>: a small inner function that takes only plain values, uses the object or client from the enclosing scope, and is the decorated stage. The key never passes through a decorated function, and what the pipeline computes doesn't change. List the stages in <code>stages=[...]</code>, since they're decorated while the run is running:</p>
-<div class="code"><pre tabindex="0" role="region" aria-label="Code: import onetrace as ot" data-scroll-region><code class="language-python">import onetrace as ot
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: import onetrace as ot (2 of 2)" data-scroll-region><code class="language-python">import onetrace as ot
 
 MODEL = &quot;your-model-name&quot;
 

@@ -55,12 +55,12 @@ if __name__ == &quot;__main__&quot;:
 <div class="code"><pre><code>python app.py
 </code></pre></div>
 <!-- quickstart: output -->
-<div class="code"><pre tabindex="0" role="region" aria-label="Code: The warranty covers manufacturing defects for tw" data-scroll-region><code>The warranty covers manufacturing defects for twelve months.
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: The warranty covers manufacturing defects for tw (1 of 5)" data-scroll-region><code>The warranty covers manufacturing defects for twelve months.
 </code></pre></div>
 <h2 id="step-1-one-stage">Step 1: one stage</h2>
 <p>Add one import and two decorators to <code>app.py</code>, and change nothing else: <code>@ot.run</code> on the function that does the whole job once, and <code>@ot.stage</code> on one step.</p>
 <!-- quickstart: file app.py -->
-<div class="code"><pre tabindex="0" role="region" aria-label="Code: import onetrace as ot" data-scroll-region><code class="language-python">import onetrace as ot
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: import onetrace as ot (1 of 3)" data-scroll-region><code class="language-python">import onetrace as ot
 from steps import retrieve
 
 
@@ -82,7 +82,7 @@ if __name__ == &quot;__main__&quot;:
 <div class="code"><pre><code>python app.py
 </code></pre></div>
 <!-- quickstart: output -->
-<div class="code"><pre tabindex="0" role="region" aria-label="Code: The warranty covers manufacturing defects for tw" data-scroll-region><code>The warranty covers manufacturing defects for twelve months.
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: The warranty covers manufacturing defects for tw (2 of 5)" data-scroll-region><code>The warranty covers manufacturing defects for twelve months.
 </code></pre></div>
 <p>The run wrote a folder under <code>runs/</code>, named by its run id. <code>onetrace doctor</code> checks the installation and verifies the most recent run:</p>
 <!-- quickstart: run -->
@@ -106,7 +106,7 @@ if __name__ == &quot;__main__&quot;:
 <h2 id="step-2-the-other-stage-in-another-module">Step 2: the other stage, in another module</h2>
 <p>Decorate <code>retrieve</code> in <code>steps.py</code>:</p>
 <!-- quickstart: file steps.py -->
-<div class="code"><pre tabindex="0" role="region" aria-label="Code: import onetrace as ot" data-scroll-region><code class="language-python">import onetrace as ot
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: import onetrace as ot (2 of 3)" data-scroll-region><code class="language-python">import onetrace as ot
 
 CORPUS = [
     &quot;The warranty covers manufacturing defects for twelve months.&quot;,
@@ -122,7 +122,7 @@ def retrieve(question: str) -&gt; list[str]:
 </code></pre></div>
 <p>A run records the stages defined in its own module (<a href="manual.html#1617-otruns-defaults"><code>@ot.run</code>'s defaults</a> lists them all). <code>retrieve</code> is defined in another one, so list the run's stages, in order, on <code>@ot.run</code>. Without that list, the call to <code>retrieve</code> is refused, and the message names this fix. In <code>app.py</code>, change only the <code>@ot.run</code> line:</p>
 <!-- quickstart: file app.py -->
-<div class="code"><pre tabindex="0" role="region" aria-label="Code: import onetrace as ot" data-scroll-region><code class="language-python">import onetrace as ot
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: import onetrace as ot (3 of 3)" data-scroll-region><code class="language-python">import onetrace as ot
 from steps import retrieve
 
 
@@ -143,7 +143,7 @@ if __name__ == &quot;__main__&quot;:
 <div class="code"><pre><code>python app.py
 </code></pre></div>
 <!-- quickstart: output -->
-<div class="code"><pre tabindex="0" role="region" aria-label="Code: The warranty covers manufacturing defects for tw" data-scroll-region><code>The warranty covers manufacturing defects for twelve months.
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: The warranty covers manufacturing defects for tw (3 of 5)" data-scroll-region><code>The warranty covers manufacturing defects for twelve months.
 </code></pre></div>
 <!-- quickstart: run -->
 <div class="code"><pre><code>onetrace doctor
@@ -177,14 +177,14 @@ record intact: 4 stages, 2 output files checked
 <div class="code"><pre tabindex="0" role="region" aria-label="Code: ONETRACE_DISABLE=1 python app.py" data-scroll-region><code>ONETRACE_DISABLE=1 python app.py
 </code></pre></div>
 <!-- quickstart: output -->
-<div class="code"><pre tabindex="0" role="region" aria-label="Code: The warranty covers manufacturing defects for tw" data-scroll-region><code>The warranty covers manufacturing defects for twelve months.
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: The warranty covers manufacturing defects for tw (4 of 5)" data-scroll-region><code>The warranty covers manufacturing defects for twelve months.
 </code></pre></div>
 <p>In Windows PowerShell:</p>
 <!-- quickstart: run os=windows -->
 <div class="code"><pre tabindex="0" role="region" aria-label="Code: $env:ONETRACE_DISABLE = &quot;1&quot;; python app.py; Remo" data-scroll-region><code>$env:ONETRACE_DISABLE = &quot;1&quot;; python app.py; Remove-Item Env:ONETRACE_DISABLE
 </code></pre></div>
 <!-- quickstart: output -->
-<div class="code"><pre tabindex="0" role="region" aria-label="Code: The warranty covers manufacturing defects for tw" data-scroll-region><code>The warranty covers manufacturing defects for twelve months.
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: The warranty covers manufacturing defects for tw (5 of 5)" data-scroll-region><code>The warranty covers manufacturing defects for twelve months.
 </code></pre></div>
 <h2 id="take-it-out">Take it out</h2>
 <p>Delete <code>import onetrace as ot</code> from both files, and the three decorator lines. What's left is the code under &quot;Your pipeline&quot;, and it runs as it did before. Your run folders stay under <code>runs/</code> until you delete them.</p>
