@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new · onetrace</title>
-<meta name="description" content="onetrace releases, latest first: onetrace 0.8.0 with onetrace-explain 0.3.1, onetrace-console 0.7.0 with onetrace-explain 0.3.0, onetrace-console 0.6.1, onetrace 0.7.1, onetrace-console 0.6.0, onetrace 0.7.0, onetrace-console 0.5.1 and onetrace-explain 0.2.0, then earlier releases.">
+<meta name="description" content="onetrace releases, latest first: onetrace-console 0.8.0 on onetrace 0.8.0, onetrace 0.8.0 with onetrace-explain 0.3.1, onetrace-console 0.7.0 with onetrace-explain 0.3.0, onetrace-console 0.6.1, onetrace 0.7.1, onetrace-console 0.6.0, onetrace 0.7.0, onetrace-console 0.5.1 and onetrace-explain 0.2.0, then earlier releases.">
 <link rel="canonical" href="https://oneproof.dev/whats-new.html">
 <meta property="og:title" content="What's new · onetrace">
-<meta property="og:description" content="onetrace releases, latest first: onetrace 0.8.0 with onetrace-explain 0.3.1, onetrace-console 0.7.0 with onetrace-explain 0.3.0, onetrace-console 0.6.1, onetrace 0.7.1, onetrace-console 0.6.0, onetrace 0.7.0, onetrace-console 0.5.1 and onetrace-explain 0.2.0, then earlier releases.">
+<meta property="og:description" content="onetrace releases, latest first: onetrace-console 0.8.0 on onetrace 0.8.0, onetrace 0.8.0 with onetrace-explain 0.3.1, onetrace-console 0.7.0 with onetrace-explain 0.3.0, onetrace-console 0.6.1, onetrace 0.7.1, onetrace-console 0.6.0, onetrace 0.7.0, onetrace-console 0.5.1 and onetrace-explain 0.2.0, then earlier releases.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://oneproof.dev/whats-new.html">
 <meta property="og:image" content="https://oneproof.dev/og.png">
@@ -32,6 +32,31 @@
 <section class="band" style="padding-top:24px">
   <div class="wrap">
     <span class="anchor" id="upgrade"></span>
+    <article class="rel" id="console080">
+      <div class="ver">onetrace-console 0.8.0<small>on onetrace 0.8.0, with onetrace-explain 0.3.1</small></div>
+      <div class="stack">
+        <h2 style="font-size:1.5rem">Runs from onetrace 0.8 open, sign-in through Microsoft Entra ID, and the first difference token by token.</h2>
+        <div class="grid g3">
+          <div class="card"><h3>onetrace 0.8 runs, in one environment</h3><p>The console takes record format 0.5 beside the earlier formats and checks it with the pinned onetrace-verify 0.8.0. <code>pip install onetrace onetrace-console onetrace-explain onetrace-auto</code> installs onetrace 0.8.0, onetrace-explain 0.3.1 and onetrace-auto 0.8.0 into one environment.</p></div>
+          <div class="card"><h3>Sign-in through Microsoft Entra ID</h3><p>With <code>sign_in.method</code> <code>oidc</code>: the authorization code flow with PKCE, the ID token's signature and claims checked, and the role from the <code>roles</code> claim alone: <code>onetrace.viewer</code>, <code>onetrace.investigator</code> or <code>onetrace.admin</code>. Every route declares the role it needs. <code>OPERATOR_README.md</code> says how to set it up.</p></div>
+          <div class="card"><h3>The first difference, token by token</h3><p>Where both runs' model calls kept an L3 capture, the comparison gives the first token whose logits-row digest differs and the first whose chosen token differs; with L2, whether each run's token is among the other's top-k there, and its rank. A digest difference is not a verdict and changes none.</p></div>
+        </div>
+        <details><summary>Also in 0.8.0</summary><div class="in">
+          <p><b>A run's Authorization page lists its gated steps,</b> with the decisions the run recorded for each. The page says it shows what the record holds, not whether a decision was right.</p>
+          <p><b>Sign-in:</b> a stranger's guesses can't keep an account's owner out; a signed-in write from another origin is refused; an account's live sessions are bounded (<code>sign_in.max_sessions_per_account</code>, default 3); Sign out is at the end of the settings menu.</p>
+          <p><b>Locked run folders:</b> a <code>.lock</code> naming a process on this host that is gone is loaded without it, and the run reads "not closed"; an empty one, or one naming another host, is listed on the Runs page under "Locked run folders".</p>
+          <p><b>Buttons and fields:</b> every button is one of three styles from the theme's tokens, with a visible focus outline and text at 4.5:1 or more; fields follow the theme; a press counts once and shows that it is working; Remove asks first.</p>
+          <p><b>Explain in one press where you have already agreed:</b> where onetrace-explain has sent every kind of item in the packet to that address before, or the model is on this machine. "Always stop before sending", off by default, stops before every send. Nothing is sent without a press of Explain.</p>
+          <p><b>The capture store:</b> <code>onetrace-console demo --public --captures</code> serves three runs of the demo's agent captured at L3, example data constructed through onetrace's own writer, no model called.</p>
+          <p><b>A step's model-call record in 1.1 opens on its page,</b> and a declared tokenizer digest is read, as an observed one is.</p>
+          <p class="note warn"><b>Security:</b> from 0.1.1 to 0.7.0, a folder console started with a configuration file answered <code>GET /v1/folder</code> to anyone who could reach it, with no session: the watched folder's path, the names of runs that changed after they were taken in, how many runs it had taken in, and its last 20 error lines. 0.8.0 answers it after the role check. A request that failed got the error's own words; 0.8.0 answers a fixed sentence and a short reference.</p>
+          <p class="note"><b>Known gaps:</b> the recipient confirmation's rows are not on a run's Authorization page yet. The access log shows an edit to its entries, not a cut tail. The candidates' text at the first difference and close calls read a hosted form no onetrace build writes yet: no run recorded from a hosted provider shows them today.</p>
+        </div></details>
+        <div class="code"><div class="label"><span>Install</span><button class="copy" type="button">Copy</button></div><pre tabindex="0" role="region" aria-label="Code: pip install onetrace onetrace-console onetrace-explain onetrace-auto" data-scroll-region>pip install onetrace onetrace-console onetrace-explain onetrace-auto</pre></div>
+        <p class="muted" style="font-size:15px"><a href="https://github.com/shamiksaharcciit-oss/onetrace-console/releases/tag/v0.8.0">Release notes</a> · <a href="https://github.com/shamiksaharcciit-oss/onetrace-console/blob/v0.8.0/CHANGELOG.md">Changelog</a> · <a href="/faq.html">FAQ</a></p>
+      </div>
+    </article>
+
     <article class="rel" id="v080">
       <div class="ver">onetrace 0.8.0<small>2026-11-13 · with onetrace-verify 0.8.0 and onetrace-auto 0.8.0, and onetrace-explain 0.3.1</small></div>
       <div class="stack">
