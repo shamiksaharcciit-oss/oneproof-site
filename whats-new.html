@@ -32,6 +32,71 @@
 <section class="band" style="padding-top:24px">
   <div class="wrap">
     <span class="anchor" id="upgrade"></span>
+    <!-- HOLD, NOT TO DEPLOY: onetrace 0.9's entry; its {{...}} marks are set from assets/release-09.json at release. -->
+    <article class="rel" id="v090" data-hold="onetrace 0.9">
+      <div class="ver">onetrace {{onetrace-version}}<small>{{onetrace-status}}</small></div>
+      <div class="stack">
+        <h2 style="font-size:1.5rem">Hooks turned on from your own code, a run per request, sampling, and six more libraries recorded.</h2>
+        <p>The record format is unchanged: 0.5, as onetrace 0.8.0 moved it.</p>
+        <div class="grid g2">
+          <section class="card" id="v090-instrument" aria-labelledby="v090-instrument-h"><h3 id="v090-instrument-h">Hooks turned on from your own code</h3>
+            <p><b>What it records:</b></p><ul><li><code>onetrace.auto.instrument()</code> turns onetrace-auto's hooks on from the program's own code, and returns the hook list the manifest names in <code>auto.hooks</code>.</li><li><code>runs=</code>, <code>per=</code>, <code>keep=</code> and <code>propagate=</code> stand in for <code>ONETRACE_RUNS</code>, <code>ONETRACE_AUTO_PER</code>, <code>ONETRACE_AUTO_KEEP</code> and <code>ONETRACE_PROPAGATE</code>; one left out reads its variable.</li><li>The <code>.pth</code> line is unchanged: under <code>ONETRACE_AUTO=1</code> it calls <code>instrument()</code>, so <code>onetrace-run</code> needs no code change.</li></ul>
+            <p><b>How to turn it on:</b> <code>{{install-onetrace-auto}}</code>, then</p><p><code>onetrace.auto.instrument()</code></p>
+            <p><b>What it does not show:</b></p><ul><li>A call made before <code>instrument()</code>, or on a client made before it, beyond what each hook already sees.</li><li>That a run's coverage is complete: its boundary <code>not observed: steps outside the hooked libraries</code> stays.</li><li>Code reached only in a spawned child that does not reach the call, and anything in a check's child.</li></ul>
+          </section>
+          <section class="card" id="v090-per-request" aria-labelledby="v090-per-request-h"><h3 id="v090-per-request-h">A run per request</h3>
+            <p><b>What it records:</b></p><ul><li><code>onetrace-run --per request</code> sets <code>ONETRACE_AUTO_PER=request</code>: each HTTP request a Starlette or FastAPI app (starlette <code>&gt;=0.37,&lt;2</code>) or a Flask app (flask <code>&gt;=2.3,&lt;4</code>) serves records its own run.</li><li>Each run is keyed in <code>auto.key</code> by its <code>traceparent</code>, else its <code>X-Request-ID</code>, else the run's own id.</li></ul>
+            <p><b>How to turn it on:</b> <code>{{install-onetrace-auto}}</code>, then</p><pre tabindex="0" role="region" aria-label="Code: onetrace-run --per request uvicorn app:app (per-request)" data-scroll-region><code>onetrace-run --per request uvicorn app:app</code></pre>
+            <p><b>What it does not show:</b></p><p class="gap">[not stated in 0.9's notes yet]</p>
+          </section>
+          <section class="card" id="v090-sampling" aria-labelledby="v090-sampling-h"><h3 id="v090-sampling-h">Sampling</h3>
+            <p><b>What it records:</b></p><ul><li><code>ONETRACE_AUTO_SAMPLE</code>, a rate from 0 to 1 in decimal digits, records that share of auto runs, each decided once when it would open, never mid-run.</li><li>A run sampled out writes nothing, no folder and no journal, and its hooked calls go ahead.</li><li>A sampled-in run's manifest carries the rate as <code>auto_sample</code>; onetrace-verify 0.6.1, 0.7.0, 0.7.1 and 0.8.0 each read such a run exit 0.</li></ul>
+            <p><b>How to turn it on:</b> <code>{{install-onetrace-auto}}</code>, then</p><pre tabindex="0" role="region" aria-label="Code: ONETRACE_AUTO_SAMPLE=0.25 (sampling)" data-scroll-region><code>ONETRACE_AUTO_SAMPLE=0.25</code></pre>
+            <p><b>What it does not show:</b></p><ul><li>A sampled set says nothing about the runs not recorded.</li></ul>
+          </section>
+          <section class="card" id="v090-anthropic-stream" aria-labelledby="v090-anthropic-stream-h"><h3 id="v090-anthropic-stream-h">anthropic's <code>messages.stream</code></h3>
+            <p><b>What it records:</b></p><ul><li>The stream helper's call, sync and async, is a step of the stage <code>anthropic.messages.create</code>, recorded as <code>create(..., stream=True)</code> with the same arguments is.</li><li>It ends ok when the stream is read to its end, and as an error, <code>stream not consumed to its end</code>, when it is left before the end.</li></ul>
+            <p><b>How to turn it on:</b> <code>{{install-onetrace-auto}}</code>, then</p><pre tabindex="0" role="region" aria-label="Code: onetrace-run python app.py (anthropic-stream)" data-scroll-region><code>onetrace-run python app.py</code></pre>
+            <p><b>What it does not show:</b></p><ul><li><code>messages.batches</code> and <code>beta.messages</code> are not hooked.</li></ul>
+          </section>
+          <section class="card" id="v090-litellm" aria-labelledby="v090-litellm-h"><h3 id="v090-litellm-h">LiteLLM</h3>
+            <p><b>What it records:</b></p><ul><li>Each call of <code>litellm.completion</code> and <code>litellm.acompletion</code>, sync, async and streamed, is one model-call step of the stage <code>litellm.completion</code> (litellm <code>&gt;=1.80,&lt;2</code>).</li><li>The step records the request's own arguments and never <code>api_key</code>, <code>api_base</code>, <code>client</code> or <code>headers</code>; the response; and a model-call record.</li><li><code>model.reported</code> is the model the provider's own response names, never litellm's <code>ModelResponse.model</code>.</li><li>A <code>Router</code> makes a step per deployment it tries, each with its own record.</li></ul>
+            <p><b>How to turn it on:</b> <code>{{install-onetrace-auto}}</code>, then</p><pre tabindex="0" role="region" aria-label="Code: onetrace-run python app.py (litellm)" data-scroll-region><code>onetrace-run python app.py</code></pre>
+            <p><b>What it does not show:</b></p><ul><li>litellm's cost comes from a price list and is not written.</li><li>A fallback inside one call, to another model, request body, host or path, writes no model-call record.</li><li><code>text_completion</code>, <code>embedding</code>, <code>responses</code> and litellm's proxy server are not hooked.</li></ul>
+          </section>
+          <section class="card" id="v090-google-genai" aria-labelledby="v090-google-genai-h"><h3 id="v090-google-genai-h">The Google GenAI SDK</h3>
+            <p><b>What it records:</b></p><ul><li><code>generate_content</code> and <code>generate_content_stream</code> on <code>Models</code> and <code>AsyncModels</code> (google-genai <code>&gt;=1.50,&lt;4</code>) are recorded as the stage <code>google_genai.models.generate_content</code>, with <code>request</code>, <code>response</code> and a model-call record.</li><li>The HTTP request beneath, through httpx or httpx2, makes no step of its own.</li></ul>
+            <p><b>How to turn it on:</b> <code>{{install-onetrace-auto}}</code>, then</p><pre tabindex="0" role="region" aria-label="Code: onetrace-run python app.py (google-genai)" data-scroll-region><code>onetrace-run python app.py</code></pre>
+            <p><b>What it does not show:</b></p><ul><li>A stream left before its end, or a call that sends more than one request body (automatic function calling), writes no record.</li><li>An async call google-genai sends through aiohttp is a step with no record: onetrace-auto hooks no aiohttp.</li></ul>
+          </section>
+          <section class="card" id="v090-langgraph-store" aria-labelledby="v090-langgraph-store-h"><h3 id="v090-langgraph-store-h">LangGraph's store</h3>
+            <p><b>What it records:</b></p><ul><li><code>get</code>, <code>put</code>, <code>delete</code>, <code>search</code> and <code>list_namespaces</code> on langgraph-checkpoint's <code>BaseStore</code> (<code>&gt;=2,&lt;5</code>), and their async forms, each add a <code>state_reads</code> or <code>state_writes</code> entry to the step open now, the key and the value by their digests.</li><li>A <code>get</code>'s version is the item's <code>updated_at</code>; every other entry's is <code>not observed</code>.</li></ul>
+            <p><b>How to turn it on:</b> <code>{{install-onetrace-auto}}</code>, then</p><p>Inside a step, a decorated stage or a hooked call, with onetrace-auto's hooks on: <code>onetrace-run python app.py</code>.</p>
+            <p><b>What it does not show:</b></p><ul><li>A call outside any step, or one that raises, adds no entry; a call made through <code>batch</code> or <code>abatch</code> directly is not hooked.</li></ul>
+          </section>
+          <section class="card" id="v090-mem0" aria-labelledby="v090-mem0-h"><h3 id="v090-mem0-h">mem0</h3>
+            <p><b>What it records:</b></p><ul><li><code>add</code>, <code>get</code>, <code>get_all</code>, <code>search</code>, <code>update</code> and <code>delete</code> on mem0ai's <code>Memory</code> and <code>AsyncMemory</code> (<code>&gt;=1,&lt;3</code>) each add a <code>state_reads</code> or <code>state_writes</code> entry to the step open now, the ids and the value by their digests.</li></ul>
+            <p><b>How to turn it on:</b> <code>{{install-onetrace-auto}}</code>, then</p><p>Inside a step, a decorated stage or a hooked call, with onetrace-auto's hooks on: <code>onetrace-run python app.py</code>.</p>
+            <p><b>What it does not show:</b></p><ul><li>mem0's own model and embedding calls are recorded by the hook of the provider beneath, never by this one.</li><li>mem0 1.0.0 itself writes a local database under <code>~/.mem0</code> even with its telemetry off; <code>MEM0_DIR</code> moves it.</li></ul>
+          </section>
+          <section class="card" id="v090-letta" aria-labelledby="v090-letta-h"><h3 id="v090-letta-h">Letta</h3>
+            <p><b>What it records:</b></p><ul><li>letta-client's (<code>&gt;=1,&lt;2</code>) memory blocks and archival passages: each public call adds a <code>state_reads</code> or <code>state_writes</code> entry to the step open now, the store's own ids and the value by their digests.</li><li>The request beneath is the httpx hook's step.</li></ul>
+            <p><b>How to turn it on:</b> <code>{{install-onetrace-auto}}</code>, then</p><p>Inside a step, a decorated stage or a hooked call, with onetrace-auto's hooks on: <code>onetrace-run python app.py</code>.</p>
+            <p><b>What it does not show:</b></p><ul><li>The async client's <code>list</code> methods, and the pages fetched after a listing's first, are not recorded; Letta's own model calls are the server's, and no hook here sees them.</li></ul>
+          </section>
+          <section class="card" id="v090-zep" aria-labelledby="v090-zep-h"><h3 id="v090-zep-h">Zep</h3>
+            <p><b>What it records:</b></p><ul><li>zep-cloud's (<code>&gt;=3,&lt;5</code>) threads (messages and context) and graph (episodes, searches and context), sync and async: each public call adds a <code>state_reads</code> or <code>state_writes</code> entry to the step open now, by digests.</li></ul>
+            <p><b>How to turn it on:</b> <code>{{install-onetrace-auto}}</code>, then</p><p>Inside a step, a decorated stage or a hooked call, with onetrace-auto's hooks on: <code>onetrace-run python app.py</code>.</p>
+            <p><b>What it does not show:</b></p><ul><li>The version is <code>not observed</code>: Zep returns none. Zep's own model calls are its service's, and no hook here sees them.</li></ul>
+          </section>
+        </div>
+        <details><summary>Also in {{onetrace-version}}</summary><div class="in">
+          <p><b>The code check</b> converts only a bare LF to CRLF, as git's checkout does, so a file stored with mixed line endings matches its Windows checkout.</p><p><b>A run folder's <code>.lock</code></b> names its holder: <code>{"host", "pid", "started"}</code>.</p><p><b>A run still open when its process exits</b> names every receipt written, at a normal exit; the run is not closed, and <code>onetrace recover</code> can close it.</p><p><b>A receipt the writer did not confirm written</b> is never named by <code>close()</code>.</p><p><b>A streamed HTTP response's <code>response</code> output</b> names its content encoding, <code>content_encoding</code>, in onetrace-auto's httpx, httpx2 and requests hooks.</p>
+        </div></details>
+        <p>To send a run to LangSmith, Langfuse or another backend through an OpenTelemetry Collector, see <a href="/traces.html">Sending traces to a backend</a>.</p>
+      </div>
+    </article>
+
     <article class="rel" id="console080">
       <div class="ver">onetrace-console 0.8.0<small>on onetrace 0.8.0, with onetrace-explain 0.3.1</small></div>
       <div class="stack">
