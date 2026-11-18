@@ -21,16 +21,18 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav"><div class="wrap"><a class="brand" href="/" aria-label="onetrace by oneproof, home"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="10" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="19" y="9" width="6" height="8" rx="2" fill="#f5a524"/><path d="M8 13h2M17 13h2" stroke="#a9b7cb" stroke-width="2"/></svg>onetrace <small>by oneproof</small></a><nav class="nav-links" aria-label="Main"><a href="/developers.html">Developers</a><a href="/debugging.html">Debug an agent</a><a href="/how-it-works.html">How it works</a><a href="/whats-new.html">What's new</a><a href="/learn.html">Learn</a><a href="/onetrace/">Docs</a><a class="btn btn-primary" href="https://demo.oneproof.dev">Live demo</a></nav></div></header>
 <main id="main">
-<!-- HOLD, NOT TO DEPLOY: a page for onetrace 0.9; its {{...}} marks are set from assets/release-09.json at release. -->
+<!-- HOLD, NOT TO DEPLOY: a page for onetrace 0.9.0, until the word to deploy. -->
 <section class="hero" data-hold="onetrace 0.9">
   <div class="wrap stack-lg">
     <span class="eyebrow">onetrace {{onetrace-version}} · {{onetrace-status}}</span>
     <h1>Sending traces to a backend</h1>
-    <p class="lede"><code>onetrace export otel</code> writes a run as one OpenTelemetry trace in OTLP/JSON. It makes no network calls; sending the file is your step.</p>
+    <p class="lede"><code>onetrace export otel</code> writes a run as one OpenTelemetry trace in OTLP/JSON. It makes no network calls and needs no OpenTelemetry package; sending the file is your step.</p>
     <p>A trace is a view of a record, never evidence: whether a run is intact is answered by <code>onetrace-verify</code> reading the record.</p>
     <p>An OpenTelemetry Collector's file receiver reads the exported file as written, one OTLP JSON request per line, and its <code>otlp_http</code> exporter sends it on, with the destination's key read from your environment.</p>
     <p>The trace holds no input, output, constant or assertion value, no exception's text and no file path.</p>
-    <p>The manual's recipe, from onetrace {{onetrace-version}}, gives the Collector's configuration in full, and works it for LangSmith, Langfuse and a local Jaeger, each from its own documentation as read on 2026-11-15. <a href="/onetrace/manual.html#18-seeing-a-run-in-your-tracing-tool">The manual's section 18</a>.</p>
+    <p>The manual's section 18.1, from onetrace {{onetrace-version}}, gives the Collector's configuration in full and works it for LangSmith, Langfuse and a local Jaeger, each from its own documentation as read on 2026-11-15. <a href="/onetrace/manual.html#181-sending-a-run-to-a-backend">The manual's section 18.1, Sending a run to a backend</a>.</p>
+    <p>A restarted Collector sends every file again: move the files already sent out of the folder before starting it again.</p>
+    <p>One pipeline is run end to end in onetrace's own tests, through otelcol-contrib v0.164.0 to a recording receiver on loopback; the three destinations are not sent to.</p>
     <p>For continuous sending from a runs folder, the console's forwarding comes with console 0.9.</p>
   </div>
 </section>
