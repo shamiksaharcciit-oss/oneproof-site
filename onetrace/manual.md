@@ -58,7 +58,7 @@ This installs two packages:
 Check the install:
 
 ```bash
-python -c "import onetrace; print(onetrace.__version__)"   # 0.8.0
+python -c "import onetrace; print(onetrace.__version__)"   # 0.9.0
 ```
 
 To pin exactly what was published, take each file's sha256 from the **Download files** page of the project on PyPI and put it in a requirements file:
@@ -1096,7 +1096,7 @@ Keep a known-good run as `baselines/golden`. When a change is intended, regenera
 
 ```python
 import onetrace
-onetrace.__version__                         # "0.8.0"
+onetrace.__version__                         # "0.9.0"
 onetrace.digest(path_or_bytes) -> "sha256:<hex>"
 onetrace.current_stage()                     # the running step's context (its .name, its .write_json), or None
 onetrace.model_from(run, stages=[...], serve_stage=None)   # a model link, in the corpus-link form (16.20)
@@ -1982,3 +1982,117 @@ own tracer.
 
 The same run always exports to the same bytes. A changed receipt changes its own span's id and the
 id of every span after it, since each later receipt's `prev` link changes with it.
+
+### 18.1 Sending a run to a backend
+
+The file `onetrace export otel` writes is what an OpenTelemetry Collector's file receiver reads, as written: one OTLP
+JSON request (an `ExportTraceServiceRequest`, here `{"resourceSpans": [...]}`) per line, in OTLP's JSON encoding. The
+export writes one such request, on one line, ending in a newline. No conversion is needed. This was read from the
+receiver's own README and source (`otlp_json_file`, in otelcol-contrib v0.164.0), which reads each line of a file as one
+request.
+
+**Sending is your step.** onetrace makes no network calls: the Collector reads the file and sends it, with the
+destination's key read from your environment. The trace it sends is a view of the record, never evidence (above), and
+it holds no input, output, constant or assertion value, no exception's text and no file path. For continuous sending
+from a runs folder, use the console's forwarding, from console 0.9.
+
+The Collector's configuration, in full, here for LangSmith (the other destinations below change only the exporter):
+
+```yaml
+receivers:
+  otlp_json_file:
+    include:
+      - ./traces/*.json
+    start_at: beginning
+    max_log_size: 64MiB
+exporters:
+  otlp_http:
+    endpoint: https://api.smith.langchain.com/otel
+    headers:
+      x-api-key: ${env:LANGSMITH_API_KEY}
+      Langsmith-Project: ${env:LANGSMITH_PROJECT}
+service:
+  pipelines:
+    traces:
+      receivers:
+        - otlp_json_file
+      exporters:
+        - otlp_http
+```
+
+Then, with the key in your environment and the exported files in `./traces/`:
+
+```sh
+onetrace export otel runs/<run id> --out traces/<run id>.json
+otelcol-contrib --config collector.yaml
+```
+
+- **The key is read from the environment** (`${env:LANGSMITH_API_KEY}`), never written in the file.
+- **`start_at: beginning`** reads the files already there. The receiver's default, `end`, reads only what is added to
+  a file after the Collector starts, so an exported file would not be sent.
+- **`max_log_size`** must be larger than your largest exported file. The receiver's default is 1 MiB, and a longer line
+  is split, which the receiver can't read as a request.
+- **The Collector keeps running and watches the folder:** a file added is read, and a file changed is read again in
+  full, so its spans are sent again. Stop it once the spans have arrived.
+- **A restarted Collector sends every file again.** The receiver keeps how far it has read each file in memory only, so
+  started again with `start_at: beginning` it reads every file in `./traces/` from the start, and the destination gets
+  their spans a second time. The receiver's `storage` setting, naming a storage extension, keeps those offsets across a
+  restart (the receiver's README); this recipe does not use it. Without it, move the files already sent out of the
+  folder before starting the Collector again.
+- **The names are the Collector's own,** as v0.164.0 has them: the receiver `otlp_json_file` and the exporter
+  `otlp_http`. Older configurations name them `otlpjsonfile` and `otlphttp`, which v0.164.0 still accepts as
+  deprecated names.
+- `otlp_http`'s `endpoint` is a base address: the exporter adds `/v1/traces` itself. A full address goes in
+  `traces_endpoint`, which is used as given.
+
+**Destinations.** Each was read from its own documentation on 2026-11-15; check the page before you rely on it.
+
+- **LangSmith** (https://docs.langchain.com/langsmith/trace-with-opentelemetry): the endpoint
+  `https://api.smith.langchain.com/otel` (a self-hosted LangSmith: its API address and `/otel`) and the header
+  `x-api-key`, as above. The page says that `/otel/v1/traces` as the base endpoint returns 404. In a project-based
+  workspace, `Langsmith-Project` names the project. In an agent-based workspace, send `Langsmith-Agent-Id` and
+  `Langsmith-Agent-Environment` in its place: both or neither, and never beside `Langsmith-Project`, which LangSmith
+  refuses with a 400 error.
+- **Langfuse** (https://langfuse.com/integrations/native/opentelemetry): the endpoint
+  `https://cloud.langfuse.com/api/public/otel`, or the region's (`us.cloud.langfuse.com`, `jp.cloud.langfuse.com`), over
+  HTTP; the page says gRPC is not supported. It authenticates with Basic auth, the public and secret keys joined by
+  a colon and base64-encoded, kept in your environment. With the two keys in `LANGFUSE_PUBLIC_KEY` and
+  `LANGFUSE_SECRET_KEY`, in a POSIX shell (`tr` keeps the value on one line; `base64` wraps a long one):
+
+  ```sh
+  export LANGFUSE_AUTH=$(printf '%s' "$LANGFUSE_PUBLIC_KEY:$LANGFUSE_SECRET_KEY" | base64 | tr -d '\n')
+  ```
+
+  and in Windows PowerShell, which has no `base64` command:
+
+  ```powershell
+  $env:LANGFUSE_AUTH = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("${env:LANGFUSE_PUBLIC_KEY}:${env:LANGFUSE_SECRET_KEY}"))
+  ```
+
+  Then:
+
+  ```yaml
+  exporters:
+    otlp_http:
+      endpoint: https://cloud.langfuse.com/api/public/otel
+      headers:
+        Authorization: "Basic ${env:LANGFUSE_AUTH}"
+        # x-langfuse-ingestion-version (read from Langfuse's page on 2026-11-15):
+        x-langfuse-ingestion-version: "4"
+  ```
+
+- **A local Jaeger, with no account** (https://www.jaegertracing.io/docs/2.23/getting-started/): its all-in-one image,
+  `docker run --rm --name jaeger -p 16686:16686 -p 4318:4318 cr.jaegertracing.io/jaegertracing/jaeger:2.23.0`, takes
+  OTLP over HTTP on port 4318 and shows traces at http://localhost:16686. No key:
+
+  ```yaml
+  exporters:
+    otlp_http:
+      endpoint: http://localhost:4318
+  ```
+
+  Name the exporter in the pipeline as above, `otlp_http`.
+
+`tests/test_otel_collector_recipe.py` reads the configuration from this section, checks it parses and that every
+name in it is the Collector's own, and, where an otelcol-contrib binary is named, sends an exported run through it to
+a recording receiver on this machine and checks that every span arrives with its ids unchanged.

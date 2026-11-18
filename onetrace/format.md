@@ -254,7 +254,7 @@ manifest's `parent_run`, `parent_stage` and `origin_run`; `onetrace-parent` in i
 ONETRACE_PROPAGATE` for any other; and the helpers `ot.outgoing_headers()`, `ot.incoming(headers)`,
 `ot.response_headers()`, `ot.asgi(app)` and `ot.wsgi(app)`. The server side: onetrace-auto with
 `ONETRACE_AUTO_PER=request` records a run per request under Starlette and Flask; the launcher's `onetrace-run --per
-request` is refused.
+request` sets it.
 
 ## Format 0.3, and the path to 1.0
 
@@ -1011,7 +1011,7 @@ writes nothing.
   document of an array, with the member read in each document after it, as `/docs/*/score`; `over` is the pointer
   through the `*`. Each document's result is not written, only the count.
 - **The stop.** In `stop`, a FAIL raises `ExpectationStopped` (a `BaseException`) at the step's return, and every
-  later stage call in the run raises it again before its body. The close's `onetrace.ended_by` is
+  later declared stage call in the run raises it again before its body. The close's `onetrace.ended_by` is
   `unhandled exception: ExpectationStopped at <node>: expect <name>: <detail>`: one of the five forms, with its text
   fixed. A `NOT-RUN` never stops. A hooked call is never stopped by an expectation.
 - **On a run that keeps no outputs,** `checked.detail` and `ended_by` read `<the value is not kept> is outside
@@ -1138,6 +1138,8 @@ before 0.5 does.
 | kept file | `authorization/<receipt stem>/confirmation.jwt` | the token | yes |
 | first receipt; manifest copy | `code` | `commit`, `dirty`, `lock_name`, `lock_digest` | with `record_code`: yes |
 | every receipt; manifest copy | `rerun_from` | `config_parts`, `code_of_run`, `code_of_chain_head`, `code_commit`, `environment`, `lock_differs` (with `lock_name`, `lock_digest`), `config_of_run`, `config_of_chain_head` | yes |
+| manifest, top level | `auto_sample` | the rate an auto run was sampled in at, as given: decimal digits from 0 to 1, such as `0.25`. Never inside `auto`; absent on a run with no rate set and on a subgraph's nested run | with onetrace-auto, `ONETRACE_AUTO_SAMPLE` or `instrument(sample=...)` set: yes |
+| receipt | `outputs[].content_encoding` | in a streamed HTTP response's `response` outputs entry only: the response's `Content-Encoding` header as received where the library undid an encoding the header names, else `identity`. The entry's digest is over the decoded bytes, as before | from the `httpx`, `httpx2` and `requests` hooks, on a streamed response read to its end: yes |
 
 ### Reading the new members
 

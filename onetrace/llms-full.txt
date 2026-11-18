@@ -524,7 +524,7 @@ onetrace: run written to runs/<run id>
 next: onetrace-verify --require-artifacts runs/<run id>
 ```
 
-That command verifies one run by name. In a terminal it looks like this, as onetrace-verify 0.8.0 reads it; onetrace-verify 0.6.1 reads one pass row fewer, `104 pass`. The verifier counts the close receipt as a stage, so this run of three steps reads `4 stages`. The first line is the verifier's summary, printed to stderr, so the rows on stdout stay exactly as the reference verifier prints them. When a row fails, it also prints to stderr, under the summary, a `fix (…)` line for each failing row: what to change, and the section of the errors page that explains it. `ONETRACE_QUIET=1` silences these stderr lines too, the summary and the fix lines alike:
+That command verifies one run by name. In a terminal it looks like this, as onetrace-verify 0.9.0 reads it; onetrace-verify 0.6.1 reads one pass row fewer, `104 pass`. The verifier counts the close receipt as a stage, so this run of three steps reads `4 stages`. The first line is the verifier's summary, printed to stderr, so the rows on stdout stay exactly as the reference verifier prints them. When a row fails, it also prints to stderr, under the summary, a `fix (…)` line for each failing row: what to change, and the section of the errors page that explains it. `ONETRACE_QUIET=1` silences these stderr lines too, the summary and the fix lines alike:
 
 <!-- not executed: the run id differs on every run -->
 ```
@@ -764,7 +764,7 @@ This installs two packages:
 Check the install:
 
 ```bash
-python -c "import onetrace; print(onetrace.__version__)"   # 0.8.0
+python -c "import onetrace; print(onetrace.__version__)"   # 0.9.0
 ```
 
 To pin exactly what was published, take each file's sha256 from the **Download files** page of the project on PyPI and put it in a requirements file:
@@ -1802,7 +1802,7 @@ Keep a known-good run as `baselines/golden`. When a change is intended, regenera
 
 ```python
 import onetrace
-onetrace.__version__                         # "0.8.0"
+onetrace.__version__                         # "0.9.0"
 onetrace.digest(path_or_bytes) -> "sha256:<hex>"
 onetrace.current_stage()                     # the running step's context (its .name, its .write_json), or None
 onetrace.model_from(run, stages=[...], serve_stage=None)   # a model link, in the corpus-link form (16.20)
@@ -2688,6 +2688,120 @@ own tracer.
 
 The same run always exports to the same bytes. A changed receipt changes its own span's id and the
 id of every span after it, since each later receipt's `prev` link changes with it.
+
+### 18.1 Sending a run to a backend
+
+The file `onetrace export otel` writes is what an OpenTelemetry Collector's file receiver reads, as written: one OTLP
+JSON request (an `ExportTraceServiceRequest`, here `{"resourceSpans": [...]}`) per line, in OTLP's JSON encoding. The
+export writes one such request, on one line, ending in a newline. No conversion is needed. This was read from the
+receiver's own README and source (`otlp_json_file`, in otelcol-contrib v0.164.0), which reads each line of a file as one
+request.
+
+**Sending is your step.** onetrace makes no network calls: the Collector reads the file and sends it, with the
+destination's key read from your environment. The trace it sends is a view of the record, never evidence (above), and
+it holds no input, output, constant or assertion value, no exception's text and no file path. For continuous sending
+from a runs folder, use the console's forwarding, from console 0.9.
+
+The Collector's configuration, in full, here for LangSmith (the other destinations below change only the exporter):
+
+```yaml
+receivers:
+  otlp_json_file:
+    include:
+      - ./traces/*.json
+    start_at: beginning
+    max_log_size: 64MiB
+exporters:
+  otlp_http:
+    endpoint: https://api.smith.langchain.com/otel
+    headers:
+      x-api-key: ${env:LANGSMITH_API_KEY}
+      Langsmith-Project: ${env:LANGSMITH_PROJECT}
+service:
+  pipelines:
+    traces:
+      receivers:
+        - otlp_json_file
+      exporters:
+        - otlp_http
+```
+
+Then, with the key in your environment and the exported files in `./traces/`:
+
+```sh
+onetrace export otel runs/<run id> --out traces/<run id>.json
+otelcol-contrib --config collector.yaml
+```
+
+- **The key is read from the environment** (`${env:LANGSMITH_API_KEY}`), never written in the file.
+- **`start_at: beginning`** reads the files already there. The receiver's default, `end`, reads only what is added to
+  a file after the Collector starts, so an exported file would not be sent.
+- **`max_log_size`** must be larger than your largest exported file. The receiver's default is 1 MiB, and a longer line
+  is split, which the receiver can't read as a request.
+- **The Collector keeps running and watches the folder:** a file added is read, and a file changed is read again in
+  full, so its spans are sent again. Stop it once the spans have arrived.
+- **A restarted Collector sends every file again.** The receiver keeps how far it has read each file in memory only, so
+  started again with `start_at: beginning` it reads every file in `./traces/` from the start, and the destination gets
+  their spans a second time. The receiver's `storage` setting, naming a storage extension, keeps those offsets across a
+  restart (the receiver's README); this recipe does not use it. Without it, move the files already sent out of the
+  folder before starting the Collector again.
+- **The names are the Collector's own,** as v0.164.0 has them: the receiver `otlp_json_file` and the exporter
+  `otlp_http`. Older configurations name them `otlpjsonfile` and `otlphttp`, which v0.164.0 still accepts as
+  deprecated names.
+- `otlp_http`'s `endpoint` is a base address: the exporter adds `/v1/traces` itself. A full address goes in
+  `traces_endpoint`, which is used as given.
+
+**Destinations.** Each was read from its own documentation on 2026-11-15; check the page before you rely on it.
+
+- **LangSmith** (https://docs.langchain.com/langsmith/trace-with-opentelemetry): the endpoint
+  `https://api.smith.langchain.com/otel` (a self-hosted LangSmith: its API address and `/otel`) and the header
+  `x-api-key`, as above. The page says that `/otel/v1/traces` as the base endpoint returns 404. In a project-based
+  workspace, `Langsmith-Project` names the project. In an agent-based workspace, send `Langsmith-Agent-Id` and
+  `Langsmith-Agent-Environment` in its place: both or neither, and never beside `Langsmith-Project`, which LangSmith
+  refuses with a 400 error.
+- **Langfuse** (https://langfuse.com/integrations/native/opentelemetry): the endpoint
+  `https://cloud.langfuse.com/api/public/otel`, or the region's (`us.cloud.langfuse.com`, `jp.cloud.langfuse.com`), over
+  HTTP; the page says gRPC is not supported. It authenticates with Basic auth, the public and secret keys joined by
+  a colon and base64-encoded, kept in your environment. With the two keys in `LANGFUSE_PUBLIC_KEY` and
+  `LANGFUSE_SECRET_KEY`, in a POSIX shell (`tr` keeps the value on one line; `base64` wraps a long one):
+
+  ```sh
+  export LANGFUSE_AUTH=$(printf '%s' "$LANGFUSE_PUBLIC_KEY:$LANGFUSE_SECRET_KEY" | base64 | tr -d '\n')
+  ```
+
+  and in Windows PowerShell, which has no `base64` command:
+
+  ```powershell
+  $env:LANGFUSE_AUTH = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("${env:LANGFUSE_PUBLIC_KEY}:${env:LANGFUSE_SECRET_KEY}"))
+  ```
+
+  Then:
+
+  ```yaml
+  exporters:
+    otlp_http:
+      endpoint: https://cloud.langfuse.com/api/public/otel
+      headers:
+        Authorization: "Basic ${env:LANGFUSE_AUTH}"
+        # x-langfuse-ingestion-version (read from Langfuse's page on 2026-11-15):
+        x-langfuse-ingestion-version: "4"
+  ```
+
+- **A local Jaeger, with no account** (https://www.jaegertracing.io/docs/2.23/getting-started/): its all-in-one image,
+  `docker run --rm --name jaeger -p 16686:16686 -p 4318:4318 cr.jaegertracing.io/jaegertracing/jaeger:2.23.0`, takes
+  OTLP over HTTP on port 4318 and shows traces at http://localhost:16686. No key:
+
+  ```yaml
+  exporters:
+    otlp_http:
+      endpoint: http://localhost:4318
+  ```
+
+  Name the exporter in the pipeline as above, `otlp_http`.
+
+`tests/test_otel_collector_recipe.py` reads the configuration from this section, checks it parses and that every
+name in it is the Collector's own, and, where an otelcol-contrib binary is named, sends an exported run through it to
+a recording receiver on this machine and checks that every span arrives with its ids unchanged.
 
 <!-- https://oneproof.dev/onetrace/errors.md -->
 
@@ -5195,7 +5309,7 @@ manifest's `parent_run`, `parent_stage` and `origin_run`; `onetrace-parent` in i
 ONETRACE_PROPAGATE` for any other; and the helpers `ot.outgoing_headers()`, `ot.incoming(headers)`,
 `ot.response_headers()`, `ot.asgi(app)` and `ot.wsgi(app)`. The server side: onetrace-auto with
 `ONETRACE_AUTO_PER=request` records a run per request under Starlette and Flask; the launcher's `onetrace-run --per
-request` is refused.
+request` sets it.
 
 ## Format 0.3, and the path to 1.0
 
@@ -5952,7 +6066,7 @@ writes nothing.
   document of an array, with the member read in each document after it, as `/docs/*/score`; `over` is the pointer
   through the `*`. Each document's result is not written, only the count.
 - **The stop.** In `stop`, a FAIL raises `ExpectationStopped` (a `BaseException`) at the step's return, and every
-  later stage call in the run raises it again before its body. The close's `onetrace.ended_by` is
+  later declared stage call in the run raises it again before its body. The close's `onetrace.ended_by` is
   `unhandled exception: ExpectationStopped at <node>: expect <name>: <detail>`: one of the five forms, with its text
   fixed. A `NOT-RUN` never stops. A hooked call is never stopped by an expectation.
 - **On a run that keeps no outputs,** `checked.detail` and `ended_by` read `<the value is not kept> is outside
@@ -6079,6 +6193,8 @@ before 0.5 does.
 | kept file | `authorization/<receipt stem>/confirmation.jwt` | the token | yes |
 | first receipt; manifest copy | `code` | `commit`, `dirty`, `lock_name`, `lock_digest` | with `record_code`: yes |
 | every receipt; manifest copy | `rerun_from` | `config_parts`, `code_of_run`, `code_of_chain_head`, `code_commit`, `environment`, `lock_differs` (with `lock_name`, `lock_digest`), `config_of_run`, `config_of_chain_head` | yes |
+| manifest, top level | `auto_sample` | the rate an auto run was sampled in at, as given: decimal digits from 0 to 1, such as `0.25`. Never inside `auto`; absent on a run with no rate set and on a subgraph's nested run | with onetrace-auto, `ONETRACE_AUTO_SAMPLE` or `instrument(sample=...)` set: yes |
+| receipt | `outputs[].content_encoding` | in a streamed HTTP response's `response` outputs entry only: the response's `Content-Encoding` header as received where the library undid an encoding the header names, else `identity`. The entry's digest is over the decoded bytes, as before | from the `httpx`, `httpx2` and `requests` hooks, on a streamed response read to its end: yes |
 
 ### Reading the new members
 

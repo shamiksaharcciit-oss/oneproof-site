@@ -99,7 +99,7 @@ pip install onetrace
 </tbody>
 </table></div>
 <p>Check the install:</p>
-<div class="code"><pre tabindex="0" role="region" aria-label="Code: python -c &quot;import onetrace; print(onetrace.__ver" data-scroll-region><code class="language-bash">python -c &quot;import onetrace; print(onetrace.__version__)&quot;   # 0.8.0
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: python -c &quot;import onetrace; print(onetrace.__ver" data-scroll-region><code class="language-bash">python -c &quot;import onetrace; print(onetrace.__version__)&quot;   # 0.9.0
 </code></pre></div>
 <p>To pin exactly what was published, take each file's sha256 from the <strong>Download files</strong> page of the project on PyPI and put it in a requirements file:</p>
 <div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace==0.4.0         --hash=sha256:&lt;from the " data-scroll-region><code>onetrace==0.4.0         --hash=sha256:&lt;from the PyPI page&gt;
@@ -1243,7 +1243,7 @@ settings: none changed
 <hr />
 <h2 id="13-api-summary">13. API summary</h2>
 <div class="code"><pre tabindex="0" role="region" aria-label="Code: import onetrace" data-scroll-region><code class="language-python">import onetrace
-onetrace.__version__                         # &quot;0.8.0&quot;
+onetrace.__version__                         # &quot;0.9.0&quot;
 onetrace.digest(path_or_bytes) -&gt; &quot;sha256:&lt;hex&gt;&quot;
 onetrace.current_stage()                     # the running step&#x27;s context (its .name, its .write_json), or None
 onetrace.model_from(run, stages=[...], serve_stage=None)   # a model link, in the corpus-link form (16.20)
@@ -2080,6 +2080,105 @@ A trace backend is a wider audience than the run folder. To put a value on a spa
 own tracer.</p>
 <p>The same run always exports to the same bytes. A changed receipt changes its own span's id and the
 id of every span after it, since each later receipt's <code>prev</code> link changes with it.</p>
+<h3 id="181-sending-a-run-to-a-backend">18.1 Sending a run to a backend</h3>
+<p>The file <code>onetrace export otel</code> writes is what an OpenTelemetry Collector's file receiver reads, as written: one OTLP
+JSON request (an <code>ExportTraceServiceRequest</code>, here <code>{&quot;resourceSpans&quot;: [...]}</code>) per line, in OTLP's JSON encoding. The
+export writes one such request, on one line, ending in a newline. No conversion is needed. This was read from the
+receiver's own README and source (<code>otlp_json_file</code>, in otelcol-contrib v0.164.0), which reads each line of a file as one
+request.</p>
+<p><strong>Sending is your step.</strong> onetrace makes no network calls: the Collector reads the file and sends it, with the
+destination's key read from your environment. The trace it sends is a view of the record, never evidence (above), and
+it holds no input, output, constant or assertion value, no exception's text and no file path. For continuous sending
+from a runs folder, use the console's forwarding, from console 0.9.</p>
+<p>The Collector's configuration, in full, here for LangSmith (the other destinations below change only the exporter):</p>
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: receivers:" data-scroll-region><code class="language-yaml">receivers:
+  otlp_json_file:
+    include:
+      - ./traces/*.json
+    start_at: beginning
+    max_log_size: 64MiB
+exporters:
+  otlp_http:
+    endpoint: https://api.smith.langchain.com/otel
+    headers:
+      x-api-key: ${env:LANGSMITH_API_KEY}
+      Langsmith-Project: ${env:LANGSMITH_PROJECT}
+service:
+  pipelines:
+    traces:
+      receivers:
+        - otlp_json_file
+      exporters:
+        - otlp_http
+</code></pre></div>
+<p>Then, with the key in your environment and the exported files in <code>./traces/</code>:</p>
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace export otel runs/&lt;run id&gt; --out traces/" data-scroll-region><code class="language-sh">onetrace export otel runs/&lt;run id&gt; --out traces/&lt;run id&gt;.json
+otelcol-contrib --config collector.yaml
+</code></pre></div>
+<ul>
+<li><strong>The key is read from the environment</strong> (<code>${env:LANGSMITH_API_KEY}</code>), never written in the file.</li>
+<li><strong><code>start_at: beginning</code></strong> reads the files already there. The receiver's default, <code>end</code>, reads only what is added to
+a file after the Collector starts, so an exported file would not be sent.</li>
+<li><strong><code>max_log_size</code></strong> must be larger than your largest exported file. The receiver's default is 1 MiB, and a longer line
+is split, which the receiver can't read as a request.</li>
+<li><strong>The Collector keeps running and watches the folder:</strong> a file added is read, and a file changed is read again in
+full, so its spans are sent again. Stop it once the spans have arrived.</li>
+<li><strong>A restarted Collector sends every file again.</strong> The receiver keeps how far it has read each file in memory only, so
+started again with <code>start_at: beginning</code> it reads every file in <code>./traces/</code> from the start, and the destination gets
+their spans a second time. The receiver's <code>storage</code> setting, naming a storage extension, keeps those offsets across a
+restart (the receiver's README); this recipe does not use it. Without it, move the files already sent out of the
+folder before starting the Collector again.</li>
+<li><strong>The names are the Collector's own,</strong> as v0.164.0 has them: the receiver <code>otlp_json_file</code> and the exporter
+<code>otlp_http</code>. Older configurations name them <code>otlpjsonfile</code> and <code>otlphttp</code>, which v0.164.0 still accepts as
+deprecated names.</li>
+<li><code>otlp_http</code>'s <code>endpoint</code> is a base address: the exporter adds <code>/v1/traces</code> itself. A full address goes in
+<code>traces_endpoint</code>, which is used as given.</li>
+</ul>
+<p><strong>Destinations.</strong> Each was read from its own documentation on 2026-11-15; check the page before you rely on it.</p>
+<ul>
+<li>
+<p><strong>LangSmith</strong> (https://docs.langchain.com/langsmith/trace-with-opentelemetry): the endpoint
+<code>https://api.smith.langchain.com/otel</code> (a self-hosted LangSmith: its API address and <code>/otel</code>) and the header
+<code>x-api-key</code>, as above. The page says that <code>/otel/v1/traces</code> as the base endpoint returns 404. In a project-based
+workspace, <code>Langsmith-Project</code> names the project. In an agent-based workspace, send <code>Langsmith-Agent-Id</code> and
+<code>Langsmith-Agent-Environment</code> in its place: both or neither, and never beside <code>Langsmith-Project</code>, which LangSmith
+refuses with a 400 error.</p>
+</li>
+<li>
+<p><strong>Langfuse</strong> (https://langfuse.com/integrations/native/opentelemetry): the endpoint
+<code>https://cloud.langfuse.com/api/public/otel</code>, or the region's (<code>us.cloud.langfuse.com</code>, <code>jp.cloud.langfuse.com</code>), over
+HTTP; the page says gRPC is not supported. It authenticates with Basic auth, the public and secret keys joined by
+a colon and base64-encoded, kept in your environment. With the two keys in <code>LANGFUSE_PUBLIC_KEY</code> and
+<code>LANGFUSE_SECRET_KEY</code>, in a POSIX shell (<code>tr</code> keeps the value on one line; <code>base64</code> wraps a long one):</p>
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: export LANGFUSE_AUTH=$(printf &#x27;%s&#x27; &quot;$LANGFUSE_PU" data-scroll-region><code class="language-sh">export LANGFUSE_AUTH=$(printf &#x27;%s&#x27; &quot;$LANGFUSE_PUBLIC_KEY:$LANGFUSE_SECRET_KEY&quot; | base64 | tr -d &#x27;\n&#x27;)
+</code></pre></div>
+<p>and in Windows PowerShell, which has no <code>base64</code> command:</p>
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: $env:LANGFUSE_AUTH = [Convert]::ToBase64String([" data-scroll-region><code class="language-powershell">$env:LANGFUSE_AUTH = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes(&quot;${env:LANGFUSE_PUBLIC_KEY}:${env:LANGFUSE_SECRET_KEY}&quot;))
+</code></pre></div>
+<p>Then:</p>
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: exporters: (1 of 2)" data-scroll-region><code class="language-yaml">exporters:
+  otlp_http:
+    endpoint: https://cloud.langfuse.com/api/public/otel
+    headers:
+      Authorization: &quot;Basic ${env:LANGFUSE_AUTH}&quot;
+      # x-langfuse-ingestion-version (read from Langfuse&#x27;s page on 2026-11-15):
+      x-langfuse-ingestion-version: &quot;4&quot;
+</code></pre></div>
+</li>
+<li>
+<p><strong>A local Jaeger, with no account</strong> (https://www.jaegertracing.io/docs/2.23/getting-started/): its all-in-one image,
+<code>docker run --rm --name jaeger -p 16686:16686 -p 4318:4318 cr.jaegertracing.io/jaegertracing/jaeger:2.23.0</code>, takes
+OTLP over HTTP on port 4318 and shows traces at http://localhost:16686. No key:</p>
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: exporters: (2 of 2)" data-scroll-region><code class="language-yaml">exporters:
+  otlp_http:
+    endpoint: http://localhost:4318
+</code></pre></div>
+<p>Name the exporter in the pipeline as above, <code>otlp_http</code>.</p>
+</li>
+</ul>
+<p><code>tests/test_otel_collector_recipe.py</code> reads the configuration from this section, checks it parses and that every
+name in it is the Collector's own, and, where an otelcol-contrib binary is named, sends an exported run through it to
+a recording receiver on this machine and checks that every span arrives with its ids unchanged.</p>
 <nav class="pager" aria-label="Previous and next"><a class="prev" href="/onetrace/errors.html"><span>← Previous</span>Errors and fixes</a><a class="next" href="/onetrace/format.html"><span>Next →</span>Record format</a></nav></main><aside class="docs-toc" aria-label="On this page"><b>On this page</b><a href="#1-what-onetrace-is-in-one-page">1. What onetrace is, in one page</a><a href="#2-install">2. Install</a><a href="#3-five-minute-quickstart">3. Five-minute quickstart</a><a href="#4-core-concepts">4. Core concepts</a><a href="#5-integrating-onetrace-into-your-code-step-by-step">5. Integrating onetrace into your code, step by step</a><a href="#6-branching-pipelines-dags">6. Branching pipelines (DAGs)</a><a href="#7-what-a-run-folder-contains">7. What a run folder contains</a><a href="#8-verifying-a-run">8. Verifying a run</a><a href="#9-framework-integrations-langchain-llamaindex-langflow">9. Framework integrations (LangChain, LlamaIndex, Langflow)</a><a href="#10-comparing-runs">10. Comparing runs</a><a href="#11-using-onetrace-in-ci">11. Using onetrace in CI</a><a href="#12-common-errors-and-what-they-mean">12. Common errors and what they mean</a><a href="#13-api-summary">13. API summary</a><a href="#14-known-limitations">14. Known limitations</a><a href="#15-anchoring-a-run">15. Anchoring a run</a><a href="#16-decorators">16. Decorators</a><a href="#17-signing-a-run">17. Signing a run</a><a href="#18-seeing-a-run-in-your-tracing-tool">18. Seeing a run in your tracing tool</a></aside></div>
 <footer><div class="wrap stack-lg"><div class="foot">
 <div class="stack"><a class="brand" href="/"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="10" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="19" y="9" width="6" height="8" rx="2" fill="#f5a524"/><path d="M8 13h2M17 13h2" stroke="#a9b7cb" stroke-width="2"/></svg>onetrace <small>by oneproof</small></a><p>A checkable record of what your AI pipeline did, and the comparison that finds what changed.</p><p><a href="mailto:onetrace@oneproof.dev">onetrace@oneproof.dev</a></p></div>

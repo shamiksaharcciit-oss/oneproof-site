@@ -386,7 +386,7 @@ manifest's <code>parent_run</code>, <code>parent_stage</code> and <code>origin_r
 <code>1.&lt;run&gt;.&lt;stage&gt;.&lt;head&gt;.&lt;origin&gt;</code>; <code>calls</code>, through <code>ctx.child(headers)</code> and from onetrace-auto's <code>httpx</code> and
 <code>requests</code> hooks, which send the header to a host on <code>ONETRACE_PROPAGATE</code> and record <code>not sent: host not on ONETRACE_PROPAGATE</code> for any other; and the helpers <code>ot.outgoing_headers()</code>, <code>ot.incoming(headers)</code>,
 <code>ot.response_headers()</code>, <code>ot.asgi(app)</code> and <code>ot.wsgi(app)</code>. The server side: onetrace-auto with
-<code>ONETRACE_AUTO_PER=request</code> records a run per request under Starlette and Flask; the launcher's <code>onetrace-run --per request</code> is refused.</p>
+<code>ONETRACE_AUTO_PER=request</code> records a run per request under Starlette and Flask; the launcher's <code>onetrace-run --per request</code> sets it.</p>
 <h2 id="format-03-and-the-path-to-10">Format 0.3, and the path to 1.0</h2>
 <p>Format 0.3 (written by onetrace 0.4.0, read in full by onetrace-verify 0.4.0) adds three members,
 each designed so that a verifier that doesn't know it reads the record the same or more strictly,
@@ -1494,7 +1494,7 @@ writes nothing.</p>
 document of an array, with the member read in each document after it, as <code>/docs/*/score</code>; <code>over</code> is the pointer
 through the <code>*</code>. Each document's result is not written, only the count.</li>
 <li><strong>The stop.</strong> In <code>stop</code>, a FAIL raises <code>ExpectationStopped</code> (a <code>BaseException</code>) at the step's return, and every
-later stage call in the run raises it again before its body. The close's <code>onetrace.ended_by</code> is
+later declared stage call in the run raises it again before its body. The close's <code>onetrace.ended_by</code> is
 <code>unhandled exception: ExpectationStopped at &lt;node&gt;: expect &lt;name&gt;: &lt;detail&gt;</code>: one of the five forms, with its text
 fixed. A <code>NOT-RUN</code> never stops. A hooked call is never stopped by an expectation.</li>
 <li><strong>On a run that keeps no outputs,</strong> <code>checked.detail</code> and <code>ended_by</code> read <code>&lt;the value is not kept&gt; is outside &lt;rule&gt;</code>: no value appears in plain.</li>
@@ -1821,6 +1821,18 @@ before 0.5 does.</p>
 <td><code>rerun_from</code></td>
 <td><code>config_parts</code>, <code>code_of_run</code>, <code>code_of_chain_head</code>, <code>code_commit</code>, <code>environment</code>, <code>lock_differs</code> (with <code>lock_name</code>, <code>lock_digest</code>), <code>config_of_run</code>, <code>config_of_chain_head</code></td>
 <td>yes</td>
+</tr>
+<tr>
+<td>manifest, top level</td>
+<td><code>auto_sample</code></td>
+<td>the rate an auto run was sampled in at, as given: decimal digits from 0 to 1, such as <code>0.25</code>. Never inside <code>auto</code>; absent on a run with no rate set and on a subgraph's nested run</td>
+<td>with onetrace-auto, <code>ONETRACE_AUTO_SAMPLE</code> or <code>instrument(sample=...)</code> set: yes</td>
+</tr>
+<tr>
+<td>receipt</td>
+<td><code>outputs[].content_encoding</code></td>
+<td>in a streamed HTTP response's <code>response</code> outputs entry only: the response's <code>Content-Encoding</code> header as received where the library undid an encoding the header names, else <code>identity</code>. The entry's digest is over the decoded bytes, as before</td>
+<td>from the <code>httpx</code>, <code>httpx2</code> and <code>requests</code> hooks, on a streamed response read to its end: yes</td>
 </tr>
 </tbody>
 </table></div>
