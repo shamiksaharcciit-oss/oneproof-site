@@ -24,13 +24,13 @@
 <!-- HOLD, NOT TO DEPLOY: a page for onetrace 0.9.0, until the word to deploy. -->
 <section class="hero" data-hold="onetrace 0.9">
   <div class="wrap stack-lg">
-    <span class="eyebrow">onetrace {{onetrace-version}} · {{onetrace-status}}</span>
+    <span class="eyebrow">onetrace 0.9.0 · released 2026-11-18</span>
     <h1>Sending traces to a backend</h1>
     <p class="lede"><code>onetrace export otel</code> writes a run as one OpenTelemetry trace in OTLP/JSON. It makes no network calls and needs no OpenTelemetry package; sending the file is your step.</p>
     <p>A trace is a view of a record, never evidence: whether a run is intact is answered by <code>onetrace-verify</code> reading the record.</p>
     <p>An OpenTelemetry Collector's file receiver reads the exported file as written, one OTLP JSON request per line, and its <code>otlp_http</code> exporter sends it on, with the destination's key read from your environment.</p>
     <p>The trace holds no input, output, constant or assertion value, no exception's text and no file path.</p>
-    <p>The manual's section 18.1, from onetrace {{onetrace-version}}, gives the Collector's configuration in full and works it for LangSmith, Langfuse and a local Jaeger, each from its own documentation as read on 2026-11-15. <a href="/onetrace/manual.html#181-sending-a-run-to-a-backend">The manual's section 18.1, Sending a run to a backend</a>.</p>
+    <p>The manual's section 18.1, from onetrace 0.9.0, gives the Collector's configuration in full and works it for LangSmith, Langfuse and a local Jaeger, each from its own documentation as read on 2026-11-15. <a href="/onetrace/manual.html#181-sending-a-run-to-a-backend">The manual's section 18.1, Sending a run to a backend</a>.</p>
     <p>A restarted Collector sends every file again: move the files already sent out of the folder before starting it again.</p>
     <p>One pipeline is run end to end in onetrace's own tests, through otelcol-contrib v0.164.0 to a recording receiver on loopback; the three destinations are not sent to.</p>
     <p>For continuous sending from a runs folder, the console's forwarding comes with console 0.9.</p>

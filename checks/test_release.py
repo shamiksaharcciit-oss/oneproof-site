@@ -1,7 +1,7 @@
 """onetrace 0.9.0's pages: run it as `python3 checks/test_release.py`.
 
 - Every {{key}} mark on a page names a value in assets/release-09.json, the one place that sets them
-  (checks/set_release.py writes them).
+  (checks/set_release.py writes them), and none is left on a page: they are written.
 - No page links to the onetrace repository on GitHub, or to anything under it: it is private. Public links go to PyPI
   and to onetrace-issues. (onetrace-issues, onetrace-console and the other repositories are other addresses.)
 - No page links to a PyPI version that is not released: onetrace-console 0.9. onetrace, onetrace-verify and
@@ -32,6 +32,10 @@ class TheReleaseMarks(unittest.TestCase):
         unknown = sorted({f"{p.relative_to(SITE)}: {k}" for p in pages() for k in MARK.findall(p.read_text(encoding="utf-8"))
                           if k not in keys})
         self.assertEqual(unknown, [])
+
+    def test_no_mark_is_left_on_a_page(self):
+        left = sorted(f"{p.relative_to(SITE)}: {k}" for p in pages() for k in MARK.findall(p.read_text(encoding="utf-8")))
+        self.assertEqual(left, [], "checks/set_release.py writes every mark from assets/release-09.json")
 
     def test_no_link_to_the_private_repository(self):
         bad = [f"{p.relative_to(SITE)}: {m.group(0)}" for p in pages()

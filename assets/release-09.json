@@ -1,6 +1,6 @@
 {
- "_note": "onetrace 0.9's release values, set at release; checks/set_release.py writes them into every {{key}} mark",
- "onetrace-version": null,
- "onetrace-status": null,
+ "_note": "onetrace 0.9.0's release values; checks/set_release.py writes them into every {{key}} mark",
+ "onetrace-version": "0.9.0",
+ "onetrace-status": "released 2026-11-18",
  "install-onetrace-auto": "pip install onetrace-auto"
 }
