@@ -1,10 +1,11 @@
-"""onetrace 0.9's held pages: run it as `python3 checks/test_release.py`.
+"""onetrace 0.9.0's pages: run it as `python3 checks/test_release.py`.
 
-- Every {{key}} mark on a page names a value in assets/release-09.json, the one place that sets them at release
+- Every {{key}} mark on a page names a value in assets/release-09.json, the one place that sets them
   (checks/set_release.py writes them).
-- No page says onetrace 0.9 is released: the status is a mark until release.
-- No page links to a PyPI version that is not released: a link to pypi.org/project/<name>/<version>/ for any of
-  UNRELEASED's versions fails.
+- No page links to the onetrace repository on GitHub, or to anything under it: it is private. Public links go to PyPI
+  and to onetrace-issues. (onetrace-issues, onetrace-console and the other repositories are other addresses.)
+- No page links to a PyPI version that is not released: onetrace-console 0.9. onetrace, onetrace-verify and
+  onetrace-auto 0.9.0 are released, and links to them pass.
 """
 import json
 import re
@@ -13,9 +14,11 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent
 MARK = re.compile(r"\{\{([a-z0-9-]+)\}\}")
-#: The versions not on PyPI when these pages were drafted: onetrace 0.9 and its packages, and console 0.8.0.
-UNRELEASED = {"onetrace": ("0.9",), "onetrace-auto": ("0.9",), "onetrace-verify": ("0.9",),
-              "onetrace-console": ("0.8.0", "0.9")}
+#: The versions not on PyPI: onetrace-console 0.9. onetrace, onetrace-verify and onetrace-auto 0.9.0 are released.
+UNRELEASED = {"onetrace-console": ("0.9",)}
+RELEASED_090 = ("onetrace", "onetrace-verify", "onetrace-auto")
+#: A link to the onetrace repository, or anything under it: github.com/<owner>/onetrace, then the end, /, #, ? or a quote.
+PRIVATE = re.compile(r'https?://(?:www\.)?github\.com/shamiksaharcciit-oss/onetrace(?=$|[/#?"\'\s<>])', re.I)
 PYPI = re.compile(r'href="https?://pypi\.org/project/([A-Za-z0-9_.-]+)/([0-9][^/"]*)/?"', re.I)
 
 
@@ -30,13 +33,30 @@ class TheReleaseMarks(unittest.TestCase):
                           if k not in keys})
         self.assertEqual(unknown, [])
 
-    def test_no_page_says_0_9_is_released(self):
-        said = []
-        for p in pages():
-            text = re.sub(r"<[^>]+>", " ", p.read_text(encoding="utf-8"))
-            for m in re.finditer(r"0\.9\S*\s+(?:is|was|has been)\s+released", text, re.I):
-                said.append(f"{p.relative_to(SITE)}: {m.group(0)}")
-        self.assertEqual(said, [])
+    def test_no_link_to_the_private_repository(self):
+        bad = [f"{p.relative_to(SITE)}: {m.group(0)}" for p in pages()
+               for m in PRIVATE.finditer(p.read_text(encoding="utf-8"))]
+        self.assertEqual(bad, [])
+
+    def test_the_rule_reads_the_addresses_it_should(self):
+        for url in ("https://github.com/shamiksaharcciit-oss/onetrace", "https://github.com/shamiksaharcciit-oss/onetrace/",
+                    "https://github.com/shamiksaharcciit-oss/onetrace/blob/main/README.md",
+                    "https://github.com/shamiksaharcciit-oss/onetrace#readme", "http://www.github.com/shamiksaharcciit-oss/onetrace"):
+            self.assertTrue(PRIVATE.search(f'href="{url}"'), url)
+        for url in ("https://github.com/shamiksaharcciit-oss/onetrace-issues",
+                    "https://github.com/shamiksaharcciit-oss/onetrace-issues/issues/new",
+                    "https://github.com/shamiksaharcciit-oss/onetrace-console"):
+            self.assertFalse(PRIVATE.search(f'href="{url}"'), url)
+
+    def test_links_to_the_0_9_0_packages_are_allowed(self):
+        for name in RELEASED_090:
+            link = f'href="https://pypi.org/project/{name}/0.9.0/"'
+            self.assertEqual(PYPI.findall(link), [(name, "0.9.0")])
+            self.assertFalse(any(name == n and v.startswith(u) for n, v in PYPI.findall(link)
+                                 for u in UNRELEASED.get(name, ())))
+        link = 'href="https://pypi.org/project/onetrace-console/0.9.0/"'
+        self.assertTrue(any(v == u or v.startswith(u + ".") for n, v in PYPI.findall(link)
+                            for u in UNRELEASED.get(n.lower(), ())), "console 0.9 is still refused")
 
     def test_no_link_to_an_unreleased_pypi_version(self):
         bad = []
