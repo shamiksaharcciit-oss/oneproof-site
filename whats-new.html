@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new · onetrace</title>
-<meta name="description" content="onetrace releases, latest first: onetrace-console 0.8.0 on onetrace 0.8.0, onetrace 0.8.0 with onetrace-explain 0.3.1, onetrace-console 0.7.0 with onetrace-explain 0.3.0, onetrace-console 0.6.1, onetrace 0.7.1, onetrace-console 0.6.0, onetrace 0.7.0, onetrace-console 0.5.1 and onetrace-explain 0.2.0, then earlier releases.">
+<meta name="description" content="onetrace releases, latest first: onetrace {{onetrace-version}}, onetrace-console {{console-version}} on onetrace 0.9.0, onetrace-console 0.9.0, onetrace 0.9.0, onetrace-console 0.8.0 on onetrace 0.8.0, onetrace 0.8.0 with onetrace-explain 0.3.1, onetrace-console 0.7.0 with onetrace-explain 0.3.0, onetrace-console 0.6.1, onetrace 0.7.1, onetrace-console 0.6.0, onetrace 0.7.0, onetrace-console 0.5.1 and onetrace-explain 0.2.0, then earlier releases.">
 <link rel="canonical" href="https://oneproof.dev/whats-new.html">
 <meta property="og:title" content="What's new · onetrace">
-<meta property="og:description" content="onetrace releases, latest first: onetrace-console 0.8.0 on onetrace 0.8.0, onetrace 0.8.0 with onetrace-explain 0.3.1, onetrace-console 0.7.0 with onetrace-explain 0.3.0, onetrace-console 0.6.1, onetrace 0.7.1, onetrace-console 0.6.0, onetrace 0.7.0, onetrace-console 0.5.1 and onetrace-explain 0.2.0, then earlier releases.">
+<meta property="og:description" content="onetrace releases, latest first: onetrace {{onetrace-version}}, onetrace-console {{console-version}} on onetrace 0.9.0, onetrace-console 0.9.0, onetrace 0.9.0, onetrace-console 0.8.0 on onetrace 0.8.0, onetrace 0.8.0 with onetrace-explain 0.3.1, onetrace-console 0.7.0 with onetrace-explain 0.3.0, onetrace-console 0.6.1, onetrace 0.7.1, onetrace-console 0.6.0, onetrace 0.7.0, onetrace-console 0.5.1 and onetrace-explain 0.2.0, then earlier releases.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://oneproof.dev/whats-new.html">
 <meta property="og:image" content="https://oneproof.dev/og.png">
@@ -32,6 +32,76 @@
 <section class="band" style="padding-top:24px">
   <div class="wrap">
     <span class="anchor" id="upgrade"></span>
+    <!-- HOLD, NOT TO DEPLOY: onetrace 0.9.1's and onetrace-console 0.9's entries, until the word to deploy. -->
+    <article class="rel" id="v091">
+      <div class="ver">onetrace {{onetrace-version}}<small>released 2026-11-21 · with onetrace-verify and onetrace-auto of the same number</small></div>
+      <div class="stack">
+        <h2 style="font-size:1.5rem">A recorder for Hermes Agent, and Python 3.14.</h2>
+        <p>The record format is unchanged (0.5): the Hermes recorder adds no record member. onetrace-verify changes only its version and its Python classifiers, and onetrace-auto its version, its pin and its classifiers.</p>
+        <div class="grid g3">
+          <div class="card"><h3>The Hermes Agent recorder</h3><p><code>onetrace.hermes</code>: a Hermes Agent plugin that records each Hermes turn as a run, with a model-call step for each provider request and a tool-call step for each tool call. Like every Hermes plugin, it stays off until the user enables it. <a href="/onetrace/manual.html#19-recording-hermes-agent">Manual section 19</a>.</p></div>
+          <div class="card"><h3>How it was tested</h3><p>On Python 3.11, 3.12 and 3.14 against the source of Hermes Agent <code>v0.22.5</code> and <code>v0.23.2</code>, each with a scripted endpoint on loopback and no network calls. Hermes supports only Python 3.14.</p></div>
+          <div class="card"><h3>Python 3.14</h3><p>onetrace, onetrace-verify and onetrace-auto now name Python 3.14 among their supported versions. CI runs Python 3.14, on Ubuntu and on Windows, beside 3.10, 3.11 and 3.12.</p></div>
+        </div>
+        <details><summary>Also in 0.9.1</summary><div class="in">
+          <p><b>Subagents, approvals and waits for a person:</b> a delegated child agent's turn is a run of its own; an approval answered is a <code>hermes.approval</code> step of kind <code>decision</code>; a wait for a person is a <code>hermes.human_input</code> step, the prompt by digest and never the answer.</p>
+          <p><b>It only observes:</b> every callback returns None and never raises. Values are digests unless <code>ONETRACE_HERMES_KEEP=1</code> keeps them.</p>
+          <p><b>What it does not show</b> is named in every run's boundaries. No model-call record is written: Hermes' payloads do not say whether a credential was sent.</p>
+          <p class="note"><b>Known issue:</b> <code>hermes plugins enable onetrace</code> can need network access: Hermes' enable step may download a managed Python. Without network access, enable the plugin in Hermes' <code>config.yaml</code> or through a plugin folder (<a href="/onetrace/manual.html#19-recording-hermes-agent">manual section 19</a>).</p>
+        </div></details>
+        <div class="code"><div class="label"><span>Install</span><button class="copy" type="button">Copy</button></div><pre tabindex="0" role="region" aria-label="Code: install onetrace" data-scroll-region>{{install-onetrace}}</pre></div>
+        <p class="muted" style="font-size:15px"><a href="https://pypi.org/project/onetrace/0.9.1/">onetrace 0.9.1 on PyPI</a> · <a href="/onetrace/manual.html#19-recording-hermes-agent">Recording Hermes Agent</a> · <a href="/faq.html">FAQ</a></p>
+      </div>
+    </article>
+
+    <article class="rel" id="console091">
+      <div class="ver">onetrace-console {{console-version}}<small>released 2026-11-21 · on onetrace 0.9.0</small></div>
+      <div class="stack">
+        <h2 style="font-size:1.5rem">A model call's own pages, a run's memory, and fields marked as noise.</h2>
+        <div class="grid g3">
+          <div class="card"><h3>A model call's own pages</h3><p>Each model-call record a step's receipt names has five pages beside the step's page, linked by one row of tabs with no script: Overview, Decode steps, Inputs &amp; outputs, Receipt and Compare. What the format holds nowhere reads "not recorded", never a filler.</p></div>
+          <div class="card"><h3>A run's memory</h3><p>A run whose steps read from a store or wrote to one (an agent's memory is such a store) has a Memory tab: each read and write in the run's order, then, under each step that read, the other runs that wrote what it read.</p></div>
+          <div class="card"><h3>Fields marked as noise</h3><p>A pipeline can name fields of a step's JSON output that are noise, such as a timestamp or a request id, by path. Marking noise changes what the console points to first, never what the record says or what a check reports.</p></div>
+        </div>
+        <details><summary>Also in 0.9.1</summary><div class="in">
+          <p><b>The model fingerprint across runs:</b> a pipeline's page says on which day this console received the run where the model identity its runs' model-call records state was first seen to change. A fingerprint change says the provider's system changed between the two runs, not that the output got worse, and the page says so.</p>
+          <p><b>A link back to the console in each forwarded trace:</b> with the new optional setting <code>forwarding.console_url</code>, the root span of each trace forwarding sends carries <code>onetrace.console_url</code>, the run's page. The link is a pointer, never a claim.</p>
+          <p><b>Runs with near outputs, beside runs with near inputs,</b> with the <code>[neighbours]</code> extra on, on a local console. It is the embedder's reading, never a verdict.</p>
+          <p><b>P12, an invoice agent, in the demo.</b> Example data: no network, no model called, nothing paid. The hosted demo serves its kept runs as they are, and shows P12 once they are recorded again.</p>
+          <p><b>A public build's banner counts what it serves:</b> its count of pipelines, and the capture store's count of runs and pipelines, are read from the build's own run folders.</p>
+          <p><b>Fixed:</b> a first start shows which runs wrote what a step read; a step's box on a run's graph says all of its check; a store read or write shows its digests short; a near run's quote wraps on a narrow screen; two captures' settings are identical only where both state them.</p>
+        </div></details>
+        <div class="code"><div class="label"><span>Install</span><button class="copy" type="button">Copy</button></div><pre tabindex="0" role="region" aria-label="Code: install onetrace-console" data-scroll-region>{{install-console}}</pre></div>
+        <p class="muted" style="font-size:15px"><a href="https://github.com/shamiksaharcciit-oss/onetrace-console/releases/tag/v0.9.1">Release notes</a> · <a href="https://github.com/shamiksaharcciit-oss/onetrace-console/blob/v0.9.1/CHANGELOG.md">Changelog</a> · <a href="/faq.html">FAQ</a></p>
+      </div>
+    </article>
+
+    <article class="rel" id="console090">
+      <div class="ver">onetrace-console 0.9.0<small>on onetrace 0.9.0, with onetrace-explain 0.3.2</small></div>
+      <div class="stack">
+        <h2 style="font-size:1.5rem">Trace forwarding, a Runs page, Investigate with Authorization, teams, SCIM and the audit log.</h2>
+        <div class="grid g3">
+          <div class="card"><h3>Trace forwarding, set up from the Settings gear</h3><p>An admin adds OTLP endpoints at <code>/forwarding/setup</code> (LangSmith, Langfuse, a Collector and the like), and each new run is sent once to each destination that is on and takes it, as one trace: onetrace's own export of the run with one attribute, <code>onetrace.console.check</code>, the console's result for it.</p></div>
+          <div class="card"><h3>Runs, one page of runs across pipelines</h3><p>The sidebar's Runs opens <code>/runs</code>: filters for the pipeline, whether the records agree, the verdict against the reference, the verifier's verdict and the record's start, each a term of the search, which a filter writes into the search box.</p></div>
+          <div class="card"><h3>Investigate, with Authorization</h3><p>A comparison's pages are titled "Investigate · &lt;baseline&gt; → &lt;candidate&gt;". One row of tabs links them, with no script: What changed, Proof, the text diff where the comparison has one shown, and Authorization: both runs' gated steps side by side, each run's decisions, permit and outcome as its record holds them.</p></div>
+          <div class="card"><h3>Re-runs and checks' runs, shown as what they are</h3><p>A run onetrace re-ran is labelled as onetrace-verify says it, "&lt;kind&gt; of &lt;run&gt;". A check's own run (<code>onetrace check</code>) is labelled "a check's run", with its verb; neither is offered as a reference.</p></div>
+          <div class="card"><h3>Each step's effect label</h3><p>Where a step's receipt records its effect (<code>effect_label</code>: read, write or unknown, and its basis), its page has an Effect section with the value and basis in the record's words, and what a label is not. A step with no label gets none, never "read".</p></div>
+          <div class="card"><h3>Teams</h3><p>With <code>teams</code> in the configuration file, every run has exactly one team, and nothing the uploader writes chooses it. A delivered run takes the team of the ingester token that delivered it.</p></div>
+          <div class="card"><h3>SCIM and the audit log</h3><p>With <code>scim.enabled</code>, beside sign-in through Entra ID, the console is a SCIM 2.0 service provider at <code>/scim/v2</code>. With <code>audit.enabled</code>, who did what to which run, team or person is kept: one line of JSON per entry, each holding the sha256 of the one before, append-only.</p></div>
+          <div class="card"><h3>The frame folds on a narrow screen</h3><p>Below 600 px the frame is one bar: the brand, the settings button on a local console, the demo's banner folded to its own first sentence, and a Menu button. No link or word of the frame is lost, and the skip link stays first.</p></div>
+        </div>
+        <details><summary>Also in 0.9.0</summary><div class="in">
+          <p><b>onetrace 0.9.0 and onetrace-verify 0.9.0:</b> the console installs them, pinned by hash from PyPI, so <code>pip install onetrace onetrace-console onetrace-explain onetrace-auto</code> installs onetrace 0.9.0, onetrace-explain 0.3.2 and onetrace-auto 0.9.0 into one environment.</p>
+          <p><b>The hosted demo</b> no longer records the P10 pair a second time beside the kept runs, so it shows four runs and one comparison fewer.</p>
+          <p><b>"Sign in with Microsoft" works in Chrome, Edge and other Chromium-based browsers.</b> In 0.8.0 the button did nothing there.</p>
+          <p><b>Forwarding reads only the variables made for it:</b> a destination's key comes from a variable whose name starts with <code>ONETRACE_FORWARD_</code>, or from the keychain.</p>
+          <p><b>A request whose handling fails is answered, never dropped.</b></p>
+          <p class="note"><b>Known gaps:</b> the audit log has no <code>audit prune</code> and no <code>audit.keep_days</code> yet: it is kept whole, every segment, until a release builds them. A change of <code>audit.head_location</code> is not recorded as an event of its own yet.</p>
+        </div></details>
+        <p class="muted" style="font-size:15px"><a href="https://github.com/shamiksaharcciit-oss/onetrace-console/releases/tag/v0.9.0">Release notes</a> · <a href="https://github.com/shamiksaharcciit-oss/onetrace-console/blob/v0.9.0/CHANGELOG.md">Changelog</a> · <a href="/faq.html">FAQ</a></p>
+      </div>
+    </article>
+
     <article class="rel" id="v090">
       <div class="ver">onetrace 0.9.0<small>released 2026-11-18 · with onetrace-verify and onetrace-auto of the same number</small></div>
       <div class="stack">
