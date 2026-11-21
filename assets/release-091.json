@@ -1,13 +1,13 @@
 {
  "_note": "onetrace 0.9.1's and onetrace-console's release values for the site; checks/set_release.py writes them into every {{key}} mark. Every value starts unset; the counts are read from what the demo and the capture store serve after their redeploy",
- "onetrace-version": "",
- "console-version": "",
- "install-onetrace": "",
- "install-console": "",
- "demo-runs": "",
- "demo-pipelines": "",
- "store-runs": "",
- "store-pipelines": "",
- "store-console-version": "",
- "counts-read-on": ""
+ "onetrace-version": "0.9.1",
+ "console-version": "0.9.1",
+ "install-onetrace": "pip install \"onetrace==0.9.1\"",
+ "install-console": "pip install \"onetrace-console==0.9.1\"",
+ "demo-runs": "54",
+ "demo-pipelines": "11",
+ "store-runs": "6",
+ "store-pipelines": "2",
+ "store-console-version": "0.9.1",
+ "counts-read-on": "2026-11-21"
 }

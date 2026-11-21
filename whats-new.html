@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new · onetrace</title>
-<meta name="description" content="onetrace releases, latest first: onetrace {{onetrace-version}}, onetrace-console {{console-version}} on onetrace 0.9.0, onetrace-console 0.9.0, onetrace 0.9.0, onetrace-console 0.8.0 on onetrace 0.8.0, onetrace 0.8.0 with onetrace-explain 0.3.1, onetrace-console 0.7.0 with onetrace-explain 0.3.0, onetrace-console 0.6.1, onetrace 0.7.1, onetrace-console 0.6.0, onetrace 0.7.0, onetrace-console 0.5.1 and onetrace-explain 0.2.0, then earlier releases.">
+<meta name="description" content="onetrace releases, latest first: onetrace 0.9.1, onetrace-console 0.9.1 on onetrace 0.9.0, onetrace-console 0.9.0, onetrace 0.9.0, onetrace-console 0.8.0 on onetrace 0.8.0, onetrace 0.8.0 with onetrace-explain 0.3.1, onetrace-console 0.7.0 with onetrace-explain 0.3.0, onetrace-console 0.6.1, onetrace 0.7.1, onetrace-console 0.6.0, onetrace 0.7.0, onetrace-console 0.5.1 and onetrace-explain 0.2.0, then earlier releases.">
 <link rel="canonical" href="https://oneproof.dev/whats-new.html">
 <meta property="og:title" content="What's new · onetrace">
-<meta property="og:description" content="onetrace releases, latest first: onetrace {{onetrace-version}}, onetrace-console {{console-version}} on onetrace 0.9.0, onetrace-console 0.9.0, onetrace 0.9.0, onetrace-console 0.8.0 on onetrace 0.8.0, onetrace 0.8.0 with onetrace-explain 0.3.1, onetrace-console 0.7.0 with onetrace-explain 0.3.0, onetrace-console 0.6.1, onetrace 0.7.1, onetrace-console 0.6.0, onetrace 0.7.0, onetrace-console 0.5.1 and onetrace-explain 0.2.0, then earlier releases.">
+<meta property="og:description" content="onetrace releases, latest first: onetrace 0.9.1, onetrace-console 0.9.1 on onetrace 0.9.0, onetrace-console 0.9.0, onetrace 0.9.0, onetrace-console 0.8.0 on onetrace 0.8.0, onetrace 0.8.0 with onetrace-explain 0.3.1, onetrace-console 0.7.0 with onetrace-explain 0.3.0, onetrace-console 0.6.1, onetrace 0.7.1, onetrace-console 0.6.0, onetrace 0.7.0, onetrace-console 0.5.1 and onetrace-explain 0.2.0, then earlier releases.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://oneproof.dev/whats-new.html">
 <meta property="og:image" content="https://oneproof.dev/og.png">
@@ -34,7 +34,7 @@
     <span class="anchor" id="upgrade"></span>
     <!-- HOLD, NOT TO DEPLOY: onetrace 0.9.1's and onetrace-console 0.9's entries, until the word to deploy. -->
     <article class="rel" id="v091">
-      <div class="ver">onetrace {{onetrace-version}}<small>released 2026-11-21 · with onetrace-verify and onetrace-auto of the same number</small></div>
+      <div class="ver">onetrace 0.9.1<small>released 2026-11-21 · with onetrace-verify and onetrace-auto of the same number</small></div>
       <div class="stack">
         <h2 style="font-size:1.5rem">A recorder for Hermes Agent, and Python 3.14.</h2>
         <p>The record format is unchanged (0.5): the Hermes recorder adds no record member. onetrace-verify changes only its version and its Python classifiers, and onetrace-auto its version, its pin and its classifiers.</p>
@@ -50,14 +50,14 @@
           <p class="note"><b>Known issue:</b> <code>hermes plugins enable onetrace</code> can need network access: Hermes' enable step may download a managed Python. Without network access, enable the plugin in Hermes' <code>config.yaml</code> or through a plugin folder (<a href="/onetrace/manual.html#19-recording-hermes-agent">manual section 19</a>).</p>
           <p class="note"><b>Known issue:</b> <code>onetrace diff --text</code> stops with a traceback, instead of its report, when a JSON output is nested more than a few hundred levels deep (from about 400 levels on Python 3.10 and 3.11, and 500 on 3.12 and 3.14). It then exits 1, as a comparison that diverged does. Plain <code>onetrace diff</code> and onetrace-verify are not affected. A fix is planned for onetrace 0.10.</p>
         </div></details>
-        <div class="code"><div class="label"><span>Install</span><button class="copy" type="button">Copy</button></div><pre tabindex="0" role="region" aria-label="Code: install onetrace" data-scroll-region>{{install-onetrace}}</pre></div>
+        <div class="code"><div class="label"><span>Install</span><button class="copy" type="button">Copy</button></div><pre tabindex="0" role="region" aria-label="Code: install onetrace" data-scroll-region>pip install "onetrace==0.9.1"</pre></div>
         <p class="note">The console pins onetrace 0.9.0: the Hermes Agent recorder, from onetrace 0.9.1, needs an environment of its own beside the console until a console pins 0.9.1 (<a href="/onetrace/manual.html#19-recording-hermes-agent">manual section 19</a>).</p>
         <p class="muted" style="font-size:15px"><a href="https://pypi.org/project/onetrace/0.9.1/">onetrace 0.9.1 on PyPI</a> · <a href="/onetrace/manual.html#19-recording-hermes-agent">Recording Hermes Agent</a> · <a href="/faq.html">FAQ</a></p>
       </div>
     </article>
 
     <article class="rel" id="console091">
-      <div class="ver">onetrace-console {{console-version}}<small>released 2026-11-21 · on onetrace 0.9.0</small></div>
+      <div class="ver">onetrace-console 0.9.1<small>released 2026-11-21 · on onetrace 0.9.0</small></div>
       <div class="stack">
         <h2 style="font-size:1.5rem">A model call's own pages, a run's memory, and fields marked as noise.</h2>
         <div class="grid g3">
@@ -73,7 +73,7 @@
           <p><b>A public build's banner counts what it serves:</b> its count of pipelines, and the capture store's count of runs and pipelines, are read from the build's own run folders.</p>
           <p><b>Fixed:</b> a first start shows which runs wrote what a step read; a step's box on a run's graph says all of its check; a store read or write shows its digests short; a near run's quote wraps on a narrow screen; two captures' settings are identical only where both state them.</p>
         </div></details>
-        <div class="code"><div class="label"><span>Install</span><button class="copy" type="button">Copy</button></div><pre tabindex="0" role="region" aria-label="Code: install onetrace-console" data-scroll-region>{{install-console}}</pre></div>
+        <div class="code"><div class="label"><span>Install</span><button class="copy" type="button">Copy</button></div><pre tabindex="0" role="region" aria-label="Code: install onetrace-console" data-scroll-region>pip install "onetrace-console==0.9.1"</pre></div>
         <p class="muted" style="font-size:15px"><a href="https://github.com/shamiksaharcciit-oss/onetrace-console/releases/tag/v0.9.1">Release notes</a> · <a href="https://github.com/shamiksaharcciit-oss/onetrace-console/blob/v0.9.1/CHANGELOG.md">Changelog</a> · <a href="/faq.html">FAQ</a></p>
       </div>
     </article>
