@@ -2,7 +2,7 @@
 
 Add onetrace to a small pipeline in two steps: one stage first, then the rest. Then switch it off, and take it out. After the install, nothing here makes a network call; there's no model and no key, and it takes a few seconds.
 
-Use a fresh virtual environment with Python 3.10 or later. The console (`onetrace-console`) needs Python 3.12 or later and pins the onetrace release it runs on (console 0.7.0: onetrace 0.7.1). With a newer onetrace, give the console an environment of its own until a console release supports it. Each command runs from the folder you save the files in.
+Use a fresh virtual environment with Python 3.10 or later. The console (`onetrace-console`) needs Python 3.12 or later and pins the onetrace release it runs on (console 0.9.1: onetrace 0.9.0). With a newer onetrace, give the console an environment of its own until a console release supports it. Each command runs from the folder you save the files in.
 
 <!-- quickstart: run -->
 ```

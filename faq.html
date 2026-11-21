@@ -232,14 +232,14 @@ a.faq-more:hover{border-color:var(--amber)}
         <summary><span class="faq-q-text">What checks does a release pass before it ships?</span><span class="faq-chev" aria-hidden="true"></span></summary>
         <div class="faq-a">
           <p>Before a onetrace release ships, its full test suite runs on the source and again on the public code, installed from the built packages in a fresh environment, and the packages are built twice and must come out byte-identical. The built files are also scanned for anything that should not ship. A failing test is fixed before release or waived with its reason recorded: console 0.7.0 shipped with nine such waivers, in tests that fail only on the exported code.</p>
-          <p class="faq-more-row"><a class="faq-more" href="https://github.com/shamiksaharcciit-oss/onetrace-console/blob/v0.7.0/CHANGELOG.md">Changelog →</a></p>
+          <p class="faq-more-row"><a class="faq-more" href="https://github.com/shamiksaharcciit-oss/onetrace-console/blob/v0.9.1/CHANGELOG.md">Changelog →</a></p>
         </div>
       </details>
       <details class="faq-q" id="console-network">
         <summary><span class="faq-q-text">Is the console safe to expose on a network?</span><span class="faq-chev" aria-hidden="true"></span></summary>
         <div class="faq-a">
           <p>It is built to sit behind your own TLS proxy. Sign-in uses local accounts with scrypt-hashed passwords, sessions that time out, CSRF tokens on every action, and a rolling limit on sign-in attempts. Today every signed-in person is a viewer, and there is no identity provider: read the release's known gaps first.</p>
-          <p class="faq-more-row"><a class="faq-more" href="https://github.com/shamiksaharcciit-oss/onetrace-console/blob/v0.7.0/OPERATOR_README.md">Operator guide →</a></p>
+          <p class="faq-more-row"><a class="faq-more" href="https://github.com/shamiksaharcciit-oss/onetrace-console/blob/v0.9.1/OPERATOR_README.md">Operator guide →</a></p>
         </div>
       </details>
       <details class="faq-q" id="explain-key">
@@ -468,7 +468,7 @@ a.faq-more:hover{border-color:var(--amber)}
         <summary><span class="faq-q-text">Is it ready for production?</span><span class="faq-chev" aria-hidden="true"></span></summary>
         <div class="faq-a">
           <p>The recorder, verifier and console are released and versioned, and each release lists its known gaps. Read those before relying on it; for example, the console has no identity provider yet.</p>
-          <p class="faq-more-row"><a class="faq-more" href="https://github.com/shamiksaharcciit-oss/onetrace-console/blob/v0.7.0/CHANGELOG.md">Changelog →</a></p>
+          <p class="faq-more-row"><a class="faq-more" href="https://github.com/shamiksaharcciit-oss/onetrace-console/blob/v0.9.1/CHANGELOG.md">Changelog →</a></p>
         </div>
       </details>
       <details class="faq-q" id="who">

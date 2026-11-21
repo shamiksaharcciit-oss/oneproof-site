@@ -94,7 +94,7 @@ onetrace doctor</pre></div></div>
         <div class="shot"><img src="/assets/img/shot-overview.webp" width="1600" height="1000" loading="lazy" alt="The demo's Overview: a pipeline whose records agree, then the runs broken on purpose and what each one's page reads."></div>
       </div>
       <p class="muted" style="font-size:15px">No install yet? The same demo is online at <a href="https://demo.oneproof.dev">demo.oneproof.dev</a>.</p>
-      <p class="muted" style="font-size:15px">Recorded runs to look around: the capture store at <a href="https://captures.oneproof.dev/">captures.oneproof.dev</a>, a read-only demo of onetrace-console 0.8.0, holding 6 runs in 2 example pipelines as read on 2026-11-18. Three of the runs, in one pipeline, hold a model call's token-level record at L3, on example data written for the demo.</p>
+      <p class="muted" style="font-size:15px">Recorded runs to look around: the capture store at <a href="https://captures.oneproof.dev/">captures.oneproof.dev</a>, a read-only demo of onetrace-console {{store-console-version}}, holding {{store-runs}} runs in {{store-pipelines}} example pipelines as read on {{counts-read-on}}. Three of the runs, in one pipeline, hold a model call's token-level record at L3, on example data written for the demo.</p>
     </section>
 
     <!-- 3 -->
@@ -204,7 +204,7 @@ and tell me the exact commands to run my program and open its runs in onetrace-c
       <div class="mini" id="auto">
         <div class="mini-head"><span class="n">4b</span><h3>Zero-config</h3><span class="tag">onetrace-auto</span></div>
         <p class="sub">Run your app as you do today, started through <code>onetrace-run</code>. Each call it makes through a supported library becomes a recorded step. Your code doesn't change.</p>
-        <div class="note"><b>Zero-config runs open in the console.</b> From console 0.7.0, the console runs on onetrace 0.7.1 and reads record format 0.4, so <code>pip install onetrace-auto</code> goes in step 1's environment, beside the console. A run it records shows the libraries it hooked and each gap.</div>
+        <div class="note"><b>Zero-config runs open in the console.</b> From console 0.9.0, the console runs on onetrace 0.9.0 and reads record format 0.5, so <code>pip install onetrace-auto</code> goes in step 1's environment, beside the console. A run it records shows the libraries it hooked and each gap.</div>
         <div class="code"><div class="label"><span>In your app's environment</span><button class="copy" type="button">Copy</button></div><pre tabindex="0" role="region" aria-label="Code: pip install onetrace-auto" data-scroll-region>pip install onetrace-auto
 onetrace-run python app.py        <span class="c"># or: ONETRACE_AUTO=1 python app.py</span>
 onetrace diff runs/&lt;run A&gt; runs/&lt;run B&gt;</pre></div>

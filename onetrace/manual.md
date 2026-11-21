@@ -39,7 +39,7 @@ Anyone can then check the record, and compare two runs, with tools that don't tr
 
 ## 2. Install
 
-Requirements: **Python 3.10 or newer**. The console (`onetrace-console`) needs Python 3.12 or later and pins the onetrace release it runs on (console 0.7.0: onetrace 0.7.1). With a newer onetrace, give the console an environment of its own until a console release supports it. Use a virtual environment.
+Requirements: **Python 3.10 or newer**. The console (`onetrace-console`) needs Python 3.12 or later and pins the onetrace release it runs on (console 0.9.1: onetrace 0.9.0). With a newer onetrace, give the console an environment of its own until a console release supports it. Use a virtual environment.
 
 ```bash
 python -m venv .venv

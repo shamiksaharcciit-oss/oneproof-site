@@ -7,5 +7,7 @@
  "demo-runs": "",
  "demo-pipelines": "",
  "store-runs": "",
- "store-pipelines": ""
+ "store-pipelines": "",
+ "store-console-version": "",
+ "counts-read-on": ""
 }
