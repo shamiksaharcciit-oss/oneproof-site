@@ -99,7 +99,7 @@ pip install onetrace
 </tbody>
 </table></div>
 <p>Check the install:</p>
-<div class="code"><pre tabindex="0" role="region" aria-label="Code: python -c &quot;import onetrace; print(onetrace.__ver" data-scroll-region><code class="language-bash">python -c &quot;import onetrace; print(onetrace.__version__)&quot;   # 0.9.0
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: python -c &quot;import onetrace; print(onetrace.__ver" data-scroll-region><code class="language-bash">python -c &quot;import onetrace; print(onetrace.__version__)&quot;   # 0.9.1
 </code></pre></div>
 <p>To pin exactly what was published, take each file's sha256 from the <strong>Download files</strong> page of the project on PyPI and put it in a requirements file:</p>
 <div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace==0.4.0         --hash=sha256:&lt;from the " data-scroll-region><code>onetrace==0.4.0         --hash=sha256:&lt;from the PyPI page&gt;
@@ -1243,7 +1243,7 @@ settings: none changed
 <hr />
 <h2 id="13-api-summary">13. API summary</h2>
 <div class="code"><pre tabindex="0" role="region" aria-label="Code: import onetrace" data-scroll-region><code class="language-python">import onetrace
-onetrace.__version__                         # &quot;0.9.0&quot;
+onetrace.__version__                         # &quot;0.9.1&quot;
 onetrace.digest(path_or_bytes) -&gt; &quot;sha256:&lt;hex&gt;&quot;
 onetrace.current_stage()                     # the running step&#x27;s context (its .name, its .write_json), or None
 onetrace.model_from(run, stages=[...], serve_stage=None)   # a model link, in the corpus-link form (16.20)
@@ -2179,7 +2179,166 @@ OTLP over HTTP on port 4318 and shows traces at http://localhost:16686. No key:<
 <p><code>tests/test_otel_collector_recipe.py</code> reads the configuration from this section, checks it parses and that every
 name in it is the Collector's own, and, where an otelcol-contrib binary is named, sends an exported run through it to
 a recording receiver on this machine and checks that every span arrives with its ids unchanged.</p>
-<nav class="pager" aria-label="Previous and next"><a class="prev" href="/onetrace/errors.html"><span>← Previous</span>Errors and fixes</a><a class="next" href="/onetrace/format.html"><span>Next →</span>Record format</a></nav></main><aside class="docs-toc" aria-label="On this page"><b>On this page</b><a href="#1-what-onetrace-is-in-one-page">1. What onetrace is, in one page</a><a href="#2-install">2. Install</a><a href="#3-five-minute-quickstart">3. Five-minute quickstart</a><a href="#4-core-concepts">4. Core concepts</a><a href="#5-integrating-onetrace-into-your-code-step-by-step">5. Integrating onetrace into your code, step by step</a><a href="#6-branching-pipelines-dags">6. Branching pipelines (DAGs)</a><a href="#7-what-a-run-folder-contains">7. What a run folder contains</a><a href="#8-verifying-a-run">8. Verifying a run</a><a href="#9-framework-integrations-langchain-llamaindex-langflow">9. Framework integrations (LangChain, LlamaIndex, Langflow)</a><a href="#10-comparing-runs">10. Comparing runs</a><a href="#11-using-onetrace-in-ci">11. Using onetrace in CI</a><a href="#12-common-errors-and-what-they-mean">12. Common errors and what they mean</a><a href="#13-api-summary">13. API summary</a><a href="#14-known-limitations">14. Known limitations</a><a href="#15-anchoring-a-run">15. Anchoring a run</a><a href="#16-decorators">16. Decorators</a><a href="#17-signing-a-run">17. Signing a run</a><a href="#18-seeing-a-run-in-your-tracing-tool">18. Seeing a run in your tracing tool</a></aside></div>
+<h2 id="19-recording-hermes-agent">19. Recording Hermes Agent</h2>
+<p>onetrace includes a plugin for <a href="https://github.com/NousResearch/hermes-agent">Hermes Agent</a> that
+writes <strong>one run per Hermes turn</strong> from Hermes' observer hooks. It only observes. It never blocks
+or changes a call, and an error inside it never reaches Hermes.</p>
+<h3 id="191-install-and-enable">19.1 Install and enable</h3>
+<p>Install onetrace into the Python environment Hermes runs in (with that environment's <code>pip</code>), then
+enable the plugin. Hermes discovers plugins but leaves them off until you enable them:</p>
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: pip install onetrace" data-scroll-region><code class="language-sh">pip install onetrace
+hermes plugins enable onetrace
+</code></pre></div>
+<p>Hermes finds the plugin through onetrace's <code>hermes_agent.plugins</code> entry point; enabling it adds
+<code>onetrace</code> to <code>plugins.enabled</code> in Hermes' <code>config.yaml</code>. Restart Hermes to load it. Hermes calls
+the plugin's <code>register(ctx)</code> once at startup.</p>
+<p>To use it as a user plugin folder instead, make <code>~/.hermes/plugins/onetrace/</code> holding a copy of the
+<code>plugin.yaml</code> that ships in the package (<code>onetrace/hermes/plugin.yaml</code>) and an <code>__init__.py</code> with
+one line, <code>from onetrace.hermes import register</code>, then enable it the same way.</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: Setting, Effect" data-scroll-region><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ONETRACE_HERMES_DIR</code></td>
+<td>the folder the plugin writes to. Unset: Hermes' data folder for the plugin, <code>&lt;HERMES_HOME&gt;/plugin-data/onetrace/</code></td>
+</tr>
+<tr>
+<td><code>ONETRACE_HERMES_KEEP=1</code></td>
+<td>keep values: the requests, tool arguments, a subagent's goal, an approval's command and description and a person's prompt as kept inputs; the responses, tool results and a subagent's summary as outputs. Unset, every value is recorded only by its digest</td>
+</tr>
+</tbody>
+</table></div>
+<p>Runs go under <code>runs/</code> in that folder, one folder each. The plugin's own log is <code>recorder.log</code>
+beside them. Nothing is written anywhere else.</p>
+<h3 id="192-what-each-run-holds">19.2 What each run holds</h3>
+<p>A turn is what Hermes calls one <code>run_conversation</code>. Its run opens at the turn's first recorded
+event and closes when Hermes reports the turn's end (<code>on_session_end</code>), interrupted turns
+included. A turn in which nothing was recorded writes no run.</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: Hermes, the run" data-scroll-region><table>
+<thead>
+<tr>
+<th>Hermes</th>
+<th>the run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a provider request in the agent loop (<code>pre_api_request</code>, then <code>post_api_request</code>)</td>
+<td>a step of kind <code>model call</code>, stage <code>hermes.model_call</code>: the request as an input by digest, the response as an output by digest, and as assertions the finish reason, the model the response named, the token counts Hermes gives and Hermes' own times</td>
+</tr>
+<tr>
+<td>a failed provider request (<code>api_request_error</code>)</td>
+<td>the same step with outcome <code>error</code>: the error's type and HTTP status, never the provider's message</td>
+</tr>
+<tr>
+<td>a tool call (<code>post_tool_call</code>)</td>
+<td>a step of kind <code>tool call</code>, stage <code>hermes.tool_call</code>, with its <code>tool_call</code> record: the tool's name, Hermes' <code>tool_call_id</code> as <code>call_id</code>, the arguments and result by digest, and <code>requested_by</code> naming the model step that asked for it</td>
+</tr>
+<tr>
+<td>a blocked or cancelled tool call</td>
+<td>the same step with outcome <code>refused</code> and no result</td>
+</tr>
+<tr>
+<td>a tool call Hermes reports as an error</td>
+<td>the same step with outcome <code>error</code>: the error's type only</td>
+</tr>
+<tr>
+<td>a delegated child agent's turn (<code>subagent_start</code>)</td>
+<td>a run of its own, as every turn is, its <code>agent</code> with the child's role; each of its steps names the parent's session, turn and onetrace run as constants, <code>hermes.parent_session_id</code>, <code>hermes.parent_turn_id</code>, <code>hermes.parent_run</code>: a link stated by the recorder, not checked by the verifier</td>
+</tr>
+<tr>
+<td>the child agent's stop (<code>subagent_stop</code>)</td>
+<td>a step of kind <code>other</code>, stage <code>hermes.subagent</code>, in the parent turn's run, its <code>agent</code> the child's role: the goal by digest, the child's status, its summary and tool-call history (metadata only, as Hermes gives them) by digest, and the child's runs as <code>hermes.child_runs</code>; a failed child gives outcome <code>error</code>, an interrupted one <code>refused</code>. Hermes can report a child's stop after the parent's turn ended: the parent's run waits for it</td>
+</tr>
+<tr>
+<td>an approval answered (<code>post_approval_response</code>)</td>
+<td>a step of kind <code>decision</code>, stage <code>hermes.approval</code>, in the run of the turn it names: the command and description by digest (Hermes redacts them first), the choice as an assertion, the surface, the pattern and the <code>tool_call_id</code> of the call it gated as constants</td>
+</tr>
+<tr>
+<td>a wait for a person (<code>on_human_input_request</code>, then <code>on_human_input_resolved</code>)</td>
+<td>a step of kind <code>other</code>, stage <code>hermes.human_input</code>, in its session's open turn: its kind (<code>sudo</code>, <code>clarify</code>, <code>approval</code>), the prompt by digest, and how it ended; Hermes never gives the answer</td>
+</tr>
+<tr>
+<td>Hermes' ids: <code>session_id</code>, <code>turn_id</code>, <code>api_request_id</code>, <code>tool_call_id</code>, <code>task_id</code></td>
+<td>each step's constants, <code>hermes.&lt;id&gt;</code></td>
+</tr>
+<tr>
+<td>the turn's end</td>
+<td>the close receipt, <code>ended_by</code> <code>exit</code>; a turn Hermes ended early adds a boundary saying how</td>
+</tr>
+<tr>
+<td>the agent</td>
+<td>the run's <code>agent</code>: <code>Hermes Agent</code>, on the framework <code>hermes-agent</code>, with the installed <code>hermes-agent</code> distribution's version, else Hermes' install stamp; a source tree gives none</td>
+</tr>
+</tbody>
+</table></div>
+<p>A model step's instrument names the provider and the model as requested, with the base URL without
+its user info or query, and is marked not rederivable.</p>
+<h3 id="193-what-it-does-not-show">19.3 What it does not show</h3>
+<p>Every run says this in its boundaries, so its coverage is <code>incomplete</code>:</p>
+<ul>
+<li><strong>Tools a plugin calls through Hermes' <code>ctx.dispatch_tool()</code>.</strong> They fire no tool hooks.</li>
+<li><strong>The system calls of an <code>execute_code</code> script.</strong> Its own <code>subprocess</code>, <code>os</code> and <code>shutil</code> calls
+fire no hooks. The tools the script calls through Hermes are recorded, with no <code>call_id</code>.</li>
+<li><strong>Anything outside the observer hooks</strong>, by Hermes or by another plugin.</li>
+<li><strong>Auxiliary model calls</strong> (titles, compression, vision): not recorded by this version.</li>
+<li><strong>The bytes on the wire.</strong> Requests and responses are Hermes' sanitized hook payloads. They leave
+out keys named for credentials and cut long strings and lists. Each digest is of that payload.
+Request middleware runs before the payload is taken, and execution middleware after.</li>
+<li><strong>A tool result as the model received it.</strong> Another plugin's <code>transform_tool_result</code> can change it
+after the plugin records it.</li>
+<li><strong>The other plugins enabled in the same process.</strong> They can see and change calls. The run names
+them, as Hermes lists them.</li>
+<li><strong>A checked link between a subagent's run and its parent's.</strong> The link is stated by the recorder,
+not checked by the verifier: Hermes' ids and the onetrace run ids, written as constants
+(<code>hermes.parent_run</code> in the child's run, <code>hermes.child_runs</code> in the parent's). onetrace-verify
+does not read them, and each run says so in a boundary of kind <code>stated by the recorder</code>. A child
+turn that starts before <code>subagent_start</code> reaches the plugin, or runs in another process, is not
+linked.</li>
+<li><strong>An approval or a wait with no answer reported.</strong> An approval request with no response by the
+turn's end, and a wait not resolved by then, are named in a boundary, not recorded as steps. A
+wait for a person in a session with no open turn is not recorded. Hermes' smart (auxiliary
+model) approval asks no person: it gives an approval step whose <code>hermes.decided_by</code> says so where
+it answers.</li>
+<li><strong>Exact times.</strong> A step's receipt time is when the plugin wrote it, after the call ended. Hermes'
+own start and end times are the step's assertions.</li>
+</ul>
+<p>Also not shown, and not written into each run:</p>
+<ul>
+<li><strong>A tool call that never reports its end.</strong> It is not recorded.</li>
+<li><strong>An approval asked twice.</strong> Where Hermes asks a person, the turn's run holds both the wait
+(<code>hermes.human_input</code>, kind <code>approval</code>) and the approval (<code>hermes.approval</code>): two steps for one
+prompt, with no id shared between them.</li>
+<li><strong>A turn whose process was killed hard.</strong> Its run has no close receipt, and onetrace-verify reads
+it as not closed. A process that exits normally before a turn's end closes that run, saying the
+turn never ended.</li>
+<li><strong>Turns that report no end.</strong> Hermes does not report the end of a fork that keeps no history,
+such as its background review. Such a turn's run closes when the process exits, and says so.</li>
+<li><strong>A model-call record.</strong> The record says whether a credential went with the call, and Hermes'
+observer payloads do not say. So a model step carries no <code>model_call.json</code> and no
+<code>model_usage</code>; its token counts are assertions.</li>
+<li><strong>Hooks Hermes doesn't run.</strong> Under Hermes' safe-worker policy no plugin hook runs, and nothing is
+recorded.</li>
+</ul>
+<p>A <code>telemetry_schema_version</code> other than <code>hermes.observer.v1</code> writes no run. The plugin's log says
+so once. An error inside a callback is written once to the log, and the run it touched names it in
+a boundary of kind <code>recorder error</code>.</p>
+<h3 id="194-versions-tested">19.4 Versions tested</h3>
+<p>Tested on Python 3.11, 3.12 and 3.14 against the source of Hermes Agent <code>v0.22.5</code> (commit
+<code>bf0203a794a07aac3ff764972ab9087baa4e4f4e</code>) and <code>v0.23.2</code> (commit
+<code>ae2a81ccc00e9b7c06301523e5bb09608397149c</code>), each with a scripted endpoint on loopback and no
+network calls. Hermes supports only Python 3.14, though its metadata admits 3.11 and later; on 3.11
+and 3.12 the tests installed Hermes' dependencies, which it lists for 3.14 only, themselves.</p>
+<p>The tests ran each release against a scripted OpenAI-compatible endpoint on loopback, with no model
+and no key: Hermes asks for a key string for an endpoint, so the tests give it a fixed placeholder,
+which the endpoint never reads. Each run verified with onetrace-verify 0.9.1, with no network calls.
+No other Hermes release was tested.</p>
+<nav class="pager" aria-label="Previous and next"><a class="prev" href="/onetrace/errors.html"><span>← Previous</span>Errors and fixes</a><a class="next" href="/onetrace/format.html"><span>Next →</span>Record format</a></nav></main><aside class="docs-toc" aria-label="On this page"><b>On this page</b><a href="#1-what-onetrace-is-in-one-page">1. What onetrace is, in one page</a><a href="#2-install">2. Install</a><a href="#3-five-minute-quickstart">3. Five-minute quickstart</a><a href="#4-core-concepts">4. Core concepts</a><a href="#5-integrating-onetrace-into-your-code-step-by-step">5. Integrating onetrace into your code, step by step</a><a href="#6-branching-pipelines-dags">6. Branching pipelines (DAGs)</a><a href="#7-what-a-run-folder-contains">7. What a run folder contains</a><a href="#8-verifying-a-run">8. Verifying a run</a><a href="#9-framework-integrations-langchain-llamaindex-langflow">9. Framework integrations (LangChain, LlamaIndex, Langflow)</a><a href="#10-comparing-runs">10. Comparing runs</a><a href="#11-using-onetrace-in-ci">11. Using onetrace in CI</a><a href="#12-common-errors-and-what-they-mean">12. Common errors and what they mean</a><a href="#13-api-summary">13. API summary</a><a href="#14-known-limitations">14. Known limitations</a><a href="#15-anchoring-a-run">15. Anchoring a run</a><a href="#16-decorators">16. Decorators</a><a href="#17-signing-a-run">17. Signing a run</a><a href="#18-seeing-a-run-in-your-tracing-tool">18. Seeing a run in your tracing tool</a><a href="#19-recording-hermes-agent">19. Recording Hermes Agent</a></aside></div>
 <footer><div class="wrap stack-lg"><div class="foot">
 <div class="stack"><a class="brand" href="/"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="10" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="19" y="9" width="6" height="8" rx="2" fill="#f5a524"/><path d="M8 13h2M17 13h2" stroke="#a9b7cb" stroke-width="2"/></svg>onetrace <small>by oneproof</small></a><p>A checkable record of what your AI pipeline did, and the comparison that finds what changed.</p><p><a href="mailto:onetrace@oneproof.dev">onetrace@oneproof.dev</a></p></div>
 <div><p class="foot-title">Start</p><ul><li><a href="/developers.html#install">Install</a></li><li><a href="/developers.html#examples">Examples</a></li><li><a href="/developers.html#instrument">Instrument</a></li><li><a href="https://demo.oneproof.dev">Live demo</a></li><li><a href="/industries/">Examples by industry</a></li></ul></div>

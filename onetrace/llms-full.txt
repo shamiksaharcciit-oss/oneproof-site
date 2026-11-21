@@ -524,7 +524,7 @@ onetrace: run written to runs/<run id>
 next: onetrace-verify --require-artifacts runs/<run id>
 ```
 
-That command verifies one run by name. In a terminal it looks like this, as onetrace-verify 0.9.0 reads it; onetrace-verify 0.6.1 reads one pass row fewer, `104 pass`. The verifier counts the close receipt as a stage, so this run of three steps reads `4 stages`. The first line is the verifier's summary, printed to stderr, so the rows on stdout stay exactly as the reference verifier prints them. When a row fails, it also prints to stderr, under the summary, a `fix (…)` line for each failing row: what to change, and the section of the errors page that explains it. `ONETRACE_QUIET=1` silences these stderr lines too, the summary and the fix lines alike:
+That command verifies one run by name. In a terminal it looks like this, as onetrace-verify 0.9.1 reads it; onetrace-verify 0.6.1 reads one pass row fewer, `104 pass`. The verifier counts the close receipt as a stage, so this run of three steps reads `4 stages`. The first line is the verifier's summary, printed to stderr, so the rows on stdout stay exactly as the reference verifier prints them. When a row fails, it also prints to stderr, under the summary, a `fix (…)` line for each failing row: what to change, and the section of the errors page that explains it. `ONETRACE_QUIET=1` silences these stderr lines too, the summary and the fix lines alike:
 
 <!-- not executed: the run id differs on every run -->
 ```
@@ -764,7 +764,7 @@ This installs two packages:
 Check the install:
 
 ```bash
-python -c "import onetrace; print(onetrace.__version__)"   # 0.9.0
+python -c "import onetrace; print(onetrace.__version__)"   # 0.9.1
 ```
 
 To pin exactly what was published, take each file's sha256 from the **Download files** page of the project on PyPI and put it in a requirements file:
@@ -1802,7 +1802,7 @@ Keep a known-good run as `baselines/golden`. When a change is intended, regenera
 
 ```python
 import onetrace
-onetrace.__version__                         # "0.9.0"
+onetrace.__version__                         # "0.9.1"
 onetrace.digest(path_or_bytes) -> "sha256:<hex>"
 onetrace.current_stage()                     # the running step's context (its .name, its .write_json), or None
 onetrace.model_from(run, stages=[...], serve_stage=None)   # a model link, in the corpus-link form (16.20)
@@ -2802,6 +2802,126 @@ otelcol-contrib --config collector.yaml
 `tests/test_otel_collector_recipe.py` reads the configuration from this section, checks it parses and that every
 name in it is the Collector's own, and, where an otelcol-contrib binary is named, sends an exported run through it to
 a recording receiver on this machine and checks that every span arrives with its ids unchanged.
+
+## 19. Recording Hermes Agent
+
+onetrace includes a plugin for [Hermes Agent](https://github.com/NousResearch/hermes-agent) that
+writes **one run per Hermes turn** from Hermes' observer hooks. It only observes. It never blocks
+or changes a call, and an error inside it never reaches Hermes.
+
+### 19.1 Install and enable
+
+Install onetrace into the Python environment Hermes runs in (with that environment's `pip`), then
+enable the plugin. Hermes discovers plugins but leaves them off until you enable them:
+
+```sh
+pip install onetrace
+hermes plugins enable onetrace
+```
+
+Hermes finds the plugin through onetrace's `hermes_agent.plugins` entry point; enabling it adds
+`onetrace` to `plugins.enabled` in Hermes' `config.yaml`. Restart Hermes to load it. Hermes calls
+the plugin's `register(ctx)` once at startup.
+
+To use it as a user plugin folder instead, make `~/.hermes/plugins/onetrace/` holding a copy of the
+`plugin.yaml` that ships in the package (`onetrace/hermes/plugin.yaml`) and an `__init__.py` with
+one line, `from onetrace.hermes import register`, then enable it the same way.
+
+| Setting | Effect |
+|---|---|
+| `ONETRACE_HERMES_DIR` | the folder the plugin writes to. Unset: Hermes' data folder for the plugin, `<HERMES_HOME>/plugin-data/onetrace/` |
+| `ONETRACE_HERMES_KEEP=1` | keep values: the requests, tool arguments, a subagent's goal, an approval's command and description and a person's prompt as kept inputs; the responses, tool results and a subagent's summary as outputs. Unset, every value is recorded only by its digest |
+
+Runs go under `runs/` in that folder, one folder each. The plugin's own log is `recorder.log`
+beside them. Nothing is written anywhere else.
+
+### 19.2 What each run holds
+
+A turn is what Hermes calls one `run_conversation`. Its run opens at the turn's first recorded
+event and closes when Hermes reports the turn's end (`on_session_end`), interrupted turns
+included. A turn in which nothing was recorded writes no run.
+
+| Hermes | the run |
+|---|---|
+| a provider request in the agent loop (`pre_api_request`, then `post_api_request`) | a step of kind `model call`, stage `hermes.model_call`: the request as an input by digest, the response as an output by digest, and as assertions the finish reason, the model the response named, the token counts Hermes gives and Hermes' own times |
+| a failed provider request (`api_request_error`) | the same step with outcome `error`: the error's type and HTTP status, never the provider's message |
+| a tool call (`post_tool_call`) | a step of kind `tool call`, stage `hermes.tool_call`, with its `tool_call` record: the tool's name, Hermes' `tool_call_id` as `call_id`, the arguments and result by digest, and `requested_by` naming the model step that asked for it |
+| a blocked or cancelled tool call | the same step with outcome `refused` and no result |
+| a tool call Hermes reports as an error | the same step with outcome `error`: the error's type only |
+| a delegated child agent's turn (`subagent_start`) | a run of its own, as every turn is, its `agent` with the child's role; each of its steps names the parent's session, turn and onetrace run as constants, `hermes.parent_session_id`, `hermes.parent_turn_id`, `hermes.parent_run`: a link stated by the recorder, not checked by the verifier |
+| the child agent's stop (`subagent_stop`) | a step of kind `other`, stage `hermes.subagent`, in the parent turn's run, its `agent` the child's role: the goal by digest, the child's status, its summary and tool-call history (metadata only, as Hermes gives them) by digest, and the child's runs as `hermes.child_runs`; a failed child gives outcome `error`, an interrupted one `refused`. Hermes can report a child's stop after the parent's turn ended: the parent's run waits for it |
+| an approval answered (`post_approval_response`) | a step of kind `decision`, stage `hermes.approval`, in the run of the turn it names: the command and description by digest (Hermes redacts them first), the choice as an assertion, the surface, the pattern and the `tool_call_id` of the call it gated as constants |
+| a wait for a person (`on_human_input_request`, then `on_human_input_resolved`) | a step of kind `other`, stage `hermes.human_input`, in its session's open turn: its kind (`sudo`, `clarify`, `approval`), the prompt by digest, and how it ended; Hermes never gives the answer |
+| Hermes' ids: `session_id`, `turn_id`, `api_request_id`, `tool_call_id`, `task_id` | each step's constants, `hermes.<id>` |
+| the turn's end | the close receipt, `ended_by` `exit`; a turn Hermes ended early adds a boundary saying how |
+| the agent | the run's `agent`: `Hermes Agent`, on the framework `hermes-agent`, with the installed `hermes-agent` distribution's version, else Hermes' install stamp; a source tree gives none |
+
+A model step's instrument names the provider and the model as requested, with the base URL without
+its user info or query, and is marked not rederivable.
+
+### 19.3 What it does not show
+
+Every run says this in its boundaries, so its coverage is `incomplete`:
+
+- **Tools a plugin calls through Hermes' `ctx.dispatch_tool()`.** They fire no tool hooks.
+- **The system calls of an `execute_code` script.** Its own `subprocess`, `os` and `shutil` calls
+  fire no hooks. The tools the script calls through Hermes are recorded, with no `call_id`.
+- **Anything outside the observer hooks**, by Hermes or by another plugin.
+- **Auxiliary model calls** (titles, compression, vision): not recorded by this version.
+- **The bytes on the wire.** Requests and responses are Hermes' sanitized hook payloads. They leave
+  out keys named for credentials and cut long strings and lists. Each digest is of that payload.
+  Request middleware runs before the payload is taken, and execution middleware after.
+- **A tool result as the model received it.** Another plugin's `transform_tool_result` can change it
+  after the plugin records it.
+- **The other plugins enabled in the same process.** They can see and change calls. The run names
+  them, as Hermes lists them.
+- **A checked link between a subagent's run and its parent's.** The link is stated by the recorder,
+  not checked by the verifier: Hermes' ids and the onetrace run ids, written as constants
+  (`hermes.parent_run` in the child's run, `hermes.child_runs` in the parent's). onetrace-verify
+  does not read them, and each run says so in a boundary of kind `stated by the recorder`. A child
+  turn that starts before `subagent_start` reaches the plugin, or runs in another process, is not
+  linked.
+- **An approval or a wait with no answer reported.** An approval request with no response by the
+  turn's end, and a wait not resolved by then, are named in a boundary, not recorded as steps. A
+  wait for a person in a session with no open turn is not recorded. Hermes' smart (auxiliary
+  model) approval asks no person: it gives an approval step whose `hermes.decided_by` says so where
+  it answers.
+- **Exact times.** A step's receipt time is when the plugin wrote it, after the call ended. Hermes'
+  own start and end times are the step's assertions.
+
+Also not shown, and not written into each run:
+
+- **A tool call that never reports its end.** It is not recorded.
+- **An approval asked twice.** Where Hermes asks a person, the turn's run holds both the wait
+  (`hermes.human_input`, kind `approval`) and the approval (`hermes.approval`): two steps for one
+  prompt, with no id shared between them.
+- **A turn whose process was killed hard.** Its run has no close receipt, and onetrace-verify reads
+  it as not closed. A process that exits normally before a turn's end closes that run, saying the
+  turn never ended.
+- **Turns that report no end.** Hermes does not report the end of a fork that keeps no history,
+  such as its background review. Such a turn's run closes when the process exits, and says so.
+- **A model-call record.** The record says whether a credential went with the call, and Hermes'
+  observer payloads do not say. So a model step carries no `model_call.json` and no
+  `model_usage`; its token counts are assertions.
+- **Hooks Hermes doesn't run.** Under Hermes' safe-worker policy no plugin hook runs, and nothing is
+  recorded.
+
+A `telemetry_schema_version` other than `hermes.observer.v1` writes no run. The plugin's log says
+so once. An error inside a callback is written once to the log, and the run it touched names it in
+a boundary of kind `recorder error`.
+
+### 19.4 Versions tested
+
+Tested on Python 3.11, 3.12 and 3.14 against the source of Hermes Agent `v0.22.5` (commit
+`bf0203a794a07aac3ff764972ab9087baa4e4f4e`) and `v0.23.2` (commit
+`ae2a81ccc00e9b7c06301523e5bb09608397149c`), each with a scripted endpoint on loopback and no
+network calls. Hermes supports only Python 3.14, though its metadata admits 3.11 and later; on 3.11
+and 3.12 the tests installed Hermes' dependencies, which it lists for 3.14 only, themselves.
+
+The tests ran each release against a scripted OpenAI-compatible endpoint on loopback, with no model
+and no key: Hermes asks for a key string for an endpoint, so the tests give it a fixed placeholder,
+which the endpoint never reads. Each run verified with onetrace-verify 0.9.1, with no network calls.
+No other Hermes release was tested.
 
 <!-- https://oneproof.dev/onetrace/errors.md -->
 
