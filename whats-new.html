@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new · onetrace</title>
-<meta name="description" content="onetrace releases, latest first: onetrace 0.9.1, onetrace-console 0.9.1 on onetrace 0.9.0, onetrace-console 0.9.0, onetrace 0.9.0, onetrace-console 0.8.0 on onetrace 0.8.0, onetrace 0.8.0 with onetrace-explain 0.3.1, onetrace-console 0.7.0 with onetrace-explain 0.3.0, onetrace-console 0.6.1, onetrace 0.7.1, onetrace-console 0.6.0, onetrace 0.7.0, onetrace-console 0.5.1 and onetrace-explain 0.2.0, then earlier releases.">
+<meta name="description" content="onetrace releases, latest first: onetrace-console 1.0.0 on onetrace 0.10.0, onetrace 0.10.0 with onetrace-explain 0.3.3, onetrace 0.9.1, onetrace-console 0.9.1 on onetrace 0.9.0, onetrace-console 0.9.0, onetrace 0.9.0, onetrace-console 0.8.0 on onetrace 0.8.0, onetrace 0.8.0 with onetrace-explain 0.3.1, onetrace-console 0.7.0 with onetrace-explain 0.3.0, onetrace-console 0.6.1, onetrace 0.7.1, onetrace-console 0.6.0, onetrace 0.7.0, onetrace-console 0.5.1 and onetrace-explain 0.2.0, then earlier releases.">
 <link rel="canonical" href="https://oneproof.dev/whats-new.html">
 <meta property="og:title" content="What's new · onetrace">
-<meta property="og:description" content="onetrace releases, latest first: onetrace 0.9.1, onetrace-console 0.9.1 on onetrace 0.9.0, onetrace-console 0.9.0, onetrace 0.9.0, onetrace-console 0.8.0 on onetrace 0.8.0, onetrace 0.8.0 with onetrace-explain 0.3.1, onetrace-console 0.7.0 with onetrace-explain 0.3.0, onetrace-console 0.6.1, onetrace 0.7.1, onetrace-console 0.6.0, onetrace 0.7.0, onetrace-console 0.5.1 and onetrace-explain 0.2.0, then earlier releases.">
+<meta property="og:description" content="onetrace releases, latest first: onetrace-console 1.0.0 on onetrace 0.10.0, onetrace 0.10.0 with onetrace-explain 0.3.3, onetrace 0.9.1, onetrace-console 0.9.1 on onetrace 0.9.0, onetrace-console 0.9.0, onetrace 0.9.0, onetrace-console 0.8.0 on onetrace 0.8.0, onetrace 0.8.0 with onetrace-explain 0.3.1, onetrace-console 0.7.0 with onetrace-explain 0.3.0, onetrace-console 0.6.1, onetrace 0.7.1, onetrace-console 0.6.0, onetrace 0.7.0, onetrace-console 0.5.1 and onetrace-explain 0.2.0, then earlier releases.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://oneproof.dev/whats-new.html">
 <meta property="og:image" content="https://oneproof.dev/og.png">
@@ -32,6 +32,55 @@
 <section class="band" style="padding-top:24px">
   <div class="wrap">
     <span class="anchor" id="upgrade"></span>
+    <article class="rel" id="console100">
+      <div class="ver">onetrace-console 1.0.0<small>released 2026-11-28 · on onetrace 0.10.0</small></div>
+      <div class="stack">
+        <h2 style="font-size:1.5rem">Sealed pages, the answer trail and the finding card, and runs onetrace 0.10 records.</h2>
+        <div class="grid g3">
+          <div class="card"><h3>Sealed pages</h3><p>A run's What changed, Proof and answer trail are sealed: written once and never changed, with the run's unsealed page beside them for where it stands now. A sealed page whose bytes no longer match its own fingerprint is said as failing its check.</p></div>
+          <div class="card"><h3>The trail and the finding card</h3><p>Three steps under every page of a run: locate the change, inspect the model, check the record. Each comparison gains a card, tagged "From the record · no AI summary", that restates the page and links to what says each line.</p></div>
+          <div class="card"><h3>Format 0.6</h3><p>Console 1.0 stores formats 0.3 to 0.6 and is the first console to read runs onetrace 0.10 records. It checks a 0.6 run with onetrace 0.10 or later beside it. Console 0.9.x refuses a 0.6 run (422).</p></div>
+        </div>
+        <details><summary>Also in 1.0.0</summary><div class="in">
+          <p><b>Upgrading from 0.9.x:</b> console 0.9.x sealed a run's pages again at every start and on every comparison stored, so a fingerprint 0.9.x printed can be stale before any upgrade. From 1.0 a sealed page is written once, and a page last sealed by 0.9.x keeps that seal.</p>
+          <p><b>A service mode:</b> the store kept in a folder, S3 or Azure Blob Storage; a PostgreSQL index; several replicas sharing sign-in, ingest and forwarding through PostgreSQL; a console behind a TLS-terminating load balancer (<code>tls_proxy.trusted</code>); and, on Azure, signing in to PostgreSQL with a Microsoft Entra ID token. Each part is tested in CI against fakes and service containers. Deployment templates and guides for Azure, AWS and Kubernetes come with 1.1.</p>
+          <p><b>Settings is a page,</b> at <code>/settings.html</code>, at the end of the menu. A comparison's sections are in its tabs, with new Step by step, Tokens and cost, and Fields tabs: every field that differs between the two runs' JSON outputs, and the runs with the same value there.</p>
+          <p><b>A request drawn across services:</b> the page of every run from one request draws it across the services it went through, each link said as checked only where onetrace-verify finds the two records match.</p>
+          <p><b>The demo, built anew,</b> adds P13 and P14 (one request across two services), P15 (a LangGraph agent) and P16 (a Hermes Agent turn). The hosted demo serves its kept runs as they are: 54 runs in 11 pipelines.</p>
+          <p><b>onetrace 0.10.0 and onetrace-verify 0.10.0,</b> pinned by hash. onetrace-auto 0.10.0 and onetrace-explain 0.3.3 install beside the console in one environment.</p>
+          <p class="note"><b>Known issues, on Windows only:</b> a page drawn while the console replaces a record can name that record unreadable for that one draw, and the next draw reads it; the sdist's own test suite reports failures in tests that assume a Linux host, and the package is unaffected; with Python 3.14, <code>requirements.lock</code> lacks a <code>cffi</code> hash, and <code>pip install onetrace-console</code> is unaffected. Console 1.1 fixes each. The <code>[azure]</code> extra is supported on Linux only in 1.0.</p>
+        </div></details>
+        <div class="code"><div class="label"><span>Install</span><button class="copy" type="button">Copy</button></div><pre tabindex="0" role="region" aria-label="Code: install onetrace-console" data-scroll-region>pip install "onetrace-console==1.0.0"</pre></div>
+        <p class="muted" style="font-size:15px"><a href="https://github.com/shamiksaharcciit-oss/onetrace-console/releases/tag/v1.0.0">Release notes and known issues</a> · <a href="https://github.com/shamiksaharcciit-oss/onetrace-console/blob/v1.0.0/CHANGELOG.md">Changelog</a> · <a href="/faq.html">FAQ</a></p>
+      </div>
+    </article>
+
+    <article class="rel" id="v0100">
+      <div class="ver">onetrace 0.10.0<small>released 2026-11-27 · with onetrace-verify and onetrace-auto of the same number, and onetrace-explain 0.3.3</small></div>
+      <div class="stack">
+        <h2 style="font-size:1.5rem">Format 0.6, signing with a key onetrace never holds, and a console as a run's destination.</h2>
+        <div class="grid g3">
+          <div class="card"><h3>Format 0.6</h3><p>A model call's route, the basis on which its model was chosen (<code>ctx.route</code>); what the model saw, each source of its context by digest (<code>ctx.context</code>); a field of an output redacted at the write, by its digest; and a link to a child run read in the same process. onetrace-verify reads each.</p></div>
+          <div class="card"><h3>A key onetrace never holds</h3><p><code>onetrace.signing.Signer</code> signs through the key's own service, in the same signature record: Azure Key Vault (<code>[azure]</code>), AWS KMS (<code>[aws]</code>) or a PKCS#11 token (<code>[pkcs11]</code>). The service is sent the digest, never the message. <a href="/onetrace/manual.html">Manual section 17.2</a>.</p></div>
+          <div class="card"><h3>A console as a run's destination</h3><p><code>ONETRACE_RUNS</code>, <code>runs=</code> and <code>onetrace sink retry --to</code> take a console's <code>https://</code> address: a run is sent at its close to the console's intake, with its token from <code>ONETRACE_CONSOLE_TOKEN</code> only, never written.</p></div>
+        </div>
+        <details><summary>Also in 0.10.0</summary><div class="in">
+          <p><b>The Hermes recorder writes a model-call record</b> for each answered model call, its credential "not observed", as Hermes' payloads don't say whether one was sent.</p>
+          <p><b>The recorder's own health,</b> <code>Recorder.health()</code>: receipts written, writes failed, the writer queue's deepest point and the time spent recording. Never part of a record.</p>
+          <p><b>A graph comparison's JSON names its first difference,</b> and a write with no trust class is listed as undeclared.</p>
+          <p><b>Fixed:</b> <code>onetrace diff --text</code> no longer stops with a traceback on deeply nested JSON: past 200 levels it compares the output as text, and says so.</p>
+          <p><b>onetrace-auto 0.10.0</b> marks a hooked step's classes as the hook's defaults, hooks mem0's hosted client, and keeps mem0 1's worker threads inside the calling step. <b>onetrace-explain 0.3.3</b> admits onetrace 0.10.</p>
+          <p class="note"><b>Known issue:</b> installed as a package, onetrace's Hermes plugin needs Hermes Agent 0.22.5 or later; on older versions it doesn't load and records nothing.</p>
+          <p class="note"><b>Known issue:</b> a value nested deeper than Python's recursion limit, passed to a recorded stage or kept in state, raises <code>RecursionError</code> in the app's own call.</p>
+          <p class="note"><b>Known issue:</b> a run recorded by onetrace-auto with <code>ONETRACE_AUTO_KEEP</code> including <code>inputs</code> reads FAIL in onetrace-verify, and its kept inputs read as not matching their digest in the SDK's verifier, <code>diff --text</code> and a runner's <code>{input:}</code>. The digests match and the record is intact.</p>
+          <p class="note"><b>Known issue:</b> on Python 3.10 and 3.11, the sdist's own test suite reports 2 failures in <code>test_every_source_contributes</code>. The packages are not affected.</p>
+          <p>onetrace 0.11 fixes all four.</p>
+        </div></details>
+        <div class="code"><div class="label"><span>Install</span><button class="copy" type="button">Copy</button></div><pre tabindex="0" role="region" aria-label="Code: install onetrace" data-scroll-region>pip install "onetrace==0.10.0"</pre></div>
+        <p class="muted" style="font-size:15px"><a href="https://pypi.org/project/onetrace/0.10.0/">onetrace 0.10.0 on PyPI</a> · <a href="https://pypi.org/project/onetrace-auto/0.10.0/">onetrace-auto 0.10.0 on PyPI</a> · <a href="/faq.html">FAQ</a></p>
+      </div>
+    </article>
+
     <article class="rel" id="v091">
       <div class="ver">onetrace 0.9.1<small>released 2026-11-21 · with onetrace-verify and onetrace-auto of the same number</small></div>
       <div class="stack">
