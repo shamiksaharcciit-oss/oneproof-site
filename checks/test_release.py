@@ -1,4 +1,4 @@
-"""The site for onetrace 0.9.1 and onetrace-console 0.9: run it as `python3 checks/test_release.py`.
+"""The site for onetrace 0.10.0 and onetrace-console 1.0.0: run it as `python3 checks/test_release.py`.
 
 - Every {{key}} mark on a page names a value in assets/release-091.json, the one place that sets them
   (checks/set_release.py writes them), and none is left on a page: they are written.
@@ -20,19 +20,20 @@ sys.path.insert(0, str(SITE / "checks"))
 import set_release  # noqa: E402
 
 MARK = re.compile(r"\{\{([a-z0-9-]+)\}\}")
-#: Each project's releases on PyPI, from https://pypi.org/pypi/<project>/json on 2026-11-21 at 12:28Z, yanked ones left
+#: Each project's releases on PyPI, from https://pypi.org/pypi/<project>/json on 2026-11-28 at 02:10Z, yanked ones left
 #: out. A link to any other version of these, or to a version of another project, fails.
 RELEASED = {
     "onetrace": ("0.1.1", "0.1.2", "0.2.0", "0.2.1", "0.2.2", "0.3.0", "0.3.1", "0.4.0", "0.5.0", "0.6.0", "0.6.1",
-                 "0.7.0", "0.7.1", "0.8.0", "0.8.1", "0.9.0", "0.9.1"),
-    "onetrace-verify": ("0.1.1", "0.1.2", "0.2.0", "0.2.1", "0.3.0", "0.4.0", "0.5.0", "0.6.0", "0.6.1", "0.7.0", "0.7.1",
-                        "0.8.0", "0.8.1", "0.9.0", "0.9.1"),
-    "onetrace-auto": ("0.7.0", "0.7.1", "0.8.0", "0.8.1", "0.9.0", "0.9.1"),
-    "onetrace-console": ("0.1.0", "0.1.1", "0.2.0", "0.2.1", "0.3.0", "0.3.1", "0.3.2", "0.4.0", "0.5.0", "0.5.1", "0.6.0",
-                         "0.6.1", "0.7.0", "0.8.0", "0.9.0", "0.9.1"),
-    "onetrace-explain": ("0.1.0", "0.1.1", "0.2.0", "0.3.0", "0.3.1", "0.3.2"),
-    "onedoor": ("0.3.1", "0.3.2", "0.3.3", "0.3.4", "0.3.5", "0.3.6", "0.4.0", "0.4.1", "0.5.0", "0.6.0", "0.6.1", "0.6.2",
-                "0.7.0", "0.8.0", "0.8.1", "0.9.0", "0.10.0", "0.10.1", "0.10.2", "0.10.3", "0.11.0", "0.11.1", "0.11.2"),
+                "0.7.0", "0.7.1", "0.8.0", "0.8.1", "0.9.0", "0.9.1", "0.10.0"),
+    "onetrace-verify": ("0.1.1", "0.1.2", "0.2.0", "0.2.1", "0.3.0", "0.4.0", "0.5.0", "0.6.0", "0.6.1", "0.7.0",
+                       "0.7.1", "0.8.0", "0.8.1", "0.9.0", "0.9.1", "0.10.0"),
+    "onetrace-auto": ("0.7.0", "0.7.1", "0.8.0", "0.8.1", "0.9.0", "0.9.1", "0.10.0"),
+    "onetrace-console": ("0.1.0", "0.1.1", "0.2.0", "0.2.1", "0.3.0", "0.3.1", "0.3.2", "0.4.0", "0.5.0", "0.5.1",
+                        "0.6.0", "0.6.1", "0.7.0", "0.8.0", "0.9.0", "0.9.1", "1.0.0"),
+    "onetrace-explain": ("0.1.0", "0.1.1", "0.2.0", "0.3.0", "0.3.1", "0.3.2", "0.3.3"),
+    "onedoor": ("0.3.1", "0.3.2", "0.3.3", "0.3.4", "0.3.5", "0.3.6", "0.4.0", "0.4.1", "0.5.0", "0.6.0", "0.6.1",
+               "0.6.2", "0.7.0", "0.8.0", "0.8.1", "0.9.0", "0.10.0", "0.10.1", "0.10.2", "0.10.3", "0.11.0",
+               "0.11.1", "0.11.2", "0.12.0", "0.12.1"),
     "oneground": ("0.1.0rc1",),
 }
 #: A link to the onetrace repository, or anything under it: github.com/<owner>/onetrace, then the end, /, #, ? or a quote.
@@ -88,12 +89,12 @@ class TheLinks(unittest.TestCase):
             self.assertFalse(PRIVATE.search(f'href="{url}"'), url)
 
     def test_the_pypi_rule_passes_released_versions_and_refuses_others(self):
-        for name, version in (("onetrace", "0.9.1"), ("onetrace-auto", "0.9.0"), ("onetrace-console", "0.9.0"),
-                              ("onetrace-console", "0.9.1"), ("onetrace-explain", "0.3.2")):
+        for name, version in (("onetrace", "0.10.0"), ("onetrace-auto", "0.10.0"), ("onetrace-console", "0.9.1"),
+                              ("onetrace-console", "1.0.0"), ("onetrace-explain", "0.3.3")):
             self.assertEqual(PYPI.findall(f'href="https://pypi.org/project/{name}/{version}/"'), [(name, version)])
             self.assertFalse(not_released(name, version), (name, version))
-        for name, version in (("onetrace", "0.10.0"), ("onetrace-console", "0.9.2"), ("onetrace-console", "0.9"),
-                              ("onetrace-explain", "0.3.3"), ("another-project", "1.0.0")):
+        for name, version in (("onetrace", "0.11.0"), ("onetrace-console", "1.0.1"), ("onetrace-console", "1.0"),
+                              ("onetrace-explain", "0.3.4"), ("another-project", "1.0.0")):
             self.assertTrue(not_released(name, version), (name, version))
         self.assertEqual(PYPI.findall('href="https://pypi.org/project/onetrace-console/"'), [])
 
