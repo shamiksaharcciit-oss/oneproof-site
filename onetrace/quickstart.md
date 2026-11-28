@@ -2,7 +2,7 @@
 
 Add onetrace to a small pipeline in two steps: one stage first, then the rest. Then switch it off, and take it out. After the install, nothing here makes a network call; there's no model and no key, and it takes a few seconds.
 
-Use a fresh virtual environment with Python 3.10 or later. The console (`onetrace-console`) needs Python 3.12 or later and pins the onetrace release it runs on (console 0.9.1: onetrace 0.9.0). With a newer onetrace, give the console an environment of its own until a console release supports it. Each command runs from the folder you save the files in.
+Use a fresh virtual environment with Python 3.10 or later. The console (`onetrace-console`) needs Python 3.12 or later and pins the onetrace release it runs on (console 1.0.0: onetrace 0.10.0). With a newer onetrace, give the console an environment of its own until a console release supports it. Each command runs from the folder you save the files in.
 
 <!-- quickstart: run -->
 ```
@@ -188,7 +188,7 @@ onetrace: run written to runs/<run id>
 next: onetrace-verify --require-artifacts runs/<run id>
 ```
 
-That command verifies one run by name. In a terminal it looks like this, as onetrace-verify 0.9.1 reads it; onetrace-verify 0.6.1 reads one pass row fewer, `104 pass`. The verifier counts the close receipt as a stage, so this run of three steps reads `4 stages`. The first line is the verifier's summary, printed to stderr, so the rows on stdout stay exactly as the reference verifier prints them. When a row fails, it also prints to stderr, under the summary, a `fix (…)` line for each failing row: what to change, and the section of the errors page that explains it. `ONETRACE_QUIET=1` silences these stderr lines too, the summary and the fix lines alike:
+That command verifies one run by name. In a terminal it looks like this, as onetrace-verify 0.10.0 reads it; onetrace-verify 0.6.1 reads one pass row fewer, `104 pass`. The verifier counts the close receipt as a stage, so this run of three steps reads `4 stages`. The first line is the verifier's summary, printed to stderr, so the rows on stdout stay exactly as the reference verifier prints them. When a row fails, it also prints to stderr, under the summary, a `fix (…)` line for each failing row: what to change, and the section of the errors page that explains it. `ONETRACE_QUIET=1` silences these stderr lines too, the summary and the fix lines alike:
 
 <!-- not executed: the run id differs on every run -->
 ```

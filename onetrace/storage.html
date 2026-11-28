@@ -79,6 +79,33 @@ colder storage, or delete them, when a team decides. A team can keep the small r
 and let the larger kept inputs and outputs expire sooner, by prefix; the verifier reads a run whose
 kept files are gone as &quot;outputs not kept&quot;, a verdict it already knows. onetrace writes the runs and
 reads them; it does not manage the bucket.</p>
+<h2 id="sending-a-run-to-a-console">Sending a run to a console</h2>
+<p>The same variable, or <code>runs=</code>, may name a console's intake instead of a bucket. The run is written and sealed
+locally as always, then sent at its close, in one request, <code>POST &lt;address&gt;/v1/runs</code>, its body one tar archive of the
+folder. No extra is needed: the standard library sends it.</p>
+<p><strong>Sending a run to a console needs onetrace-console 1.0 or later.</strong> 0.9.x stores formats up to 0.5 and refuses a 0.6 run with 422; if you send runs to a 0.9.x console, stay on onetrace 0.9.x until you upgrade it.</p>
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: ONETRACE_CONSOLE_TOKEN=&lt;an ingester&#x27;s token&gt;  ON" data-scroll-region><code>ONETRACE_CONSOLE_TOKEN=&lt;an ingester&#x27;s token&gt;  ONETRACE_RUNS=https://console.example  python pipeline.py
+</code></pre></div>
+<ul>
+<li><strong>The address</strong> is <code>https://</code>, or <code>http://</code> on 127.0.0.1, ::1 or localhost only; it carries no user information,
+query or fragment. Any other is refused before the run starts, naming its scheme and host.</li>
+<li><strong>The token</strong> is read from <code>ONETRACE_CONSOLE_TOKEN</code> when the run is sent, and from nowhere else, and is sent only
+as <code>Authorization: Bearer &lt;token&gt;</code>. It is never written: not in the run folder, the <code>.sink</code> file, the manifest or
+any message. The console's admin makes and revokes it: <code>onetrace-console token create &lt;principal&gt;</code> and
+<code>onetrace-console token revoke &lt;id&gt;</code>.</li>
+<li><strong>What is sent:</strong> every file of the folder in path order, but the local-only <code>.lock</code>, <code>.sink</code> and journal files;
+the manifest without its <code>sink</code> member; and a <code>SHA256SUMS</code> covering the files, where the folder holds none. The
+same folder gives the same bytes every time.</li>
+<li><strong>The answer:</strong> <code>200</code> is delivered, a run the console already held included; <code>408</code>, <code>500</code>, <code>503</code> and no answer are
+tried at most 3 more times, after the answer's <code>Retry-After</code> up to 300 s, else after 2, 8 and 30 s; every other
+answer is refused and never retried, and a redirect is never followed. A run the console finds contradicted is
+still delivered, its verdict recorded.</li>
+<li><strong>Where the outcome is:</strong> the <code>.sink</code> file's last line (<code>delivered</code> with <code>run_key</code>, <code>check_verdict</code> and, where the
+console gives it, <code>stored</code>; <code>refused: &lt;code&gt;</code> with the console's words; or <code>pending: &lt;n&gt; attempts, last &lt;when&gt;</code>),
+and the manifest's <code>sink</code> member, as for a bucket. A run not delivered is said on stderr and its folder kept:
+<code>onetrace sink retry ./runs/&lt;run id&gt;</code> sends it again to the address in its <code>.sink</code> file, or to <code>--to &lt;address&gt;</code>,
+and refuses a folder that still holds <code>.lock</code>.</li>
+</ul>
 <h2 id="what-the-sink-does-not-claim">What the sink does not claim</h2>
 <ul>
 <li><strong>A bucket verifies nothing; the reader verifies on every read.</strong> Storage location does not change
@@ -89,8 +116,10 @@ endpoint and no credential.</li>
 <li><strong>An object's checksum guards the transfer, not the record.</strong> The chain, the digests and the
 signature are what prove the run; the per-object sha256 only catches an object damaged in the
 bucket, on the way back.</li>
+<li><strong>A console's <code>200</code> says it holds the run, not that the run is right.</strong> Its <code>check_verdict</code> is the console's
+reading, recorded as given; the sink does not fail a send on it.</li>
 </ul>
-<nav class="pager" aria-label="Previous and next"><a class="prev" href="/onetrace/streaming.html"><span>← Previous</span>Streaming the record</a><a class="next" href="/onetrace/model-call-record.html"><span>Next →</span>The model-call record</a></nav></main><aside class="docs-toc" aria-label="On this page"><b>On this page</b><a href="#sending-a-run-to-a-bucket">Sending a run to a bucket</a><a href="#the-index-object">The index object</a><a href="#when-the-upload-does-not-go-through">When the upload does not go through</a><a href="#reading-a-run-back">Reading a run back</a><a href="#streaming-into-the-same-bucket">Streaming into the same bucket</a><a href="#lifecycle-lives-in-the-bucket-not-in-onetrace">Lifecycle lives in the bucket, not in onetrace</a><a href="#what-the-sink-does-not-claim">What the sink does not claim</a></aside></div>
+<nav class="pager" aria-label="Previous and next"><a class="prev" href="/onetrace/streaming.html"><span>← Previous</span>Streaming the record</a><a class="next" href="/onetrace/model-call-record.html"><span>Next →</span>The model-call record</a></nav></main><aside class="docs-toc" aria-label="On this page"><b>On this page</b><a href="#sending-a-run-to-a-bucket">Sending a run to a bucket</a><a href="#the-index-object">The index object</a><a href="#when-the-upload-does-not-go-through">When the upload does not go through</a><a href="#reading-a-run-back">Reading a run back</a><a href="#streaming-into-the-same-bucket">Streaming into the same bucket</a><a href="#lifecycle-lives-in-the-bucket-not-in-onetrace">Lifecycle lives in the bucket, not in onetrace</a><a href="#sending-a-run-to-a-console">Sending a run to a console</a><a href="#what-the-sink-does-not-claim">What the sink does not claim</a></aside></div>
 <footer><div class="wrap stack-lg"><div class="foot">
 <div class="stack"><a class="brand" href="/"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="10" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="19" y="9" width="6" height="8" rx="2" fill="#f5a524"/><path d="M8 13h2M17 13h2" stroke="#a9b7cb" stroke-width="2"/></svg>onetrace <small>by oneproof</small></a><p>A checkable record of what your AI pipeline did, and the comparison that finds what changed.</p><p><a href="mailto:onetrace@oneproof.dev">onetrace@oneproof.dev</a></p></div>
 <div><p class="foot-title">Start</p><ul><li><a href="/developers.html#install">Install</a></li><li><a href="/developers.html#examples">Examples</a></li><li><a href="/developers.html#instrument">Instrument</a></li><li><a href="https://demo.oneproof.dev">Live demo</a></li><li><a href="/industries/">Examples by industry</a></li></ul></div>

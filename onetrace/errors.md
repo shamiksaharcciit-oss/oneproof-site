@@ -526,3 +526,21 @@ An `s3://` value is not a bucket and prefix: it must read `s3://bucket/prefix`, 
 A finished run could not be uploaded to its `s3://` destination, or a sink command could not reach it: the bucket was unreachable, refused the write or the read, or an object's checksum did not match on the way back. The local run folder is kept.
 
 **Fix:** Check the bucket and the client's own credentials, then `onetrace sink retry <run folder>`; the run is already recorded locally and loses nothing by a failed upload.
+
+## console-url
+
+A run destination names a console, but its address is refused before any request: a console is reached over `https://`, or over `http://` only on 127.0.0.1, ::1 or localhost, and its address carries no user information, query or fragment. The token is a bearer credential, sent only where it can't be read on the way.
+
+**Fix:** Write the destination as `https://<host>[:port][/path]`, or `http://127.0.0.1:<port>` for a console on this machine; put the token in ONETRACE_CONSOLE_TOKEN, never in the address.
+
+## console-token
+
+A run destination names a console, and ONETRACE_CONSOLE_TOKEN is unset or empty. The token is read from that variable only, at send time, and is never written anywhere.
+
+**Fix:** Set ONETRACE_CONSOLE_TOKEN to an ingester's token, made by the console's admin with `onetrace-console token create`.
+
+## console-send
+
+A finished run was not delivered to its console: the folder could not be sent as it is (a link, or no MANIFEST.json), the console refused the delivery, naming its code, or it did not answer, or asked to try again later, on every attempt. The local run folder is kept.
+
+**Fix:** For a refusal, read the console's words and its code; for no answer, check the console and then `onetrace sink retry <run folder>`. The run is already recorded locally and loses nothing. Sending a run to a console needs onetrace-console 1.0 or later. 0.9.x stores formats up to 0.5 and refuses a 0.6 run with 422; if you send runs to a 0.9.x console, stay on onetrace 0.9.x until you upgrade it.

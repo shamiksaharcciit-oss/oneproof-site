@@ -192,7 +192,7 @@ field value is at most 1024 bytes; a header that would be longer is left out.</p
 <p>A callee reads the header with <code>ot.incoming(headers)</code>, for <code>@ot.run(parent=…)</code> or <code>Recorder(parent=…)</code>, or through
 <code>ot.asgi(app)</code> or <code>ot.wsgi(app)</code>, which wrap an app. A hand-made <code>parent=</code> without an origin is refused, naming the
 field.</p>
-<div class="table" tabindex="0" role="region" aria-label="Table: Record, Member, Values (1 of 3)" data-scroll-region><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Record, Member, Values (1 of 4)" data-scroll-region><table>
 <thead>
 <tr>
 <th>Record</th>
@@ -495,13 +495,13 @@ not written:</p>
 <td>receipt <code>format</code></td>
 <td><code>stage-receipt/0.3</code></td>
 <td><code>stage-receipt/0.4</code></td>
-<td>no: this build writes <code>stage-receipt/0.5</code> (format 0.5, below)</td>
+<td>no: this build writes <code>stage-receipt/0.6</code> (format 0.6, below)</td>
 </tr>
 <tr>
 <td>manifest <code>format</code></td>
 <td><code>stage-receipt-chain/0.3</code></td>
 <td><code>stage-receipt-chain/0.4</code></td>
-<td>no: this build writes <code>stage-receipt-chain/0.5</code></td>
+<td>no: this build writes <code>stage-receipt-chain/0.6</code></td>
 </tr>
 <tr>
 <td>signature record</td>
@@ -827,7 +827,7 @@ the stages the chain's last receipt declares.</p>
 <h3 id="every-member-format-04-adds">Every member format 0.4 adds</h3>
 <p>Every scalar is a string, and every member is optional: a record that does not hold one reads as a
 record written before 0.4 does.</p>
-<div class="table" tabindex="0" role="region" aria-label="Table: Record, Member, Values (2 of 3)" data-scroll-region><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Record, Member, Values (2 of 4)" data-scroll-region><table>
 <thead>
 <tr>
 <th>Record</th>
@@ -1172,13 +1172,13 @@ names its row of the table, then what in it is not written:</p>
 <td>receipt <code>format</code></td>
 <td><code>stage-receipt/0.4</code></td>
 <td><code>stage-receipt/0.5</code></td>
-<td>yes</td>
+<td>no: this build writes <code>stage-receipt/0.6</code> (format 0.6, below)</td>
 </tr>
 <tr>
 <td>manifest <code>format</code></td>
 <td><code>stage-receipt-chain/0.4</code></td>
 <td><code>stage-receipt-chain/0.5</code></td>
-<td>yes</td>
+<td>no: this build writes <code>stage-receipt-chain/0.6</code></td>
 </tr>
 <tr>
 <td>signature record</td>
@@ -1566,7 +1566,7 @@ A part named and taken is a value handed to the code through a parameter, not sh
 <h3 id="every-member-format-05-adds">Every member format 0.5 adds</h3>
 <p>Every scalar is a string, and every member is optional: a record that does not hold one reads as a record written
 before 0.5 does.</p>
-<div class="table" tabindex="0" role="region" aria-label="Table: Record, Member, Values (3 of 3)" data-scroll-region><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Record, Member, Values (3 of 4)" data-scroll-region><table>
 <thead>
 <tr>
 <th>Record</th>
@@ -1918,7 +1918,495 @@ auto step. A gate that relies on the new rows needs a verifier that reads format
 same FAIL rows and the same NOT-RUN rows, and a summary of one PASS less. Measured on the golden example (137 pass
 against 0.7's 138), the quickstart page's two runs (78 against 79, and 104 against 105) and the origin's vectors
 (R317: 76 against 77), each with no FAIL row.</p>
-<nav class="pager" aria-label="Previous and next"><a class="prev" href="/onetrace/manual.html"><span>← Previous</span>The full manual</a><a class="next" href="/onetrace/explain-format.html"><span>Next →</span>Explanation format</a></nav></main><aside class="docs-toc" aria-label="On this page"><b>On this page</b><a href="#a-receipt">A receipt</a><a href="#trust-classes">Trust classes</a><a href="#a-chain">A chain</a><a href="#a-manifest">A manifest</a><a href="#two-roots-for-a-per-document-stage">Two roots, for a per-document stage</a><a href="#a-dag-not-just-a-chain">A DAG, not just a chain</a><a href="#across-services-the-cross-service-link">Across services: the cross-service link</a><a href="#format-03-and-the-path-to-10">Format 0.3, and the path to 1.0</a><a href="#format-04-every-run-ends-with-a-close-receipt">Format 0.4: every run ends with a close receipt</a><a href="#format-05-what-a-run-touched-outside-itself-and-who-did-it">Format 0.5: what a run touched outside itself, and who did it</a></aside></div>
+<h2 id="format-06-on-what-basis-a-model-was-chosen">Format 0.6: on what basis a model was chosen</h2>
+<p>Format 0.6 is the format of onetrace 0.10. Like 0.5, it adds optional members and nothing else: nothing removes a
+required member, changes a type or changes a canonical form (<code>design/format_0_6.md</code>). Its members:</p>
+<ul>
+<li><code>route</code>, which model a router chose for a model call, from which candidates, under which catalogue, and on what
+basis, with its kept catalogue file (below);</li>
+<li><code>calls_in_process</code> and <code>parent_link_in_process</code>, a link read in process (below);</li>
+<li><code>redacted</code>, the redaction marker and the constant <code>onetrace.redaction_unmatched</code> (below);</li>
+<li><code>context</code>, what a model call's context was assembled from (below);</li>
+<li>the constant <code>onetrace.auto.calls_outside</code>, calls a hook could not keep in its step (below);</li>
+<li><code>model-call-record/1.2</code>, a model-call record whose writer can't see whether a credential went with the call (below).</li>
+</ul>
+<p>Everything this build writes in a run is a member of format 0.6. A member still proposed (<code>design/format_0_6.md</code>) is
+written by nothing.</p>
+<p><strong>An earlier verifier on a 0.6 run.</strong> A 0.9.x verifier reads a 0.6 run and checks only what 0.5 defined. It says
+nothing about route, context, in-process links or redaction. Check 0.6 runs with onetrace-verify 0.10 or later.
+onetrace-verify 0.9.0 and 0.9.1 read each format 0.6 vector exit 0 with no FAIL row, the rejects among them, and
+ignore each member without a row: a 0.9.x PASS on a 0.6 run says nothing about the new members. A
+<code>model-call-record/1.2</code> record is the exception: 0.9.1 reads its <code>format</code> NOT-RUN, and checks none of its content.</p>
+<p><strong>Every receipt of a run this build writes says <code>stage-receipt/0.6</code>,</strong> and its manifest <code>stage-receipt-chain/0.6</code>, as
+every run onetrace 0.8 wrote said 0.5. A run with no routing holds no <code>route</code>, and reads as a 0.5 run does.</p>
+<p><strong>What this build writes.</strong> <code>route</code> from <code>ctx.route(...)</code>, on a step of kind <code>model call</code>, and from
+<code>ot.route.hook(fn, ...)</code>, a library router's choosing function wrapped, onto the next model-call step written in the
+same context; the kept catalogue with <code>keep_catalogue=True</code>. A route a hook could not build is named as a boundary of
+kind <code>route not recorded</code>. Not yet: a gateway's route, and onetrace-auto's hooks on LiteLLM's <code>Router</code>, RouteLLM or
+semantic-router.</p>
+<p><strong>Where it sits.</strong> <code>route</code> is a receipt's own member, under the chain, as <code>tool_call</code> and <code>agent</code> are, and never a
+member of the model-call record: onetrace-verify 0.6.1 to 0.8.0 check the model-call record's member set and FAIL a
+member outside it, and none of them checks a receipt's own member set.</p>
+<p><strong>How onetrace-verify 0.6.1 to 0.9.1 read a 0.6 run.</strong> As they read the same run without <code>route</code>: exit 0, no FAIL
+row. Measured on the format's vectors A227 to A233 and R322 to R331 (<code>tests/format_0_4/</code>), the rejects among them:
+0.6.1, 0.7.0, 0.7.1 and 0.8.0 each built from its PyPI sdist by hash, 0.9.0 installed from its PyPI wheel by hash, and
+the release-built 0.9.1 wheel.</p>
+<h3 id="the-route-member">The <code>route</code> member</h3>
+<div class="table" tabindex="0" role="region" aria-label="Table: Record, Member, Type" data-scroll-region><table>
+<thead>
+<tr>
+<th>Record</th>
+<th>Member</th>
+<th>Type</th>
+<th>Values</th>
+<th>Signed</th>
+<th>Absent reads</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>receipt</td>
+<td><code>route</code></td>
+<td>object</td>
+<td>below; only on a step of kind <code>model call</code></td>
+<td>under the chain</td>
+<td>no routing recorded</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table" tabindex="0" role="region" aria-label="Table: route member, Form, Required" data-scroll-region><table>
+<thead>
+<tr>
+<th><code>route</code> member</th>
+<th>Form</th>
+<th>Required</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>router</code></td>
+<td>object</td>
+<td>yes</td>
+<td><code>name</code> (a non-empty string: <code>litellm.Router</code>, <code>routellm</code>, <code>semantic-router</code>, <code>vllm-semantic-router</code>, or the app's own name for its code); <code>version</code> where known; exactly one of <code>config_digest</code> (<code>sha256:</code> over the router configuration's canonical JSON) and <code>config_status</code></td>
+</tr>
+<tr>
+<td><code>where</code></td>
+<td>string</td>
+<td>yes</td>
+<td><code>in process</code> or <code>gateway</code>: where the choice was made</td>
+</tr>
+<tr>
+<td><code>catalogue</code></td>
+<td>object</td>
+<td>no</td>
+<td><code>digest</code> (<code>sha256:</code> over the catalogue file's bytes), <code>version</code> where known, <code>kept</code> <code>&quot;true&quot;</code> where the file is kept with the run</td>
+</tr>
+<tr>
+<td><code>catalogue_status</code></td>
+<td>string</td>
+<td>where <code>catalogue</code> is absent</td>
+<td><code>not observed: &lt;reason&gt;</code></td>
+</tr>
+<tr>
+<td><code>candidates</code></td>
+<td>array</td>
+<td>no</td>
+<td>each <code>{&quot;model&quot;: &lt;id&gt;}</code> with exactly one of <code>entry_digest</code> (<code>sha256:</code> over that model's catalogue entry's canonical JSON) and <code>entry_status</code></td>
+</tr>
+<tr>
+<td><code>candidates_status</code></td>
+<td>string</td>
+<td>where <code>candidates</code> is absent</td>
+<td><code>not observed: &lt;reason&gt;</code></td>
+</tr>
+<tr>
+<td><code>basis</code></td>
+<td>object</td>
+<td>yes</td>
+<td><code>kind</code>, exactly one of <code>classifier</code>, <code>rule</code>, <code>similarity</code>, <code>fallback</code>, <code>fixed</code>; at most one of <code>label</code> (the router's own name for the branch taken) and <code>label_digest</code> (<code>sha256:</code> over the label's UTF-8 bytes, for a label the app keeps private); <code>score</code> and <code>threshold</code>, decimal strings, where the router gives them; <code>step</code>, the node id of an earlier step of kind <code>decision</code> that made the choice</td>
+</tr>
+<tr>
+<td><code>basis_status</code></td>
+<td>string</td>
+<td>no</td>
+<td>what the basis leaves unsaid, as <code>decided outside the process, not reported</code></td>
+</tr>
+<tr>
+<td><code>query_digest</code></td>
+<td>string</td>
+<td>no</td>
+<td><code>sha256:</code> over the routed text's UTF-8 bytes, as the router read it; never the text</td>
+</tr>
+<tr>
+<td><code>query_status</code></td>
+<td>string</td>
+<td>where <code>query_digest</code> is absent</td>
+<td><code>not observed: &lt;reason&gt;</code></td>
+</tr>
+<tr>
+<td><code>chosen</code></td>
+<td>string</td>
+<td>yes</td>
+<td>the model id the router chose, as it named it</td>
+</tr>
+<tr>
+<td><code>attempts</code></td>
+<td>array</td>
+<td>no</td>
+<td>the fallback walk in order: each `{&quot;model&quot;: &lt;id&gt;, &quot;outcome&quot;: &quot;ok&quot;</td>
+</tr>
+<tr>
+<td><code>gate</code></td>
+<td>object</td>
+<td>no</td>
+<td>a onedoor decision reference (<code>onedoor-decision-ref/1</code>: <code>format</code>, <code>request_id</code>, <code>decision_digest</code>, <code>verdict</code>, <code>issuer</code>), recorded verbatim</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>A status is <code>not observed: &lt;reason&gt;</code>,</strong> a reason of at least one character. Each pair (<code>router.config_digest</code>
+and <code>config_status</code>, <code>catalogue</code> and <code>catalogue_status</code>, <code>candidates</code> and <code>candidates_status</code>, <code>query_digest</code> and
+<code>query_status</code>, an entry's <code>entry_digest</code> and <code>entry_status</code>) holds exactly one of its two members.</li>
+<li><strong>Every scalar is a string.</strong> A score is a decimal string, as <code>&quot;0.82&quot;</code>; <code>kept</code> is <code>&quot;true&quot;</code>.</li>
+<li><strong>Never a query's text.</strong> The routed text enters only as <code>query_digest</code>. A label is the router's own name for its
+branch, as its configuration shows it; a label the app would not send goes as <code>label_digest</code>, never both.</li>
+<li><strong>One <code>route</code> per model-call step.</strong> A fallback walk is one step: its attempts are <code>attempts</code>, and each attempt's
+model-call record stays the step's own.</li>
+<li><strong>A router that is a step of its own</strong> (a classifier call) is a step of kind <code>decision</code>, and the model step's
+<code>basis.step</code> names it.</li>
+<li><strong>A model call with no routing gets no <code>route</code>.</strong></li>
+</ul>
+<h3 id="the-catalogue">The catalogue</h3>
+<p>The catalogue a router read is a JSON object, one entry per model, keyed by the model id:</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: Entry member, Values" data-scroll-region><table>
+<thead>
+<tr>
+<th>Entry member</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>the model id as the router names it</td>
+</tr>
+<tr>
+<td><code>provider</code></td>
+<td>as <code>openai</code>, <code>anthropic</code>, <code>self</code></td>
+</tr>
+<tr>
+<td><code>hosting</code></td>
+<td><code>public</code> or <code>self-hosted</code></td>
+</tr>
+<tr>
+<td><code>cost</code></td>
+<td><code>{&quot;input_per_mtok&quot;, &quot;output_per_mtok&quot;, &quot;currency&quot;}</code>, decimal strings, where known</td>
+</tr>
+<tr>
+<td><code>context</code></td>
+<td>the context window, a decimal string</td>
+</tr>
+<tr>
+<td><code>properties</code></td>
+<td>the properties a router uses, by its own names (a tier, a capability tag), plain strings</td>
+</tr>
+<tr>
+<td><code>aliases</code></td>
+<td>the provider ids this entry is served as (a dated id, as <code>gpt-4o-2024-08-06</code> for <code>gpt-4o</code>), plain strings, where a provider answers with one</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Its digest</strong> is <code>sha256:</code> over the file's bytes as kept. <strong>An entry's digest</strong> is <code>sha256:</code> over the entry's
+canonical JSON (sorted keys, no spaces, UTF-8), as the catalogue held it when the router read it.</li>
+<li><strong>Kept with the run</strong> where the app asks: the file's bytes at <code>route/&lt;receipt stem&gt;/catalogue.json</code>, beside
+<code>artifacts/</code> and never in it, and <code>catalogue.kept</code> <code>&quot;true&quot;</code>. Otherwise its digest alone.</li>
+<li><strong>A catalogue filled by a job</strong> (prices fetched, a benchmark's scores) is versioned by the job: <code>catalogue.version</code>
+is the job's own, and the digest is what binds it.</li>
+<li><strong>Recording only, never ranking.</strong> The catalogue is what the router read; no row compares properties or prices.</li>
+</ul>
+<h3 id="how-this-builds-onetrace-verify-reads-it">How this build's onetrace-verify reads it</h3>
+<p>Each row appears only on a receipt that holds <code>route</code>; the rows after the first only where <code>route</code> is in form.</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: Row, PASS, FAIL" data-scroll-region><table>
+<thead>
+<tr>
+<th>Row</th>
+<th>PASS</th>
+<th>FAIL</th>
+<th>NOT-RUN</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;receipt&gt;: route</code></td>
+<td><code>route by &lt;router.name&gt;: members in form</code></td>
+<td>a member outside the tables; <code>basis.kind</code> outside the five; a digest not <code>sha256:</code> and 64 hex; a digest and its status both, or neither; a status not <code>not observed: &lt;reason&gt;</code>; <code>route</code> on a step of another kind than <code>model call</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>&lt;receipt&gt;: route chosen</code></td>
+<td><code>&lt;chosen&gt; is one of the &lt;n&gt; candidates</code></td>
+<td><code>&lt;chosen&gt; is not among the candidates</code></td>
+<td><code>candidates not observed: &lt;reason&gt;</code></td>
+</tr>
+<tr>
+<td><code>&lt;receipt&gt;: route served</code></td>
+<td><code>the request and the response name &lt;model&gt;</code>; <code>the request names &lt;model&gt;; the response names &lt;id&gt;, listed in the kept catalogue's aliases for &lt;model&gt;</code></td>
+<td>the step's model-call record (its last) names another model in <code>model.requested</code> than <code>chosen</code> (or the last attempt's where <code>attempts</code> is given), or one in <code>model.reported</code> that is neither it nor in its kept catalogue entry's <code>aliases</code></td>
+<td><code>model.reported not observed; model.requested names &lt;model&gt;</code>; <code>no model-call record kept</code></td>
+</tr>
+<tr>
+<td><code>&lt;receipt&gt;: route attempts</code></td>
+<td><code>&lt;n&gt; attempts, the last answered</code>; <code>&lt;n&gt; attempts, none answered</code> on a step that did not return</td>
+<td>an attempt after one that answered; the last attempt not <code>ok</code> on a step that returned</td>
+<td></td>
+</tr>
+<tr>
+<td><code>&lt;receipt&gt;: route catalogue</code></td>
+<td><code>the kept catalogue's digest matches; &lt;n&gt; candidate entries match</code></td>
+<td>the kept file's digest differs from <code>catalogue.digest</code>; a candidate's <code>entry_digest</code> differs from its entry in the kept file, or it has none there; <code>kept</code> with no file</td>
+<td><code>the catalogue was not kept</code>; <code>candidates not observed: &lt;reason&gt;</code> beside a digest that matches</td>
+</tr>
+<tr>
+<td><code>decisions: the route's gate: &lt;receipt&gt;</code> (with <code>--decisions EXPORT</code>)</td>
+<td><code>the decision is in the export and its allowed route is &lt;chosen&gt;</code></td>
+<td>the reference does not read <code>matches</code> against the export; the export or its sidecar is damaged; the decision's <code>action.model</code> names another model than <code>chosen</code></td>
+<td><code>no decision export given</code>; <code>the decision's action names no model</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong><code>route served</code> reads the step's model-call record</strong> (<code>model.requested</code>, <code>model.reported</code>), which every
+model-call hook writes. It shows the record and the route agree, not which model a provider ran. The ids are compared
+as written, never by prefix (<code>gpt-4o-mini</code> begins with <code>gpt-4o-</code>): a provider that answers with a dated id
+(<code>gpt-4o-2024-08-06</code> for <code>gpt-4o</code>) reads PASS only where the kept catalogue, its digest matching, lists that id in
+the chosen entry's <code>aliases</code>, and the PASS names both ids. With no kept catalogue it reads FAIL, naming both.</li>
+<li><strong>The gate's allowed route</strong> is read from the matching export row's <code>action.model</code>, where the row's action names
+one. onedoor's decision reference names no model, and onedoor's action names one only where its action profile does.</li>
+<li><strong><code>onetrace.sdk_verify</code> reads</strong> the first five rows, with the same outcomes and words. The gate row is
+onetrace-verify's, read with <code>--decisions</code>.</li>
+<li><strong><code>--json</code>'s <code>non_claims</code></strong> gain three, led <code>route: </code>, on a run with a <code>route</code>.</li>
+</ul>
+<h3 id="what-it-does-not-show">What it does not show</h3>
+<p><code>route</code> records what the router said it chose and on what basis, as the router or the app gave it. It does not show the
+choice was right, or that the router's reason is its real reason. A router that is not hooked, and a gateway that
+reports nothing, leave no <code>route</code>, or one whose members read <code>not observed</code>. The catalogue is what the router read:
+onetrace does not check its prices or properties.</p>
+<h3 id="a-link-read-in-process">A link read in process</h3>
+<p>A run can link to a child run the same process recorded, where no <code>onetrace-parent</code> or <code>onetrace-child</code> header went
+either way: a subagent run in a thread of its parent's process, say (<code>design/link_inprocess.md</code>). Format 0.5's
+<code>calls</code> statuses are defined by those headers, and a status means what the format says, so the link read in process
+has members of its own, each mirroring its format 0.5 counterpart on its own side:</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: Record, Member, Values (4 of 4)" data-scroll-region><table>
+<thead>
+<tr>
+<th>Record</th>
+<th>Member</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the calling step's receipt</td>
+<td><code>calls_in_process</code></td>
+<td>each <code>{child_run, child_head, status}</code>, in the order the children were read; <code>status</code> <code>head read in process</code>, the only status; <code>child_head</code> <code>sha256:&lt;64 hex&gt;</code>, or <code>-</code> where the child held no receipt when it was read</td>
+</tr>
+<tr>
+<td>the child's first receipt</td>
+<td><code>parent_link_in_process</code></td>
+<td><code>run</code>, <code>stage</code>, <code>head</code> (<code>sha256:&lt;64 hex&gt;</code> or <code>-</code>), <code>origin</code>, as <code>parent_link</code> holds them</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong><code>head read in process</code>:</strong> the calling run's recorder read the child run's id and chain head itself, in the same
+process; no header went either way. It never stands for <code>head returned</code>, and <code>head returned</code> never stands for it.</li>
+<li><strong>Both are optional members of format 0.6,</strong> under the chain, like <code>route</code>. Neither has a manifest copy: no
+<code>parent_run</code>, <code>parent_stage</code> or <code>origin_run</code> is written for it.</li>
+<li><strong>A run has one parent:</strong> a first receipt that holds both a <code>parent_link</code> and a <code>parent_link_in_process</code> FAILs.</li>
+<li><strong>The origin</strong> a run linked in process carries is its <code>parent_link_in_process.origin</code>, as a run linked across
+services carries its <code>parent_link.origin</code>.</li>
+<li><strong>A child with no run</strong> has no entry: a recorder states such a child otherwise, as a constant. The order a reader
+sees is the record's: a calling step written after its child's run closed says so in the run's boundary, if at all.</li>
+</ul>
+<p><strong>What this build writes.</strong> <code>Recorder(parent_in_process=ctx)</code>, given the calling step's own context, reads that
+step's run id, node id and origin, and its run's chain head as it stands then, and writes them as the child's
+<code>parent_link_in_process</code>; <code>ctx.child_in_process(child_recorder)</code> reads the child's run id and chain head from its
+Recorder into <code>calls_in_process</code>. A head is read from a Recorder, never taken as a value: a dict, a run id or a digest
+given by hand is refused, as are <code>parent=</code> beside <code>parent_in_process=</code> and a run nested in-process.</p>
+<p><strong>How this build's onetrace-verify reads it,</strong> in <code>linked runs match</code>, with <code>in process</code> in its words, from either
+side, given the other run's folder with <code>--linked-run DIR</code> or <code>--linked-runs DIR</code>:</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: Result, Words" data-scroll-region><table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Words</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PASS</td>
+<td><code>&lt;child run&gt;: names &lt;caller run&gt; at &lt;step&gt;, in process, and its head is the head read, origin &lt;origin run&gt;</code></td>
+</tr>
+<tr>
+<td>PASS</td>
+<td><code>&lt;child run&gt;: names &lt;caller run&gt; at &lt;step&gt;, in process; the head read is its receipt &lt;n&gt; of &lt;m&gt;, origin &lt;origin run&gt;</code></td>
+</tr>
+<tr>
+<td>PASS</td>
+<td><code>&lt;child run&gt;: names &lt;caller run&gt; at &lt;step&gt;, in process; it held no receipt when it was read, origin &lt;origin run&gt;</code></td>
+</tr>
+<tr>
+<td>FAIL</td>
+<td>a member out of form (<code>calls_in_process[&lt;n&gt;]: …</code>, <code>parent_link_in_process …</code>); a status other than <code>head read in process</code>; <code>a parent_link and a parent_link_in_process together: a run has one parent</code>; a <code>parent_link_in_process</code> outside the first receipt</td>
+</tr>
+<tr>
+<td>FAIL</td>
+<td><code>&lt;child run&gt; names &lt;x&gt;, not &lt;caller run&gt; at &lt;step&gt;, in process</code>; <code>the head read is not in &lt;child run&gt;'s chain</code>; <code>the head &lt;caller run&gt; gave is not in its own chain</code>; <code>&lt;child run&gt; names origin &lt;x&gt;, but &lt;caller run&gt;'s origin is &lt;y&gt;</code></td>
+</tr>
+<tr>
+<td>FAIL</td>
+<td><code>&lt;child run&gt; names &lt;caller run&gt; at &lt;stage&gt;, in process, and &lt;caller run&gt; holds no call to it</code></td>
+</tr>
+<tr>
+<td>NOT-RUN</td>
+<td><code>&lt;run&gt;: its folder was not given</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>onetrace.sdk_verify</code> reads them alike, from its own copy of the same module. <code>--json</code>'s <code>non_claims</code> gain two, led
+<code>link read in process: </code>. A run that holds neither member gains no row, and <code>no link recorded</code> is not said of one
+that holds either.</p>
+<p><strong>How onetrace-verify 0.6.1 to 0.9.1 read it, as measured</strong> on the format's vectors A234 to A236 and R332 to R337
+(<code>tests/format_0_4/</code>), each verifier as above: from <code>MANIFEST.json</code> alone, every one exit 0 with no FAIL row, the
+rejects among them; given <code>--linked-runs</code>, 0.8.0, 0.9.0 and 0.9.1 read each that holds a linked run exit 0 with no
+FAIL row, and 0.6.1, 0.7.0 and 0.7.1 refuse the option (<code>unknown option --linked-runs</code>, exit 2, nothing checked).</p>
+<p><strong>What it does not show.</strong> An in-process link shows the two records agree on their parent and child, as written by
+one recorder in one process. One process signing both sides is not two parties agreeing, and it does not show the
+child ran as recorded.</p>
+<h3 id="redacting-a-field-of-an-output">Redacting a field of an output</h3>
+<p>A value inside a stage's JSON output can be recorded by its digest alone (manual section 21):</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: Member, Record, Type (1 of 3)" data-scroll-region><table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Record</th>
+<th>Type</th>
+<th>Written when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>redacted</code></td>
+<td>a receipt</td>
+<td>array of <code>{output, pointer, digest}</code>, sorted by output then pointer</td>
+<td>with the receipt of a step whose output a rule redacted</td>
+</tr>
+<tr>
+<td><code>{&quot;onetrace.redacted&quot;: &quot;sha256:&lt;hex&gt;&quot;}</code></td>
+<td>inside a kept JSON output, in place of the value</td>
+<td>object, one member</td>
+<td>at <code>ctx.write</code>, for each value a rule's pointer reaches; the digest is of the value's bytes as written</td>
+</tr>
+<tr>
+<td><code>onetrace.redaction_unmatched</code></td>
+<td>the close receipt's constants</td>
+<td>string, <code>&lt;stage&gt;: &lt;output or *&gt; &lt;pointer&gt;; ...</code></td>
+<td>at close, where a rule reached no value in the run</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>A rule</strong> names a stage, an output (left out for every JSON output of the stage) and an RFC 6901 pointer, the path
+rule of a mask's <code>fields</code>. An app passes rules as <code>redact=</code>, or as an <code>onetrace-redact/0.1</code> file,
+<code>{format, fields: [{stage, output, pointer}]}</code>, which is never in a run.</li>
+<li><strong>Every other byte of the output stays as written.</strong> The output's digest, and the chain, cover the redacted bytes.</li>
+<li><strong>The receipt is authoritative.</strong> A marker counts only where <code>redacted</code> names its pointer; a marker-shaped object it
+doesn't name is the app's own value.</li>
+<li><strong>Outputs only.</strong> An input's field is for a later format.</li>
+<li><strong>How this build's onetrace-verify reads it:</strong> one row, <code>&lt;receipt&gt;: redacted</code>. Each entry's output, where it was
+kept, holds at its pointer the marker with the entry's digest, or the row fails; an output not kept reads NOT-RUN.
+The row never says what a redacted value was.</li>
+</ul>
+<h3 id="what-the-model-saw-context">What the model saw: <code>context</code></h3>
+<p>On a step of kind <code>model call</code>, <code>ctx.context(sources, assembled=None, budget=None)</code> records what the call's context was
+assembled from, each source by its digest, never its text (manual section 22):</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: Member, Record, Type (2 of 3)" data-scroll-region><table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Record</th>
+<th>Type</th>
+<th>Written when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>context</code></td>
+<td>a receipt of a step of kind <code>model call</code>, only</td>
+<td>object: <code>sources</code>, and <code>assembled_digest</code> and <code>budget</code> where given</td>
+<td>with the step's receipt, where <code>ctx.context(...)</code> was called inside the step; a second call replaces the first</td>
+</tr>
+<tr>
+<td><code>context.sources</code></td>
+<td>the same</td>
+<td>array of <code>{name, kind, digest, status, kept_digest?, reason?}</code>, in the order given</td>
+<td>the same; <code>kept_digest</code> for <code>truncated</code> and <code>summarised</code> only</td>
+</tr>
+<tr>
+<td><code>context.assembled_digest</code></td>
+<td>the same</td>
+<td>string, <code>sha256:</code> over the context as sent</td>
+<td>where <code>assembled=</code> is given</td>
+</tr>
+<tr>
+<td><code>context.budget</code></td>
+<td>the same</td>
+<td>object, <code>{&quot;tokens&quot;: &quot;&lt;n&gt;&quot;}</code></td>
+<td>where <code>budget=</code> is given</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong><code>kind</code></strong> is one of <code>system</code>, <code>user</code>, <code>history</code>, <code>memory</code>, <code>retrieved</code>, <code>tool result</code>, <code>other</code>; <strong><code>status</code></strong> one of
+<code>kept</code>, <code>truncated</code>, <code>summarised</code>, <code>dropped</code>. Both lists are closed in format 0.6: a new value waits for a later
+format.</li>
+<li><strong>How this build's onetrace-verify reads it:</strong> one row, <code>&lt;receipt&gt;: context</code>, its form only: each source's members
+and types, and the digests' form. It never shows the context is what the model saw.</li>
+</ul>
+<h3 id="calls-a-hook-could-not-keep-in-its-step">Calls a hook could not keep in its step</h3>
+<p>onetrace-auto carries the calling step's context to the worker threads mem0 1's sync <code>Memory</code> starts, so the model and
+HTTP calls made there are steps of the calling step's run. Where it can't, the step says so:</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: Member, Record, Type (3 of 3)" data-scroll-region><table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Record</th>
+<th>Type</th>
+<th>Written when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>onetrace.auto.calls_outside</code></td>
+<td>a step's receipt, <code>assertions.constants</code></td>
+<td>string, <code>not observed: ...</code></td>
+<td>where the mem0 hook could not give mem0's worker threads the step's context, on each step a sync <code>Memory</code> call ran in</td>
+</tr>
+</tbody>
+</table></div>
+<p>The constant is under onetrace's prefix, so another hooked library's own threads may gain it as each is found, with
+no change of format. No verifier row reads it.</p>
+<h3 id="the-model-call-record-12">The model-call record 1.2</h3>
+<p><code>model-call-record/1.2</code> is 1.1's members with one more value for <code>credential</code>: <code>not observed: &lt;reason&gt;</code>, a reason of at
+least one character, for a writer that can't see whether a credential went with the call. Only 1.2 takes it: in 1.0
+or 1.1 the value fails. The Hermes plugin writes 1.2 on each answered <code>hermes.model_call</code> step, its <code>credential</code>
+<code>not observed: Hermes' observer payloads do not say whether a credential was sent</code> (manual section 19). Its schema is
+<code>docs/model_call_record_1_2.schema.json</code>; <code>docs/model-call-record.md</code> describes the record. This build's onetrace-verify
+and <code>onetrace.sdk_verify</code> read 1.2 as 1.1. onetrace-verify 0.9.1 reads its <code>format</code> NOT-RUN,
+<code>model-call-record/1.2: not implemented</code>, and checks none of the record's content.</p>
+<nav class="pager" aria-label="Previous and next"><a class="prev" href="/onetrace/manual.html"><span>← Previous</span>The full manual</a><a class="next" href="/onetrace/explain-format.html"><span>Next →</span>Explanation format</a></nav></main><aside class="docs-toc" aria-label="On this page"><b>On this page</b><a href="#a-receipt">A receipt</a><a href="#trust-classes">Trust classes</a><a href="#a-chain">A chain</a><a href="#a-manifest">A manifest</a><a href="#two-roots-for-a-per-document-stage">Two roots, for a per-document stage</a><a href="#a-dag-not-just-a-chain">A DAG, not just a chain</a><a href="#across-services-the-cross-service-link">Across services: the cross-service link</a><a href="#format-03-and-the-path-to-10">Format 0.3, and the path to 1.0</a><a href="#format-04-every-run-ends-with-a-close-receipt">Format 0.4: every run ends with a close receipt</a><a href="#format-05-what-a-run-touched-outside-itself-and-who-did-it">Format 0.5: what a run touched outside itself, and who did it</a><a href="#format-06-on-what-basis-a-model-was-chosen">Format 0.6: on what basis a model was chosen</a></aside></div>
 <footer><div class="wrap stack-lg"><div class="foot">
 <div class="stack"><a class="brand" href="/"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="10" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="19" y="9" width="6" height="8" rx="2" fill="#f5a524"/><path d="M8 13h2M17 13h2" stroke="#a9b7cb" stroke-width="2"/></svg>onetrace <small>by oneproof</small></a><p>A checkable record of what your AI pipeline did, and the comparison that finds what changed.</p><p><a href="mailto:onetrace@oneproof.dev">onetrace@oneproof.dev</a></p></div>
 <div><p class="foot-title">Start</p><ul><li><a href="/developers.html#install">Install</a></li><li><a href="/developers.html#examples">Examples</a></li><li><a href="/developers.html#instrument">Instrument</a></li><li><a href="https://demo.oneproof.dev">Live demo</a></li><li><a href="/industries/">Examples by industry</a></li></ul></div>

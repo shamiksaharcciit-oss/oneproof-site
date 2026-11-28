@@ -98,6 +98,37 @@ and let the larger kept inputs and outputs expire sooner, by prefix; the verifie
 kept files are gone as "outputs not kept", a verdict it already knows. onetrace writes the runs and
 reads them; it does not manage the bucket.
 
+## Sending a run to a console
+
+The same variable, or `runs=`, may name a console's intake instead of a bucket. The run is written and sealed
+locally as always, then sent at its close, in one request, `POST <address>/v1/runs`, its body one tar archive of the
+folder. No extra is needed: the standard library sends it.
+
+**Sending a run to a console needs onetrace-console 1.0 or later.** 0.9.x stores formats up to 0.5 and refuses a 0.6 run with 422; if you send runs to a 0.9.x console, stay on onetrace 0.9.x until you upgrade it.
+
+```
+ONETRACE_CONSOLE_TOKEN=<an ingester's token>  ONETRACE_RUNS=https://console.example  python pipeline.py
+```
+
+- **The address** is `https://`, or `http://` on 127.0.0.1, ::1 or localhost only; it carries no user information,
+  query or fragment. Any other is refused before the run starts, naming its scheme and host.
+- **The token** is read from `ONETRACE_CONSOLE_TOKEN` when the run is sent, and from nowhere else, and is sent only
+  as `Authorization: Bearer <token>`. It is never written: not in the run folder, the `.sink` file, the manifest or
+  any message. The console's admin makes and revokes it: `onetrace-console token create <principal>` and
+  `onetrace-console token revoke <id>`.
+- **What is sent:** every file of the folder in path order, but the local-only `.lock`, `.sink` and journal files;
+  the manifest without its `sink` member; and a `SHA256SUMS` covering the files, where the folder holds none. The
+  same folder gives the same bytes every time.
+- **The answer:** `200` is delivered, a run the console already held included; `408`, `500`, `503` and no answer are
+  tried at most 3 more times, after the answer's `Retry-After` up to 300 s, else after 2, 8 and 30 s; every other
+  answer is refused and never retried, and a redirect is never followed. A run the console finds contradicted is
+  still delivered, its verdict recorded.
+- **Where the outcome is:** the `.sink` file's last line (`delivered` with `run_key`, `check_verdict` and, where the
+  console gives it, `stored`; `refused: <code>` with the console's words; or `pending: <n> attempts, last <when>`),
+  and the manifest's `sink` member, as for a bucket. A run not delivered is said on stderr and its folder kept:
+  `onetrace sink retry ./runs/<run id>` sends it again to the address in its `.sink` file, or to `--to <address>`,
+  and refuses a folder that still holds `.lock`.
+
 ## What the sink does not claim
 
 - **A bucket verifies nothing; the reader verifies on every read.** Storage location does not change
@@ -108,3 +139,5 @@ reads them; it does not manage the bucket.
 - **An object's checksum guards the transfer, not the record.** The chain, the digests and the
   signature are what prove the run; the per-object sha256 only catches an object damaged in the
   bucket, on the way back.
+- **A console's `200` says it holds the run, not that the run is right.** Its `check_verdict` is the console's
+  reading, recorded as given; the sink does not fail a send on it.

@@ -39,7 +39,7 @@ Anyone can then check the record, and compare two runs, with tools that don't tr
 
 ## 2. Install
 
-Requirements: **Python 3.10 or newer**. The console (`onetrace-console`) needs Python 3.12 or later and pins the onetrace release it runs on (console 0.9.1: onetrace 0.9.0). With a newer onetrace, give the console an environment of its own until a console release supports it. Use a virtual environment.
+Requirements: **Python 3.10 or newer**. The console (`onetrace-console`) needs Python 3.12 or later and pins the onetrace release it runs on (console 1.0.0: onetrace 0.10.0). With a newer onetrace, give the console an environment of its own until a console release supports it. Use a virtual environment.
 
 ```bash
 python -m venv .venv
@@ -58,7 +58,7 @@ This installs two packages:
 Check the install:
 
 ```bash
-python -c "import onetrace; print(onetrace.__version__)"   # 0.9.1
+python -c "import onetrace; print(onetrace.__version__)"   # 0.10.0
 ```
 
 To pin exactly what was published, take each file's sha256 from the **Download files** page of the project on PyPI and put it in a requirements file:
@@ -269,10 +269,11 @@ art = ctx.write_json("answer.json", obj, trust_class="model-generated")
 - `write_json` needs a JSON **object** at the top level. Wrap a list: `ctx.write_json("docs.json", {"docs": docs})`.
 - Use `trust_class="model-generated"` for anything an LLM produced. Readers rely on it.
 - **State the class on every write.** A `ctx.write` or `write_json` with no `trust_class` records
-  `operator-authored` and lists nothing as undeclared, whatever the content is. A decorated
-  stage's unstated output is recorded as `externally-sourced` and listed (16.2); a hand-written
-  write is not, in this version. `externally-sourced` is the class for content that arrived from
-  outside: documents, passages, a prompt that quotes them.
+  `operator-authored`, whatever the content is, and lists `output_trust` in the step's
+  `assertions.undeclared`: the class is the default, not one the code stated. A decorated stage's
+  unstated output is recorded as `externally-sourced` and listed the same way (16.2).
+  `externally-sourced` is the class for content that arrived from outside: documents, passages, a
+  prompt that quotes them.
 - The name is one file name, stored in the stage's own folder: no `/` or `\`, not `.` or `..`,
   no drive, and nothing Windows would store under another name (a reserved device name such as
   `CON`, `< > : " | ? *`, a control character, a trailing space or dot, over 255 bytes). Any
@@ -651,6 +652,8 @@ Each stage gets exactly one of five verdicts, always about the stage's **output*
 
 A change in an instrument's version or config never changes a verdict by itself. It's shown as an annotation, so a `same` never hides that *how* the output was produced changed.
 
+**On a run recorded with a topology** (0.10), the first difference can be more than one node: every node that differs while nothing it reads from does. The text prints them all on one line, `first difference  left, right   (2 branches)`, and the JSON report lists them under `first_difference_frontier`, which is the answer. The JSON's `first_difference` holds the first of them, as `{stage, instance}` (`instance` where the node has one), or `null` where nothing differs. A straight-line run's object under that key is `{index, stage}`; a graph's has no `index`: each run gives a node its own. Read it only alongside the frontier: where the frontier holds more than one node, show them all. The order is the graph's, not an order in time. Nodes are listed in a topological order of both runs' edges together; where neither of two nodes reads from the other, the one whose receipt comes earlier in its chain comes first (the lower position in either run), then by node id. A receipt's position is the order it was written to the chain, not when its step started or ended: two branches that ran at once can be listed in either order. Before 0.10, a graph comparison's JSON held no `first_difference`.
+
 **The close receipt is not a stage** (format 0.4). A run's last receipt, `onetrace.close`, is set aside before the ladder is built, so it has no row and is never the first difference. When one run closed and the other did not, or both closed with different endings, the line after the verdict says so, before any stage difference: `close: run A closed (exit); run B not closed, its record ends at answer`. The JSON report carries it as `close`. It changes no verdict and no exit code: two runs whose stages all match read `identical` with the line beneath. See [the record format](format.md#format-04-every-run-ends-with-a-close-receipt).
 
 **Different inputs are said first** (0.3.1). When the two runs were given different recorded inputs, the line after the verdict says so and names them: `inputs differ: the runs were given different recorded inputs: q (the intake stage's inputs)`, then that the stages below are compared across different inputs, with the `onetrace match` command that finds a run on the same input (see [runs on the same input](#runs-on-the-same-input-onetrace-match)). A run's recorded inputs, here, are the arguments it was called with: its intake stage's inputs (section 16.3), the job it was given, such as a ticket or a question. An input a stage reads on its own, such as a corpus or a config file, is not one of them: a release changes those, and the ladder compares them stage by stage. A run with no intake stage (a run function without parameters, or a run not recorded with `@ot.run`) records no arguments, and nothing is said. They are compared by digest. The JSON report carries them under `inputs_differ`. The verdicts and the exit code are unchanged, but an `identical` or `identical after masking` verdict on different inputs says so on the verdict line itself, `localize: identical after masking, on different inputs (q)`, and the JSON carries `"on_different_inputs": "true"`: a mask that names the input's own kind of value (a path given as the argument, say) can make two runs on different inputs read the same, and a reader of the verdict alone should not take them for one run.
@@ -697,6 +700,8 @@ Both runs are verified first. A run that doesn't verify is refused, and no text 
 **Chunk text is opt-in.** A splitting stage that returns `ot.chunks(pairs)` records a chunk index: each chunk's id, document, length and digest, and no text. With `ot.chunks(pairs, keep_text=True)` (or the LangChain adapter's `--keep-text`), each chunk also keeps its text, and `--text` shows a changed chunk's text diff. The text is shown only after checking that the digest of its bytes equals the chunk's digest; otherwise it says `text does not match its digest; not shown`. Run folders store each stage's outputs, so treat them like logs that may contain sensitive data. `keep_text` adds the chunk text to them.
 
 **Input text is opt-in too** (section 16.19). A stage with `keep_inputs` stores that input's text in plain form in `inputs/`. Keep inputs only when you would also keep them in a log. `trust="secret"` inputs are never kept. **Removing the text is allowed:** delete `inputs/`, or one file in it, and the run still verifies, because a receipt holds each input's digest, never its text; `--text` then reads `not kept: file missing` for that input.
+
+**JSON nested more than 200 levels deep,** on either side, is compared as text, not in canonical key order, with the note `nested more than 200 levels deep: compared as text`. The depth is counted from the output's bytes, outside strings, so the cap is the same on every Python and stack.
 
 `--text` never changes a verdict or the exit code. `--json` prints the same comparison as one JSON document, `onetrace-textdiff/0.3`, whose fields and escaping are defined in [the textdiff format](textdiff-format.md).
 
@@ -1096,7 +1101,7 @@ Keep a known-good run as `baselines/golden`. When a change is intended, regenera
 
 ```python
 import onetrace
-onetrace.__version__                         # "0.9.1"
+onetrace.__version__                         # "0.10.0"
 onetrace.digest(path_or_bytes) -> "sha256:<hex>"
 onetrace.current_stage()                     # the running step's context (its .name, its .write_json), or None
 onetrace.model_from(run, stages=[...], serve_stage=None)   # a model link, in the corpus-link form (16.20)
@@ -1901,6 +1906,14 @@ On Windows, a folder in your user profile (`$HOME`, which is `C:\Users\<you>`) i
 
 **Key custody.** The key is never written into a run folder, never logged and never printed. A key file inside the run folder is refused before it is read, whether it is really there, reached through a link inside the folder, or a hard link to it anywhere under the folder (the refusal names that file, never the key). A key path must be a regular file of at most 64 KiB. In CI, keep the key in the CI secret store and pass it as an environment variable with `--key-env` or `onetrace.env(...)`.
 
+**A key onetrace never holds.** A `onetrace.signing.Signer`, given where a key goes (`sign_with=`, `sign_run(run, signer_object)`), signs through its own sign call: a key service's key (Azure Key Vault, AWS KMS) or an HSM's, by `alg` `ecdsa-p256-sha256`, `ecdsa-p384-sha384`, `rsa-pss-sha256` or `ed25519`. The record is the same `stage-receipt-signature/0.1`, and its `signer` names the key version that signed, as `<service> <id>`. Before anything is written, onetrace checks the signature against the public key the signer gave, with onetrace-verify's own check; a signature that doesn't verify, a label beside a key reference, or a reference over 200 characters is refused, and nothing is stored. An error names the service and the key, and the error's type, never what the service answered. `design/signing_keys.md` describes each service.
+
+**Azure Key Vault:** `AzureKeyVault("https://<vault>.vault.azure.net/keys/<name>[/<version>]", credential)` from `onetrace.signer_azure`, with the `[azure]` extra (`pip install --require-hashes -r requirements-crypto.txt -r requirements-azure.txt`). The credential is an `azure.identity` `ManagedIdentityCredential` or `WorkloadIdentityCredential`, nothing else; signing is refused while `AZURE_CLIENT_SECRET` or another secret variable is set. The key is an EC P-256 or P-384 key, or RSA of at least 3072 bits. The vault is sent the message's digest, never the message, and the record's `signer` is `azure-key-vault <kid>`, the version that signed. Tested against a fake of the Azure SDK's transport only; a real key is the deploy test's.
+
+**AWS KMS:** `AwsKms("<key id, ARN or alias>")` from `onetrace.signer_aws`, with the `[aws]` extra (boto3, the `[s3]` extra's pins, `requirements-s3.txt`). The session's credentials must be an IAM role's (an instance or task role, EKS Pod Identity, or a web identity such as GitHub Actions' OIDC token); signing is refused while `AWS_ACCESS_KEY_ID` or `AWS_SECRET_ACCESS_KEY` is set, or where the credentials come from a static key. The key spec is `ECC_NIST_P256`, `ECC_NIST_P384`, `RSA_3072` or `RSA_4096`. KMS is sent the digest, never the message, and the record's `signer` is `aws-kms <ARN>`, the ARN KMS answers, never an alias. Tested against botocore's Stubber only; a real key is the deploy test's.
+
+**A hardware security module, through PKCS#11:** `Pkcs11Key(module, token_label, key_label, pin=onetrace.env("NAME"))` from `onetrace.signer_pkcs11`, with the `[pkcs11]` extra (`pip install --require-hashes -r requirements-crypto.txt -r requirements-pkcs11.txt`). `module` is the HSM vendor's PKCS#11 library; the PIN is the name of an environment variable holding it, never a value. EC P-256 and P-384 keys and RSA of at least 3072 bits; the token signs the digest onetrace computes, and the record's `signer` is `pkcs11 <token>/<key label>/<CKA_ID in hex>`. Tested against a real token in CI only, Ubuntu's `softhsm2` package (the key-services job), and everywhere against a fake of python-pkcs11 that refuses a key object once its session is closed; no SoftHSM runs on the build machine.
+
 `--signer` (or `signer=`) is a label the signer claims, such as "nightly CI". It is stored as a claim and only ever reported as claimed: the name the verifier shows as the signer comes from your trust list, never from the record.
 
 Signatures are stored the way anchors are (section 15): names are allocated without overwriting, the record is linked in from beside `signatures/`, and it is reported stored only when it is confirmed in this run's folder. **Sign a run folder that nobody else is writing to.**
@@ -1925,9 +1938,11 @@ Each file in `signatures/` gets one row, after the anchors' rows:
 
 A FAIL makes the verifier's result FAIL (exit 1). SIGNED-UNTRUSTED and NOT-RUN leave the result as it would be without the signature. After the summary, each count has its own line. An untrusted signature reads "records beside the chain: 1 signed by an untrusted key -- signed, and the signature is valid, but by a key not in your trust file: it shows the record is unchanged since signing, not who signed it. It leaves the result as it would be without it." `--json` gives the counts as `summary.records_signed_untrusted` and `summary.records_not_run`, each with its note. For a signed run, the text output also prints what a signature does not show, and `--json` carries the same four statements as `"non_claims"`. A run with no signature reads exactly as before. The command a run prints when it closes (`next: onetrace-verify --require-artifacts …`, section 16.18) has no `--trust`, since a run can't know its reader's trust file: add `--trust FILE` to see a trusted signature as PASS.
 
+**The key version that signed: `--key-set FILE`.** A signature made through a key service (section 17.2) names the key version that signed in `signer`, as `<service> <id>`. Given the key's public keys as a key set, `{"format": "onetrace-key-set/0.1", "keys": [{"service", "id", "alg", "public_key"}]}`, which the key's owner exports from the service once per version, the signature row adds `key version <id> verified against the key set` where the set names that version with the record's public key, and `key version <id> claimed, not checked` where no set is given or it doesn't name the version. A set that names the version with another public key is FAIL. The version is reported beside the row's own outcome, never in place of it: the trust file still decides PASS or SIGNED-UNTRUSTED. After a key rotates, a run signed under the old version still verifies: keep the old version in the key set and its `key_id` in the trust file. The verifier never calls the service.
+
 **The order of the checks is fixed.** The file's size and nesting caps, the record's structure and its binding to this run's chain head come first, with or without the extra and whatever the algorithm; a failure there is FAIL. Only then may a row read NOT-RUN. A malformed record, or one for another run, is never shown as NOT-RUN.
 
-**The record:** `format`, `"stage-receipt-signature/0.1"`; `chain_head`; `alg`, `"ed25519"`; `public_key`, 64 lowercase hex; `key_id`, which must be the public key's fingerprint; `signature`, base64 of the 64-byte signature over `stage-receipt-signature/0.1:` followed by the chain head; and optionally `signer`, the claimed label. A record written as `onetrace-signature/0.1`, the name before 0.2.0, is FAIL: a development build before 0.2.0 wrote it, and it can't be made valid. The fix is to move it out of `signatures/` and sign the run again with `onetrace sign`, which writes the new one.
+**The record:** `format`, `"stage-receipt-signature/0.1"`; `chain_head`; `alg`, `"ed25519"`, or one of the three a key service signs with, `"ecdsa-p256-sha256"`, `"ecdsa-p384-sha384"` and `"rsa-pss-sha256"` (an RSA key of at least 3072 bits); `public_key`, for Ed25519 64 lowercase hex, for the others the key's SubjectPublicKeyInfo in lowercase hex; `key_id`, which must be the sha256 of those bytes; `signature`, base64 of the 64-byte signature over `stage-receipt-signature/0.1:` followed by the chain head; and optionally `signer`, the claimed label. A record written as `onetrace-signature/0.1`, the name before 0.2.0, is FAIL: a development build before 0.2.0 wrote it, and it can't be made valid. The fix is to move it out of `signatures/` and sign the run again with `onetrace sign`, which writes the new one.
 
 **onetrace's own strictness.** The approved −01 text leaves these open:
 - a member the record format doesn't define is FAIL, and the row names it;
@@ -2097,6 +2112,25 @@ otelcol-contrib --config collector.yaml
 name in it is the Collector's own, and, where an otelcol-contrib binary is named, sends an exported run through it to
 a recording receiver on this machine and checks that every span arrives with its ids unchanged.
 
+### 18.2 The recorder's own health
+
+**In onetrace 0.10; not a member of any format.** The recorder keeps counts and timings about itself, never in a record:
+`Recorder.health()` gives them, and `Recorder(..., health_out="health.json")` writes them when the run closes, as one
+OTLP/JSON metrics document (`onetrace.otel.health_metrics`), to a path outside the run folder (one inside it is
+refused before anything is written). Send that file to your backend as you send any OTLP/JSON; the run's own export
+(`onetrace export otel`) is unchanged, and the same run still exports to the same bytes.
+
+| Metric | Kind | What it counts |
+|---|---|---|
+| `onetrace.recorder.steps_written` | sum | receipts written, the close receipt among them |
+| `onetrace.recorder.writes_failed` | sum | receipts whose write failed, each recorded as a gap. A write is never retried, so there is no retry count |
+| `onetrace.recorder.queue_depth_max` | gauge | the most receipts waiting for the writer at once |
+| `onetrace.recorder.queue_drops` | sum | steps `queue="drop"` dropped, the queue full |
+| `onetrace.recorder.recording_seconds` | sum | time spent building receipts and writing them |
+
+Each data point carries `onetrace.run_id` and `onetrace.queue`. The times are the recorder's own clock: two runs never
+give the same file, and nothing reads it back.
+
 ## 19. Recording Hermes Agent
 
 onetrace includes a plugin for [Hermes Agent](https://github.com/NousResearch/hermes-agent) that
@@ -2194,9 +2228,14 @@ Also not shown, and not written into each run:
   turn never ended.
 - **Turns that report no end.** Hermes does not report the end of a fork that keeps no history,
   such as its background review. Such a turn's run closes when the process exits, and says so.
-- **A model-call record.** The record says whether a credential went with the call, and Hermes'
-  observer payloads do not say. So a model step carries no `model_call.json` and no
-  `model_usage`; its token counts are assertions.
+- **Whether a credential went with a call.** Hermes' observer payloads do not say. An answered model
+  step writes its `model_call.json` as `model-call-record/1.2`, whose `credential` reads
+  `not observed: Hermes' observer payloads do not say whether a credential was sent`, and
+  `model_usage` from the counts Hermes' payload gives, each it doesn't give `not observed`. The
+  request and reply digests are `not observed` too: Hermes gives both through its sanitizer, not as
+  sent. A model step that failed writes no record. With keeping off, the record is an output by
+  digest only, as every output is; onetrace-verify reads its content where it was kept
+  (`ONETRACE_HERMES_KEEP=1`). onetrace-verify 0.9.1 reads a 1.2 record's format NOT-RUN.
 - **Hooks Hermes doesn't run.** Under Hermes' safe-worker policy no plugin hook runs, and nothing is
   recorded.
 
@@ -2216,3 +2255,161 @@ The tests ran each release against a scripted OpenAI-compatible endpoint on loop
 and no key: Hermes asks for a key string for an endpoint, so the tests give it a fixed placeholder,
 which the endpoint never reads. Each run verified with onetrace-verify 0.9.1, with no network calls.
 No other Hermes release was tested.
+
+## 20. Recording on what basis a model was chosen
+
+**A route says which model a router chose for a model call, from which candidates, under which catalogue, and on
+what basis.** It goes on the receipt of a step of kind `model call`, as its `route` member (format 0.6; the format's
+own text is in `format.md`, "Format 0.6"). A model call with no routing gets none.
+
+### 20.1 Your own code chooses: `ctx.route`
+
+Inside a step, `ot.current_stage()` is its context, `ctx` in a `Recorder` stage's function.
+
+```python
+@ot.stage("answer", instrument=llm, kind="model call")
+def answer(question):
+    tier = "strong" if len(question) > 200 else "cheap"
+    model = {"strong": "local-large", "cheap": "gpt-small"}[tier]
+    ot.current_stage().route(router={"name": "app", "config": {"strong_over": "200"}},
+                             chosen=model, basis={"kind": "rule", "label": tier},
+                             candidates=["gpt-small", "local-large"],
+                             catalogue="models/catalogue.json", query=question)
+    return call_model(model, question)
+```
+
+- **`router`**: its `name`, `version` where known, and its configuration as `config` (recorded by the sha256 of its
+  canonical JSON) or `config_status`, the reason it was not seen.
+- **`basis`**: `kind`, one of `classifier`, `rule`, `similarity`, `fallback`, `fixed`; `label`, the router's own name
+  for the branch taken; `score` and `threshold` where the router gives them; `step`, the node id of an earlier step of
+  kind `decision` that made the choice. With `"private": True`, the label is recorded by its digest only.
+- **`query`**: the routed text, recorded by its sha256 only, never as text.
+- **`attempts`**: a fallback walk, each `(model, outcome)`, the outcome `ok`, `error: <type>` or `skipped: <reason>`.
+  The walk is one step; `route served` reads the last attempt.
+- **`gate`**: the onedoor decision reference that allowed the route, recorded as it is.
+- **`where`**: `in process` (the default), or `gateway` for what a gateway told you.
+
+A member you don't give is written as `not observed: not given`, so a reader can tell "not given" from "none". A
+value out of form is refused, naming it, and `ctx.route` on a step of another kind is refused.
+
+### 20.2 A library router: `ot.route.hook`
+
+```python
+route = ot.route.hook(controller.route, router={"name": "routellm", "version": "0.2.0", "config": cfg},
+                      basis=lambda model: {"kind": "classifier", "label": model},
+                      candidates=["gpt-small", "local-large"], catalogue="models/catalogue.json")
+model = route(prompt, "mf", 0.11593)   # the router's own call, its result unchanged
+```
+
+`ot.route.hook(fn, ...)` wraps a router's choosing function. Each call records the route from the call (the first
+positional argument is the query, by digest; give `query=` to say otherwise) and its result (the chosen model; give
+`chosen=` to read it from another result), and leaves it for the next step of kind `model call` written in the same
+thread or task. That step takes it, and only that one; `ctx.route` on the step wins.
+
+- **A route the hook cannot build** (a result that is not a model id, say) is not recorded. The router returns as it
+  would, and the model step's run says so: a boundary of kind `route not recorded`, naming what was wrong.
+- **Not seen:** a router that runs in another thread or process than its model call, and a router's score it does not
+  return. RouteLLM computes its strong-win rate and discards it; pass a `basis` function that reads what the router
+  exposes, or the score stays absent.
+
+### 20.3 The catalogue
+
+The catalogue is the file your router reads its models from: a JSON object, one entry per model id, each with `id`,
+`provider`, `hosting` (`public` or `self-hosted`), `cost`, `context`, `properties` and `aliases`, as `format.md` gives
+them. `aliases` lists the provider ids an entry is served as, such as a dated id, so `route served` can read the
+response's id against it.
+Given as `catalogue=` (its path or its bytes), it is recorded by the sha256 of the file's bytes, and each candidate by
+the sha256 of its entry's canonical JSON. With `keep_catalogue=True` the file itself is kept at
+`route/<receipt stem>/catalogue.json`, beside `artifacts/`, and `onetrace-verify` checks both digests against it.
+`catalogue_version=` names the version you give it. onetrace records the catalogue; it does not rank models or check
+prices.
+
+### 20.4 What `onetrace-verify` reads
+
+| Row | What it reads |
+|---|---|
+| `<receipt>: route` | every member in form, on a step of kind `model call` |
+| `<receipt>: route chosen` | the chosen model is among the candidates (NOT-RUN where they were not seen) |
+| `<receipt>: route served` | the step's model-call record names the chosen model (or the last attempt's) in its request and response |
+| `<receipt>: route attempts` | no attempt after one that answered; on a step that returned, the last answered |
+| `<receipt>: route catalogue` | the kept catalogue's digest, and each candidate's entry digest (NOT-RUN where it was not kept) |
+| `decisions: the route's gate: <receipt>` | with `--decisions EXPORT`: the gate's decision is in the export, and its `action.model` is the chosen model |
+
+`onetrace.sdk_verify` reads the first five the same way. **onetrace-verify 0.6.1, 0.7.0, 0.7.1 and 0.8.0 read a run
+with a route as they read the same run without one:** exit 0, no FAIL row, measured on the format's vectors
+(`tests/format_0_4/`, A227 to A233 and R322 to R331), each built from its PyPI sdist by hash, with no network calls but
+the downloads.
+
+### 20.5 What a route does not show
+
+A route records what the router said it chose and on what basis. It does not show the choice was right, or that the
+router's reason is its real reason. `route served` shows the record and the route agree, not which model a provider
+ran, and it compares ids as written, never by prefix: a provider that answers `gpt-4o-2024-08-06` for a request
+naming `gpt-4o` reads FAIL, unless the kept catalogue lists that id in the `gpt-4o` entry's `aliases`. **Not yet
+recorded:** a gateway's own decision (LiteLLM's proxy, vLLM Semantic Router, Kong, Plano), the
+routing headers a gateway sends back, onetrace-auto hooks on LiteLLM's `Router`, RouteLLM or semantic-router, a
+framework's branch or fallback as a route, and the route in `onetrace export otel`.
+
+## 21. Redacting a field of an output
+
+**Format 0.6, onetrace 0.10.** A value inside a stage's JSON output that must never be kept, a customer's email,
+say, can be recorded by its digest alone:
+
+```python
+rec = Recorder("runs/r", declared_stages=["answer"], redact=[
+    {"stage": "answer", "output": "answer.json", "pointer": "/user/email"},
+    {"stage": "answer", "pointer": "/items/0/token"},          # every JSON output of the stage
+])
+```
+
+- **The rule** is the path rule of a mask's `fields` (section 10, `--mask`): the stage, the output's name (left out
+  for every JSON output of the stage), and an RFC 6901 JSON pointer into it. `redact=` also takes an
+  `onetrace-redact/0.1` file, `{"format": "onetrace-redact/0.1", "fields": [...]}`.
+- **At the write,** each value a pointer reaches is replaced in the output's text by
+  `{"onetrace.redacted":"sha256:<hex>"}`, the sha256 of the value's bytes exactly as written. Every other byte of
+  the output stays as written. The output's digest, and the chain, cover the redacted bytes, so the run verifies
+  under any onetrace-verify, and no file of the run holds the value.
+- **The receipt** names what it redacted, under `redacted`: each `{output, pointer, digest}`.
+- **A rule that reaches nothing** in the run is named in the close receipt's constant
+  `onetrace.redaction_unmatched`, as `<stage>: <output or *> <pointer>`.
+- **Refused, before anything is written:** a rule naming an undeclared stage, a pointer that isn't one, `""` (the
+  whole output), and a record's own file (`model_call.json`, `embedding_call.json`, `.steps.json`). **At the
+  write:** an output a rule names that isn't JSON, a JSON output with a duplicate key, and a streamed output
+  (`write_stream`, `write_file`): a redacted output is written whole, with `ctx.write`.
+- **onetrace-verify's row,** `<receipt>: redacted`: the receipt is authoritative. Each entry's output, where it was
+  kept, holds at its pointer the marker with the entry's digest, or the row fails; an output not kept reads NOT-RUN.
+  A marker-shaped object the receipt doesn't name is the app's own value, and the row says so. The row never says
+  what a redacted value was.
+
+**What it does not do.** A digest of a short or guessable value (a yes or no, a small number, a known list) can be
+found by trying each value: redaction keeps the value out of the files, not out of reach of a guess. An input is
+never stored, only its digest (section 7); a field of it is redacted where it was written, as an earlier stage's
+output. The value the stage's own code returned is not changed in memory.
+
+## 22. What the model saw: a model call's context
+
+**Format 0.6, onetrace 0.10.** On a step of kind `model call`, `ctx.context(sources, assembled=None, budget=None)`
+records what the call's context was assembled from, each source by its digest, never its text:
+
+```python
+ctx.context([
+    {"name": "system", "kind": "system", "content": system_prompt, "status": "kept"},
+    {"name": "doc-2", "kind": "retrieved", "content": doc2, "status": "dropped", "reason": "over the token budget"},
+    {"name": "history", "kind": "history", "content": history, "status": "summarised", "kept": summary},
+], assembled=prompt_as_sent, budget=8000)
+```
+
+- **A source** is its `name` (each once), its `kind` (`system`, `user`, `history`, `memory`, `retrieved`,
+  `tool result`, `other`), its `content` (bytes or text, hashed and never kept), its `status` (`kept`, `truncated`,
+  `summarised`, `dropped`), and, for a source truncated or summarised, `kept`: what went in, hashed too. A `reason` is
+  kept as written.
+- **The receipt's `context`** holds each source as `{name, kind, digest, status}`, with `kept_digest` and `reason`
+  where given, in the order given; `assembled_digest`, the digest of the context as sent, and `budget`,
+  `{"tokens": "<n>"}`, where given.
+- **Refused:** a step of another kind; a kind or status outside its list; `kept` on a source kept whole or dropped,
+  or none on one truncated or summarised; a name given twice.
+
+**What it does not show.** The digests show which content went in, as the app gave it, not that the app gave all of
+it, nor how a token count was reached. onetrace-verify's row, `<receipt>: context`, reads its form only: each
+source's members and types, and the digests' form; never that the context is what the model saw. onetrace-verify
+0.9.1 reads a run that holds it exit 0, with no row about it.

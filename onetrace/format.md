@@ -338,8 +338,8 @@ not written:
 
 | Version line | Before | Format 0.4 | Written by this build |
 |---|---|---|---|
-| receipt `format` | `stage-receipt/0.3` | `stage-receipt/0.4` | no: this build writes `stage-receipt/0.5` (format 0.5, below) |
-| manifest `format` | `stage-receipt-chain/0.3` | `stage-receipt-chain/0.4` | no: this build writes `stage-receipt-chain/0.5` |
+| receipt `format` | `stage-receipt/0.3` | `stage-receipt/0.4` | no: this build writes `stage-receipt/0.6` (format 0.6, below) |
+| manifest `format` | `stage-receipt-chain/0.3` | `stage-receipt-chain/0.4` | no: this build writes `stage-receipt-chain/0.6` |
 | signature record | `stage-receipt-signature/0.1` | `0.1` kept for a closed run; `0.2`, written only for a run signed not closed | yes |
 | model-call record | `model-call-record/1.0` | `model-call-record/1.1` | self-hosted: yes; hosted: not yet |
 | embedding record | none | `embedding-call-record/1.0`, new | with onetrace-auto: a hosted embeddings call; self-hosted: not yet |
@@ -743,8 +743,8 @@ names its row of the table, then what in it is not written:
 
 | Version line | Format 0.4 | Format 0.5 | Written by this build |
 |---|---|---|---|
-| receipt `format` | `stage-receipt/0.4` | `stage-receipt/0.5` | yes |
-| manifest `format` | `stage-receipt-chain/0.4` | `stage-receipt-chain/0.5` | yes |
+| receipt `format` | `stage-receipt/0.4` | `stage-receipt/0.5` | no: this build writes `stage-receipt/0.6` (format 0.6, below) |
+| manifest `format` | `stage-receipt-chain/0.4` | `stage-receipt-chain/0.5` | no: this build writes `stage-receipt-chain/0.6` |
 | signature record | `stage-receipt-signature/0.1`, `0.2` | unchanged. A recovered run is not closed: it is signed only with `--not-closed`, in `0.2` | yes |
 | model-call record | `model-call-record/1.1` | unchanged, `/1.1` or `/1.0` byte for byte: what a model call adds is a receipt member beside it | yes |
 | embedding record | `embedding-call-record/1.0` | unchanged | with onetrace-auto, a hosted call, as at 0.4 |
@@ -1212,3 +1212,245 @@ auto step. A gate that relies on the new rows needs a verifier that reads format
 same FAIL rows and the same NOT-RUN rows, and a summary of one PASS less. Measured on the golden example (137 pass
 against 0.7's 138), the quickstart page's two runs (78 against 79, and 104 against 105) and the origin's vectors
 (R317: 76 against 77), each with no FAIL row.
+
+## Format 0.6: on what basis a model was chosen
+
+Format 0.6 is the format of onetrace 0.10. Like 0.5, it adds optional members and nothing else: nothing removes a
+required member, changes a type or changes a canonical form (`design/format_0_6.md`). Its members:
+
+- `route`, which model a router chose for a model call, from which candidates, under which catalogue, and on what
+  basis, with its kept catalogue file (below);
+- `calls_in_process` and `parent_link_in_process`, a link read in process (below);
+- `redacted`, the redaction marker and the constant `onetrace.redaction_unmatched` (below);
+- `context`, what a model call's context was assembled from (below);
+- the constant `onetrace.auto.calls_outside`, calls a hook could not keep in its step (below);
+- `model-call-record/1.2`, a model-call record whose writer can't see whether a credential went with the call (below).
+
+Everything this build writes in a run is a member of format 0.6. A member still proposed (`design/format_0_6.md`) is
+written by nothing.
+
+**An earlier verifier on a 0.6 run.** A 0.9.x verifier reads a 0.6 run and checks only what 0.5 defined. It says
+nothing about route, context, in-process links or redaction. Check 0.6 runs with onetrace-verify 0.10 or later.
+onetrace-verify 0.9.0 and 0.9.1 read each format 0.6 vector exit 0 with no FAIL row, the rejects among them, and
+ignore each member without a row: a 0.9.x PASS on a 0.6 run says nothing about the new members. A
+`model-call-record/1.2` record is the exception: 0.9.1 reads its `format` NOT-RUN, and checks none of its content.
+
+**Every receipt of a run this build writes says `stage-receipt/0.6`,** and its manifest `stage-receipt-chain/0.6`, as
+every run onetrace 0.8 wrote said 0.5. A run with no routing holds no `route`, and reads as a 0.5 run does.
+
+**What this build writes.** `route` from `ctx.route(...)`, on a step of kind `model call`, and from
+`ot.route.hook(fn, ...)`, a library router's choosing function wrapped, onto the next model-call step written in the
+same context; the kept catalogue with `keep_catalogue=True`. A route a hook could not build is named as a boundary of
+kind `route not recorded`. Not yet: a gateway's route, and onetrace-auto's hooks on LiteLLM's `Router`, RouteLLM or
+semantic-router.
+
+**Where it sits.** `route` is a receipt's own member, under the chain, as `tool_call` and `agent` are, and never a
+member of the model-call record: onetrace-verify 0.6.1 to 0.8.0 check the model-call record's member set and FAIL a
+member outside it, and none of them checks a receipt's own member set.
+
+**How onetrace-verify 0.6.1 to 0.9.1 read a 0.6 run.** As they read the same run without `route`: exit 0, no FAIL
+row. Measured on the format's vectors A227 to A233 and R322 to R331 (`tests/format_0_4/`), the rejects among them:
+0.6.1, 0.7.0, 0.7.1 and 0.8.0 each built from its PyPI sdist by hash, 0.9.0 installed from its PyPI wheel by hash, and
+the release-built 0.9.1 wheel.
+
+### The `route` member
+
+| Record | Member | Type | Values | Signed | Absent reads |
+|---|---|---|---|---|---|
+| receipt | `route` | object | below; only on a step of kind `model call` | under the chain | no routing recorded |
+
+| `route` member | Form | Required | Values |
+|---|---|---|---|
+| `router` | object | yes | `name` (a non-empty string: `litellm.Router`, `routellm`, `semantic-router`, `vllm-semantic-router`, or the app's own name for its code); `version` where known; exactly one of `config_digest` (`sha256:` over the router configuration's canonical JSON) and `config_status` |
+| `where` | string | yes | `in process` or `gateway`: where the choice was made |
+| `catalogue` | object | no | `digest` (`sha256:` over the catalogue file's bytes), `version` where known, `kept` `"true"` where the file is kept with the run |
+| `catalogue_status` | string | where `catalogue` is absent | `not observed: <reason>` |
+| `candidates` | array | no | each `{"model": <id>}` with exactly one of `entry_digest` (`sha256:` over that model's catalogue entry's canonical JSON) and `entry_status` |
+| `candidates_status` | string | where `candidates` is absent | `not observed: <reason>` |
+| `basis` | object | yes | `kind`, exactly one of `classifier`, `rule`, `similarity`, `fallback`, `fixed`; at most one of `label` (the router's own name for the branch taken) and `label_digest` (`sha256:` over the label's UTF-8 bytes, for a label the app keeps private); `score` and `threshold`, decimal strings, where the router gives them; `step`, the node id of an earlier step of kind `decision` that made the choice |
+| `basis_status` | string | no | what the basis leaves unsaid, as `decided outside the process, not reported` |
+| `query_digest` | string | no | `sha256:` over the routed text's UTF-8 bytes, as the router read it; never the text |
+| `query_status` | string | where `query_digest` is absent | `not observed: <reason>` |
+| `chosen` | string | yes | the model id the router chose, as it named it |
+| `attempts` | array | no | the fallback walk in order: each `{"model": <id>, "outcome": "ok" | "error: <type>" | "skipped: <reason>"}`; the last is the model that answered, where one did |
+| `gate` | object | no | a onedoor decision reference (`onedoor-decision-ref/1`: `format`, `request_id`, `decision_digest`, `verdict`, `issuer`), recorded verbatim |
+
+- **A status is `not observed: <reason>`,** a reason of at least one character. Each pair (`router.config_digest`
+  and `config_status`, `catalogue` and `catalogue_status`, `candidates` and `candidates_status`, `query_digest` and
+  `query_status`, an entry's `entry_digest` and `entry_status`) holds exactly one of its two members.
+- **Every scalar is a string.** A score is a decimal string, as `"0.82"`; `kept` is `"true"`.
+- **Never a query's text.** The routed text enters only as `query_digest`. A label is the router's own name for its
+  branch, as its configuration shows it; a label the app would not send goes as `label_digest`, never both.
+- **One `route` per model-call step.** A fallback walk is one step: its attempts are `attempts`, and each attempt's
+  model-call record stays the step's own.
+- **A router that is a step of its own** (a classifier call) is a step of kind `decision`, and the model step's
+  `basis.step` names it.
+- **A model call with no routing gets no `route`.**
+
+### The catalogue
+
+The catalogue a router read is a JSON object, one entry per model, keyed by the model id:
+
+| Entry member | Values |
+|---|---|
+| `id` | the model id as the router names it |
+| `provider` | as `openai`, `anthropic`, `self` |
+| `hosting` | `public` or `self-hosted` |
+| `cost` | `{"input_per_mtok", "output_per_mtok", "currency"}`, decimal strings, where known |
+| `context` | the context window, a decimal string |
+| `properties` | the properties a router uses, by its own names (a tier, a capability tag), plain strings |
+| `aliases` | the provider ids this entry is served as (a dated id, as `gpt-4o-2024-08-06` for `gpt-4o`), plain strings, where a provider answers with one |
+
+- **Its digest** is `sha256:` over the file's bytes as kept. **An entry's digest** is `sha256:` over the entry's
+  canonical JSON (sorted keys, no spaces, UTF-8), as the catalogue held it when the router read it.
+- **Kept with the run** where the app asks: the file's bytes at `route/<receipt stem>/catalogue.json`, beside
+  `artifacts/` and never in it, and `catalogue.kept` `"true"`. Otherwise its digest alone.
+- **A catalogue filled by a job** (prices fetched, a benchmark's scores) is versioned by the job: `catalogue.version`
+  is the job's own, and the digest is what binds it.
+- **Recording only, never ranking.** The catalogue is what the router read; no row compares properties or prices.
+
+### How this build's onetrace-verify reads it
+
+Each row appears only on a receipt that holds `route`; the rows after the first only where `route` is in form.
+
+| Row | PASS | FAIL | NOT-RUN |
+|---|---|---|---|
+| `<receipt>: route` | `route by <router.name>: members in form` | a member outside the tables; `basis.kind` outside the five; a digest not `sha256:` and 64 hex; a digest and its status both, or neither; a status not `not observed: <reason>`; `route` on a step of another kind than `model call` | |
+| `<receipt>: route chosen` | `<chosen> is one of the <n> candidates` | `<chosen> is not among the candidates` | `candidates not observed: <reason>` |
+| `<receipt>: route served` | `the request and the response name <model>`; `the request names <model>; the response names <id>, listed in the kept catalogue's aliases for <model>` | the step's model-call record (its last) names another model in `model.requested` than `chosen` (or the last attempt's where `attempts` is given), or one in `model.reported` that is neither it nor in its kept catalogue entry's `aliases` | `model.reported not observed; model.requested names <model>`; `no model-call record kept` |
+| `<receipt>: route attempts` | `<n> attempts, the last answered`; `<n> attempts, none answered` on a step that did not return | an attempt after one that answered; the last attempt not `ok` on a step that returned | |
+| `<receipt>: route catalogue` | `the kept catalogue's digest matches; <n> candidate entries match` | the kept file's digest differs from `catalogue.digest`; a candidate's `entry_digest` differs from its entry in the kept file, or it has none there; `kept` with no file | `the catalogue was not kept`; `candidates not observed: <reason>` beside a digest that matches |
+| `decisions: the route's gate: <receipt>` (with `--decisions EXPORT`) | `the decision is in the export and its allowed route is <chosen>` | the reference does not read `matches` against the export; the export or its sidecar is damaged; the decision's `action.model` names another model than `chosen` | `no decision export given`; `the decision's action names no model` |
+
+- **`route served` reads the step's model-call record** (`model.requested`, `model.reported`), which every
+  model-call hook writes. It shows the record and the route agree, not which model a provider ran. The ids are compared
+  as written, never by prefix (`gpt-4o-mini` begins with `gpt-4o-`): a provider that answers with a dated id
+  (`gpt-4o-2024-08-06` for `gpt-4o`) reads PASS only where the kept catalogue, its digest matching, lists that id in
+  the chosen entry's `aliases`, and the PASS names both ids. With no kept catalogue it reads FAIL, naming both.
+- **The gate's allowed route** is read from the matching export row's `action.model`, where the row's action names
+  one. onedoor's decision reference names no model, and onedoor's action names one only where its action profile does.
+- **`onetrace.sdk_verify` reads** the first five rows, with the same outcomes and words. The gate row is
+  onetrace-verify's, read with `--decisions`.
+- **`--json`'s `non_claims`** gain three, led `route: `, on a run with a `route`.
+
+### What it does not show
+
+`route` records what the router said it chose and on what basis, as the router or the app gave it. It does not show the
+choice was right, or that the router's reason is its real reason. A router that is not hooked, and a gateway that
+reports nothing, leave no `route`, or one whose members read `not observed`. The catalogue is what the router read:
+onetrace does not check its prices or properties.
+
+### A link read in process
+
+A run can link to a child run the same process recorded, where no `onetrace-parent` or `onetrace-child` header went
+either way: a subagent run in a thread of its parent's process, say (`design/link_inprocess.md`). Format 0.5's
+`calls` statuses are defined by those headers, and a status means what the format says, so the link read in process
+has members of its own, each mirroring its format 0.5 counterpart on its own side:
+
+| Record | Member | Values |
+|---|---|---|
+| the calling step's receipt | `calls_in_process` | each `{child_run, child_head, status}`, in the order the children were read; `status` `head read in process`, the only status; `child_head` `sha256:<64 hex>`, or `-` where the child held no receipt when it was read |
+| the child's first receipt | `parent_link_in_process` | `run`, `stage`, `head` (`sha256:<64 hex>` or `-`), `origin`, as `parent_link` holds them |
+
+- **`head read in process`:** the calling run's recorder read the child run's id and chain head itself, in the same
+  process; no header went either way. It never stands for `head returned`, and `head returned` never stands for it.
+- **Both are optional members of format 0.6,** under the chain, like `route`. Neither has a manifest copy: no
+  `parent_run`, `parent_stage` or `origin_run` is written for it.
+- **A run has one parent:** a first receipt that holds both a `parent_link` and a `parent_link_in_process` FAILs.
+- **The origin** a run linked in process carries is its `parent_link_in_process.origin`, as a run linked across
+  services carries its `parent_link.origin`.
+- **A child with no run** has no entry: a recorder states such a child otherwise, as a constant. The order a reader
+  sees is the record's: a calling step written after its child's run closed says so in the run's boundary, if at all.
+
+**What this build writes.** `Recorder(parent_in_process=ctx)`, given the calling step's own context, reads that
+step's run id, node id and origin, and its run's chain head as it stands then, and writes them as the child's
+`parent_link_in_process`; `ctx.child_in_process(child_recorder)` reads the child's run id and chain head from its
+Recorder into `calls_in_process`. A head is read from a Recorder, never taken as a value: a dict, a run id or a digest
+given by hand is refused, as are `parent=` beside `parent_in_process=` and a run nested in-process.
+
+**How this build's onetrace-verify reads it,** in `linked runs match`, with `in process` in its words, from either
+side, given the other run's folder with `--linked-run DIR` or `--linked-runs DIR`:
+
+| Result | Words |
+|---|---|
+| PASS | `<child run>: names <caller run> at <step>, in process, and its head is the head read, origin <origin run>` |
+| PASS | `<child run>: names <caller run> at <step>, in process; the head read is its receipt <n> of <m>, origin <origin run>` |
+| PASS | `<child run>: names <caller run> at <step>, in process; it held no receipt when it was read, origin <origin run>` |
+| FAIL | a member out of form (`calls_in_process[<n>]: …`, `parent_link_in_process …`); a status other than `head read in process`; `a parent_link and a parent_link_in_process together: a run has one parent`; a `parent_link_in_process` outside the first receipt |
+| FAIL | `<child run> names <x>, not <caller run> at <step>, in process`; `the head read is not in <child run>'s chain`; `the head <caller run> gave is not in its own chain`; `<child run> names origin <x>, but <caller run>'s origin is <y>` |
+| FAIL | `<child run> names <caller run> at <stage>, in process, and <caller run> holds no call to it` |
+| NOT-RUN | `<run>: its folder was not given` |
+
+`onetrace.sdk_verify` reads them alike, from its own copy of the same module. `--json`'s `non_claims` gain two, led
+`link read in process: `. A run that holds neither member gains no row, and `no link recorded` is not said of one
+that holds either.
+
+**How onetrace-verify 0.6.1 to 0.9.1 read it, as measured** on the format's vectors A234 to A236 and R332 to R337
+(`tests/format_0_4/`), each verifier as above: from `MANIFEST.json` alone, every one exit 0 with no FAIL row, the
+rejects among them; given `--linked-runs`, 0.8.0, 0.9.0 and 0.9.1 read each that holds a linked run exit 0 with no
+FAIL row, and 0.6.1, 0.7.0 and 0.7.1 refuse the option (`unknown option --linked-runs`, exit 2, nothing checked).
+
+**What it does not show.** An in-process link shows the two records agree on their parent and child, as written by
+one recorder in one process. One process signing both sides is not two parties agreeing, and it does not show the
+child ran as recorded.
+
+### Redacting a field of an output
+
+A value inside a stage's JSON output can be recorded by its digest alone (manual section 21):
+
+| Member | Record | Type | Written when |
+|---|---|---|---|
+| `redacted` | a receipt | array of `{output, pointer, digest}`, sorted by output then pointer | with the receipt of a step whose output a rule redacted |
+| `{"onetrace.redacted": "sha256:<hex>"}` | inside a kept JSON output, in place of the value | object, one member | at `ctx.write`, for each value a rule's pointer reaches; the digest is of the value's bytes as written |
+| `onetrace.redaction_unmatched` | the close receipt's constants | string, `<stage>: <output or *> <pointer>; ...` | at close, where a rule reached no value in the run |
+
+- **A rule** names a stage, an output (left out for every JSON output of the stage) and an RFC 6901 pointer, the path
+  rule of a mask's `fields`. An app passes rules as `redact=`, or as an `onetrace-redact/0.1` file,
+  `{format, fields: [{stage, output, pointer}]}`, which is never in a run.
+- **Every other byte of the output stays as written.** The output's digest, and the chain, cover the redacted bytes.
+- **The receipt is authoritative.** A marker counts only where `redacted` names its pointer; a marker-shaped object it
+  doesn't name is the app's own value.
+- **Outputs only.** An input's field is for a later format.
+- **How this build's onetrace-verify reads it:** one row, `<receipt>: redacted`. Each entry's output, where it was
+  kept, holds at its pointer the marker with the entry's digest, or the row fails; an output not kept reads NOT-RUN.
+  The row never says what a redacted value was.
+
+### What the model saw: `context`
+
+On a step of kind `model call`, `ctx.context(sources, assembled=None, budget=None)` records what the call's context was
+assembled from, each source by its digest, never its text (manual section 22):
+
+| Member | Record | Type | Written when |
+|---|---|---|---|
+| `context` | a receipt of a step of kind `model call`, only | object: `sources`, and `assembled_digest` and `budget` where given | with the step's receipt, where `ctx.context(...)` was called inside the step; a second call replaces the first |
+| `context.sources` | the same | array of `{name, kind, digest, status, kept_digest?, reason?}`, in the order given | the same; `kept_digest` for `truncated` and `summarised` only |
+| `context.assembled_digest` | the same | string, `sha256:` over the context as sent | where `assembled=` is given |
+| `context.budget` | the same | object, `{"tokens": "<n>"}` | where `budget=` is given |
+
+- **`kind`** is one of `system`, `user`, `history`, `memory`, `retrieved`, `tool result`, `other`; **`status`** one of
+  `kept`, `truncated`, `summarised`, `dropped`. Both lists are closed in format 0.6: a new value waits for a later
+  format.
+- **How this build's onetrace-verify reads it:** one row, `<receipt>: context`, its form only: each source's members
+  and types, and the digests' form. It never shows the context is what the model saw.
+
+### Calls a hook could not keep in its step
+
+onetrace-auto carries the calling step's context to the worker threads mem0 1's sync `Memory` starts, so the model and
+HTTP calls made there are steps of the calling step's run. Where it can't, the step says so:
+
+| Member | Record | Type | Written when |
+|---|---|---|---|
+| `onetrace.auto.calls_outside` | a step's receipt, `assertions.constants` | string, `not observed: ...` | where the mem0 hook could not give mem0's worker threads the step's context, on each step a sync `Memory` call ran in |
+
+The constant is under onetrace's prefix, so another hooked library's own threads may gain it as each is found, with
+no change of format. No verifier row reads it.
+
+### The model-call record 1.2
+
+`model-call-record/1.2` is 1.1's members with one more value for `credential`: `not observed: <reason>`, a reason of at
+least one character, for a writer that can't see whether a credential went with the call. Only 1.2 takes it: in 1.0
+or 1.1 the value fails. The Hermes plugin writes 1.2 on each answered `hermes.model_call` step, its `credential`
+`not observed: Hermes' observer payloads do not say whether a credential was sent` (manual section 19). Its schema is
+`docs/model_call_record_1_2.schema.json`; `docs/model-call-record.md` describes the record. This build's onetrace-verify
+and `onetrace.sdk_verify` read 1.2 as 1.1. onetrace-verify 0.9.1 reads its `format` NOT-RUN,
+`model-call-record/1.2: not implemented`, and checks none of the record's content.

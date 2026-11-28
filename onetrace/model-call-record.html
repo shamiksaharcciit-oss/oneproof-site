@@ -637,6 +637,20 @@ little-endian. <code>tests/test_tree512.py</code> checks each, through the refer
 </table></div>
 <p>At 512 bytes and below the method equals plain SHA-256. The 1-, 513- and 1,025-byte inputs test the
 definition at a chunk edge; a float32 row never has those lengths.</p>
+<h2 id="model-call-record12-a-credential-not-observed"><code>model-call-record/1.2</code>: a credential not observed</h2>
+<p>1.2 is 1.1 with one more value for <code>credential</code>: <code>not observed: </code> and a reason, for a writer that cannot see whether a
+credential went with the call. onetrace's Hermes recorder writes it: Hermes' observer payloads don't say. Every other
+member, state and row is 1.1's; 1.1's capture rows read a 1.2 record as they read a 1.1 one.</p>
+<ul>
+<li><strong>Only 1.2 takes it.</strong> In a 1.0 or 1.1 record the value fails &quot;fields complete and well formed&quot; and &quot;has no
+credential material&quot; (credential is neither present nor absent), in this build's verifiers and in onetrace-verify
+0.9.1; <code>record.validate</code> refuses it, and refuses <code>not observed: </code> with no reason.</li>
+<li><strong>An older reader:</strong> onetrace-verify 0.9.1 reads a 1.2 record's format NOT-RUN, &quot;model-call-record/1.2: not
+implemented ... content not checked&quot;, and the run's exit is unchanged. None of the record's content is checked
+there, its other members included.</li>
+<li><strong>The verifier's credential row</strong> still checks by structure only: no authorization-header shape in any string. It
+says nothing about whether a credential was sent.</li>
+</ul>
 <h2 id="comparing-two-records">Comparing two records</h2>
 <p><code>onetrace.model_call.compare(a, b)</code> reads two records and returns one of three results, and nothing
 else:</p>
@@ -720,8 +734,9 @@ output, and the record names only its digest; a prefix-digest chain over token i
 tokens to anyone with the vocabulary. The cost of L1 or L2 is not measured, and L3 is not measured.</li>
 </ul>
 <h2 id="the-schema">The schema</h2>
-<p><code>docs/model_call_record.schema.json</code>, labelled <code>model-call-record/1.0</code>, is the schema of 1.0, and
-<code>docs/model_call_record_1_1.schema.json</code>, labelled <code>model-call-record/1.1</code>, is the schema of 1.1. Each uses
+<p><code>docs/model_call_record.schema.json</code>, labelled <code>model-call-record/1.0</code>, is the schema of 1.0,
+<code>docs/model_call_record_1_1.schema.json</code>, labelled <code>model-call-record/1.1</code>, is the schema of 1.1, and
+<code>docs/model_call_record_1_2.schema.json</code>, labelled <code>model-call-record/1.2</code>, is 1.1's with <code>credential</code>'s one more value. Each uses
 only the validation keywords a strict reader applies, so the reader can read it; it declares the
 optional <code>steps</code> capture member; <code>x-groups</code> groups the fields for a reader, with a group for the
 capture member; and <code>x-most-bytes</code> bounds a record's size, with its reason (the record holds digests
@@ -732,10 +747,11 @@ grow with capture depth).</p>
 the states and values the 1.1 section gives are the verifier's rows. <code>record.validate</code> and the schema
 agree on both versions: a record the SDK writes passes both, and a member outside its version fails both.</p>
 <p>The wheel carries a byte-identical copy of each as package data,
-<code>onetrace/model_call/model_call_record.schema.json</code> and
-<code>onetrace/model_call/model_call_record_1_1.schema.json</code>, readable with
+<code>onetrace/model_call/model_call_record.schema.json</code>,
+<code>onetrace/model_call/model_call_record_1_1.schema.json</code> and
+<code>onetrace/model_call/model_call_record_1_2.schema.json</code>, readable with
 <code>importlib.resources.files(&quot;onetrace.model_call&quot;).joinpath(&lt;name&gt;)</code>.</p>
-<nav class="pager" aria-label="Previous and next"><a class="prev" href="/onetrace/storage.html"><span>← Previous</span>Storage in a bucket</a><a class="next" href="/onetrace/non-claims.html"><span>Next →</span>What onetrace doesn't claim</a></nav></main><aside class="docs-toc" aria-label="On this page"><b>On this page</b><a href="#what-a-record-holds-and-how-honestly">What a record holds, and how honestly</a><a href="#several-calls-in-one-stage">Several calls in one stage</a><a href="#the-capture-levels-and-the-steps-file">The capture levels, and the steps file</a><a href="#model-call-record11-the-self-hosted-steps-file-from-onetrace-07">model-call-record/1.1: the self-hosted steps file, from onetrace 0.7</a><a href="#comparing-two-records">Comparing two records</a><a href="#the-verifiers-rows">The verifier's rows</a><a href="#the-model-link">The model link</a><a href="#what-this-does-not-claim">What this does not claim</a><a href="#the-schema">The schema</a></aside></div>
+<nav class="pager" aria-label="Previous and next"><a class="prev" href="/onetrace/storage.html"><span>← Previous</span>Storage in a bucket</a><a class="next" href="/onetrace/non-claims.html"><span>Next →</span>What onetrace doesn't claim</a></nav></main><aside class="docs-toc" aria-label="On this page"><b>On this page</b><a href="#what-a-record-holds-and-how-honestly">What a record holds, and how honestly</a><a href="#several-calls-in-one-stage">Several calls in one stage</a><a href="#the-capture-levels-and-the-steps-file">The capture levels, and the steps file</a><a href="#model-call-record11-the-self-hosted-steps-file-from-onetrace-07">model-call-record/1.1: the self-hosted steps file, from onetrace 0.7</a><a href="#model-call-record12-a-credential-not-observed">model-call-record/1.2: a credential not observed</a><a href="#comparing-two-records">Comparing two records</a><a href="#the-verifiers-rows">The verifier's rows</a><a href="#the-model-link">The model link</a><a href="#what-this-does-not-claim">What this does not claim</a><a href="#the-schema">The schema</a></aside></div>
 <footer><div class="wrap stack-lg"><div class="foot">
 <div class="stack"><a class="brand" href="/"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="10" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="19" y="9" width="6" height="8" rx="2" fill="#f5a524"/><path d="M8 13h2M17 13h2" stroke="#a9b7cb" stroke-width="2"/></svg>onetrace <small>by oneproof</small></a><p>A checkable record of what your AI pipeline did, and the comparison that finds what changed.</p><p><a href="mailto:onetrace@oneproof.dev">onetrace@oneproof.dev</a></p></div>
 <div><p class="foot-title">Start</p><ul><li><a href="/developers.html#install">Install</a></li><li><a href="/developers.html#examples">Examples</a></li><li><a href="/developers.html#instrument">Instrument</a></li><li><a href="https://demo.oneproof.dev">Live demo</a></li><li><a href="/industries/">Examples by industry</a></li></ul></div>

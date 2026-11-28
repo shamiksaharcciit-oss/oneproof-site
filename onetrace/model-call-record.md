@@ -441,6 +441,21 @@ little-endian. `tests/test_tree512.py` checks each, through the reference in `te
 At 512 bytes and below the method equals plain SHA-256. The 1-, 513- and 1,025-byte inputs test the
 definition at a chunk edge; a float32 row never has those lengths.
 
+## `model-call-record/1.2`: a credential not observed
+
+1.2 is 1.1 with one more value for `credential`: `not observed: ` and a reason, for a writer that cannot see whether a
+credential went with the call. onetrace's Hermes recorder writes it: Hermes' observer payloads don't say. Every other
+member, state and row is 1.1's; 1.1's capture rows read a 1.2 record as they read a 1.1 one.
+
+- **Only 1.2 takes it.** In a 1.0 or 1.1 record the value fails "fields complete and well formed" and "has no
+  credential material" (credential is neither present nor absent), in this build's verifiers and in onetrace-verify
+  0.9.1; `record.validate` refuses it, and refuses `not observed: ` with no reason.
+- **An older reader:** onetrace-verify 0.9.1 reads a 1.2 record's format NOT-RUN, "model-call-record/1.2: not
+  implemented ... content not checked", and the run's exit is unchanged. None of the record's content is checked
+  there, its other members included.
+- **The verifier's credential row** still checks by structure only: no authorization-header shape in any string. It
+  says nothing about whether a credential was sent.
+
 ## Comparing two records
 
 `onetrace.model_call.compare(a, b)` reads two records and returns one of three results, and nothing
@@ -534,8 +549,9 @@ done yet.
 
 ## The schema
 
-`docs/model_call_record.schema.json`, labelled `model-call-record/1.0`, is the schema of 1.0, and
-`docs/model_call_record_1_1.schema.json`, labelled `model-call-record/1.1`, is the schema of 1.1. Each uses
+`docs/model_call_record.schema.json`, labelled `model-call-record/1.0`, is the schema of 1.0,
+`docs/model_call_record_1_1.schema.json`, labelled `model-call-record/1.1`, is the schema of 1.1, and
+`docs/model_call_record_1_2.schema.json`, labelled `model-call-record/1.2`, is 1.1's with `credential`'s one more value. Each uses
 only the validation keywords a strict reader applies, so the reader can read it; it declares the
 optional `steps` capture member; `x-groups` groups the fields for a reader, with a group for the
 capture member; and `x-most-bytes` bounds a record's size, with its reason (the record holds digests
@@ -548,6 +564,7 @@ the states and values the 1.1 section gives are the verifier's rows. `record.val
 agree on both versions: a record the SDK writes passes both, and a member outside its version fails both.
 
 The wheel carries a byte-identical copy of each as package data,
-`onetrace/model_call/model_call_record.schema.json` and
-`onetrace/model_call/model_call_record_1_1.schema.json`, readable with
+`onetrace/model_call/model_call_record.schema.json`,
+`onetrace/model_call/model_call_record_1_1.schema.json` and
+`onetrace/model_call/model_call_record_1_2.schema.json`, readable with
 `importlib.resources.files("onetrace.model_call").joinpath(<name>)`.

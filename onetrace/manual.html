@@ -70,7 +70,7 @@
 </ul>
 <hr />
 <h2 id="2-install">2. Install</h2>
-<p>Requirements: <strong>Python 3.10 or newer</strong>. The console (<code>onetrace-console</code>) needs Python 3.12 or later and pins the onetrace release it runs on (console 0.9.1: onetrace 0.9.0). With a newer onetrace, give the console an environment of its own until a console release supports it. Use a virtual environment.</p>
+<p>Requirements: <strong>Python 3.10 or newer</strong>. The console (<code>onetrace-console</code>) needs Python 3.12 or later and pins the onetrace release it runs on (console 1.0.0: onetrace 0.10.0). With a newer onetrace, give the console an environment of its own until a console release supports it. Use a virtual environment.</p>
 <div class="code"><pre tabindex="0" role="region" aria-label="Code: python -m venv .venv" data-scroll-region><code class="language-bash">python -m venv .venv
 # Windows PowerShell:  .\.venv\Scripts\Activate.ps1
 # macOS / Linux:       source .venv/bin/activate
@@ -99,7 +99,7 @@ pip install onetrace
 </tbody>
 </table></div>
 <p>Check the install:</p>
-<div class="code"><pre tabindex="0" role="region" aria-label="Code: python -c &quot;import onetrace; print(onetrace.__ver" data-scroll-region><code class="language-bash">python -c &quot;import onetrace; print(onetrace.__version__)&quot;   # 0.9.1
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: python -c &quot;import onetrace; print(onetrace.__ver" data-scroll-region><code class="language-bash">python -c &quot;import onetrace; print(onetrace.__version__)&quot;   # 0.10.0
 </code></pre></div>
 <p>To pin exactly what was published, take each file's sha256 from the <strong>Download files</strong> page of the project on PyPI and put it in a requirements file:</p>
 <div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace==0.4.0         --hash=sha256:&lt;from the " data-scroll-region><code>onetrace==0.4.0         --hash=sha256:&lt;from the PyPI page&gt;
@@ -396,10 +396,11 @@ art = ctx.write_json(&quot;answer.json&quot;, obj, trust_class=&quot;model-gener
 <li><code>write_json</code> needs a JSON <strong>object</strong> at the top level. Wrap a list: <code>ctx.write_json(&quot;docs.json&quot;, {&quot;docs&quot;: docs})</code>.</li>
 <li>Use <code>trust_class=&quot;model-generated&quot;</code> for anything an LLM produced. Readers rely on it.</li>
 <li><strong>State the class on every write.</strong> A <code>ctx.write</code> or <code>write_json</code> with no <code>trust_class</code> records
-<code>operator-authored</code> and lists nothing as undeclared, whatever the content is. A decorated
-stage's unstated output is recorded as <code>externally-sourced</code> and listed (16.2); a hand-written
-write is not, in this version. <code>externally-sourced</code> is the class for content that arrived from
-outside: documents, passages, a prompt that quotes them.</li>
+<code>operator-authored</code>, whatever the content is, and lists <code>output_trust</code> in the step's
+<code>assertions.undeclared</code>: the class is the default, not one the code stated. A decorated stage's
+unstated output is recorded as <code>externally-sourced</code> and listed the same way (16.2).
+<code>externally-sourced</code> is the class for content that arrived from outside: documents, passages, a
+prompt that quotes them.</li>
 <li>The name is one file name, stored in the stage's own folder: no <code>/</code> or <code>\</code>, not <code>.</code> or <code>..</code>,
 no drive, and nothing Windows would store under another name (a reserved device name such as
 <code>CON</code>, <code>&lt; &gt; : &quot; | ? *</code>, a control character, a trailing space or dot, over 255 bytes). Any
@@ -760,6 +761,7 @@ answer        35a281ec6835        9f02c1d7a4be        FIRST DIFFERENCE
 </tbody>
 </table></div>
 <p>A change in an instrument's version or config never changes a verdict by itself. It's shown as an annotation, so a <code>same</code> never hides that <em>how</em> the output was produced changed.</p>
+<p><strong>On a run recorded with a topology</strong> (0.10), the first difference can be more than one node: every node that differs while nothing it reads from does. The text prints them all on one line, <code>first difference  left, right   (2 branches)</code>, and the JSON report lists them under <code>first_difference_frontier</code>, which is the answer. The JSON's <code>first_difference</code> holds the first of them, as <code>{stage, instance}</code> (<code>instance</code> where the node has one), or <code>null</code> where nothing differs. A straight-line run's object under that key is <code>{index, stage}</code>; a graph's has no <code>index</code>: each run gives a node its own. Read it only alongside the frontier: where the frontier holds more than one node, show them all. The order is the graph's, not an order in time. Nodes are listed in a topological order of both runs' edges together; where neither of two nodes reads from the other, the one whose receipt comes earlier in its chain comes first (the lower position in either run), then by node id. A receipt's position is the order it was written to the chain, not when its step started or ended: two branches that ran at once can be listed in either order. Before 0.10, a graph comparison's JSON held no <code>first_difference</code>.</p>
 <p><strong>The close receipt is not a stage</strong> (format 0.4). A run's last receipt, <code>onetrace.close</code>, is set aside before the ladder is built, so it has no row and is never the first difference. When one run closed and the other did not, or both closed with different endings, the line after the verdict says so, before any stage difference: <code>close: run A closed (exit); run B not closed, its record ends at answer</code>. The JSON report carries it as <code>close</code>. It changes no verdict and no exit code: two runs whose stages all match read <code>identical</code> with the line beneath. See <a href="format.html#format-04-every-run-ends-with-a-close-receipt">the record format</a>.</p>
 <p><strong>Different inputs are said first</strong> (0.3.1). When the two runs were given different recorded inputs, the line after the verdict says so and names them: <code>inputs differ: the runs were given different recorded inputs: q (the intake stage's inputs)</code>, then that the stages below are compared across different inputs, with the <code>onetrace match</code> command that finds a run on the same input (see <a href="#runs-on-the-same-input-onetrace-match">runs on the same input</a>). A run's recorded inputs, here, are the arguments it was called with: its intake stage's inputs (section 16.3), the job it was given, such as a ticket or a question. An input a stage reads on its own, such as a corpus or a config file, is not one of them: a release changes those, and the ladder compares them stage by stage. A run with no intake stage (a run function without parameters, or a run not recorded with <code>@ot.run</code>) records no arguments, and nothing is said. They are compared by digest. The JSON report carries them under <code>inputs_differ</code>. The verdicts and the exit code are unchanged, but an <code>identical</code> or <code>identical after masking</code> verdict on different inputs says so on the verdict line itself, <code>localize: identical after masking, on different inputs (q)</code>, and the JSON carries <code>&quot;on_different_inputs&quot;: &quot;true&quot;</code>: a mask that names the input's own kind of value (a path given as the argument, say) can make two runs on different inputs read the same, and a reader of the verdict alone should not take them for one run.</p>
 <p><strong>The outputs that changed at the end</strong> (0.3.1). When two runs diverge, the report lists each stage nothing else reads from whose output differs, with where its change starts (its origins; see <a href="#one-outputs-path-localize---for">one output's path</a>), under <code>end_outputs</code> in the JSON. The text prints the list as <code>outputs that changed at the end:</code> when it says more than the first difference does: more than one such stage, or one whose change starts somewhere else. On a straight line of stages there is one, and it isn't printed. When the origins are more than one stage, the report ranks them (<code>origins_ranked</code>): each stage, with how many of those outputs its change reaches. A stage none of whose recorded inputs differs at some origin (&quot;nothing it read differs&quot;) ranks above one that was only ever given an input that differs and that no recorded link traces to a stage (&quot;an input it was given differs&quot;), since the second may only be passing on a change from outside the record; then most outputs first. The list and the ranking never change a verdict or the exit code.</p>
@@ -791,6 +793,7 @@ answer        35a281ec6835        9f02c1d7a4be        FIRST DIFFERENCE
 </ul>
 <p><strong>Chunk text is opt-in.</strong> A splitting stage that returns <code>ot.chunks(pairs)</code> records a chunk index: each chunk's id, document, length and digest, and no text. With <code>ot.chunks(pairs, keep_text=True)</code> (or the LangChain adapter's <code>--keep-text</code>), each chunk also keeps its text, and <code>--text</code> shows a changed chunk's text diff. The text is shown only after checking that the digest of its bytes equals the chunk's digest; otherwise it says <code>text does not match its digest; not shown</code>. Run folders store each stage's outputs, so treat them like logs that may contain sensitive data. <code>keep_text</code> adds the chunk text to them.</p>
 <p><strong>Input text is opt-in too</strong> (section 16.19). A stage with <code>keep_inputs</code> stores that input's text in plain form in <code>inputs/</code>. Keep inputs only when you would also keep them in a log. <code>trust=&quot;secret&quot;</code> inputs are never kept. <strong>Removing the text is allowed:</strong> delete <code>inputs/</code>, or one file in it, and the run still verifies, because a receipt holds each input's digest, never its text; <code>--text</code> then reads <code>not kept: file missing</code> for that input.</p>
+<p><strong>JSON nested more than 200 levels deep,</strong> on either side, is compared as text, not in canonical key order, with the note <code>nested more than 200 levels deep: compared as text</code>. The depth is counted from the output's bytes, outside strings, so the cap is the same on every Python and stack.</p>
 <p><code>--text</code> never changes a verdict or the exit code. <code>--json</code> prints the same comparison as one JSON document, <code>onetrace-textdiff/0.3</code>, whose fields and escaping are defined in <a href="textdiff-format.html">the textdiff format</a>.</p>
 <h4 id="following-a-changed-corpus-link">Following a changed corpus link</h4>
 <p>When the first difference is at a node whose corpus link changed, <code>--text</code> follows the link one hop into the two linked ingest runs, under its own heading, <code>traced into the linked ingest runs: &lt;run id&gt; -&gt; &lt;run id&gt;</code>:</p>
@@ -1243,7 +1246,7 @@ settings: none changed
 <hr />
 <h2 id="13-api-summary">13. API summary</h2>
 <div class="code"><pre tabindex="0" role="region" aria-label="Code: import onetrace" data-scroll-region><code class="language-python">import onetrace
-onetrace.__version__                         # &quot;0.9.1&quot;
+onetrace.__version__                         # &quot;0.10.0&quot;
 onetrace.digest(path_or_bytes) -&gt; &quot;sha256:&lt;hex&gt;&quot;
 onetrace.current_stage()                     # the running step&#x27;s context (its .name, its .write_json), or None
 onetrace.model_from(run, stages=[...], serve_stage=None)   # a model link, in the corpus-link form (16.20)
@@ -1959,6 +1962,10 @@ onetrace keygen --out &quot;$HOME\keys\recorder.key&quot;
 <li><strong>Only a closed run is signed by default.</strong> A run whose chain does not end with its close receipt (it was killed, or it was written before format 0.4) is refused, with a <code>fix:</code> line naming <code>--not-closed</code>: nothing in its record says it finished, and a signature over it would read as a signature of a finished run. <code>onetrace sign RUN --key PATH --not-closed</code> (or <code>sign_run(run, key, not_closed=True)</code>) signs it anyway, and the record says so inside the signed bytes: format <code>stage-receipt-signature/0.2</code>, with <code>closed: &quot;false&quot;</code>, over <code>stage-receipt-signature/0.2:not-closed:</code> followed by the chain head. <code>--not-closed</code> on a closed run is refused. onetrace-verify 0.6.1 does not read the 0.2 record: it FAILs it, naming the member <code>closed</code>, the stricter reading. A later onetrace-verify reads it as signed and not closed.</li>
 </ul>
 <p><strong>Key custody.</strong> The key is never written into a run folder, never logged and never printed. A key file inside the run folder is refused before it is read, whether it is really there, reached through a link inside the folder, or a hard link to it anywhere under the folder (the refusal names that file, never the key). A key path must be a regular file of at most 64 KiB. In CI, keep the key in the CI secret store and pass it as an environment variable with <code>--key-env</code> or <code>onetrace.env(...)</code>.</p>
+<p><strong>A key onetrace never holds.</strong> A <code>onetrace.signing.Signer</code>, given where a key goes (<code>sign_with=</code>, <code>sign_run(run, signer_object)</code>), signs through its own sign call: a key service's key (Azure Key Vault, AWS KMS) or an HSM's, by <code>alg</code> <code>ecdsa-p256-sha256</code>, <code>ecdsa-p384-sha384</code>, <code>rsa-pss-sha256</code> or <code>ed25519</code>. The record is the same <code>stage-receipt-signature/0.1</code>, and its <code>signer</code> names the key version that signed, as <code>&lt;service&gt; &lt;id&gt;</code>. Before anything is written, onetrace checks the signature against the public key the signer gave, with onetrace-verify's own check; a signature that doesn't verify, a label beside a key reference, or a reference over 200 characters is refused, and nothing is stored. An error names the service and the key, and the error's type, never what the service answered. <code>design/signing_keys.md</code> describes each service.</p>
+<p><strong>Azure Key Vault:</strong> <code>AzureKeyVault(&quot;https://&lt;vault&gt;.vault.azure.net/keys/&lt;name&gt;[/&lt;version&gt;]&quot;, credential)</code> from <code>onetrace.signer_azure</code>, with the <code>[azure]</code> extra (<code>pip install --require-hashes -r requirements-crypto.txt -r requirements-azure.txt</code>). The credential is an <code>azure.identity</code> <code>ManagedIdentityCredential</code> or <code>WorkloadIdentityCredential</code>, nothing else; signing is refused while <code>AZURE_CLIENT_SECRET</code> or another secret variable is set. The key is an EC P-256 or P-384 key, or RSA of at least 3072 bits. The vault is sent the message's digest, never the message, and the record's <code>signer</code> is <code>azure-key-vault &lt;kid&gt;</code>, the version that signed. Tested against a fake of the Azure SDK's transport only; a real key is the deploy test's.</p>
+<p><strong>AWS KMS:</strong> <code>AwsKms(&quot;&lt;key id, ARN or alias&gt;&quot;)</code> from <code>onetrace.signer_aws</code>, with the <code>[aws]</code> extra (boto3, the <code>[s3]</code> extra's pins, <code>requirements-s3.txt</code>). The session's credentials must be an IAM role's (an instance or task role, EKS Pod Identity, or a web identity such as GitHub Actions' OIDC token); signing is refused while <code>AWS_ACCESS_KEY_ID</code> or <code>AWS_SECRET_ACCESS_KEY</code> is set, or where the credentials come from a static key. The key spec is <code>ECC_NIST_P256</code>, <code>ECC_NIST_P384</code>, <code>RSA_3072</code> or <code>RSA_4096</code>. KMS is sent the digest, never the message, and the record's <code>signer</code> is <code>aws-kms &lt;ARN&gt;</code>, the ARN KMS answers, never an alias. Tested against botocore's Stubber only; a real key is the deploy test's.</p>
+<p><strong>A hardware security module, through PKCS#11:</strong> <code>Pkcs11Key(module, token_label, key_label, pin=onetrace.env(&quot;NAME&quot;))</code> from <code>onetrace.signer_pkcs11</code>, with the <code>[pkcs11]</code> extra (<code>pip install --require-hashes -r requirements-crypto.txt -r requirements-pkcs11.txt</code>). <code>module</code> is the HSM vendor's PKCS#11 library; the PIN is the name of an environment variable holding it, never a value. EC P-256 and P-384 keys and RSA of at least 3072 bits; the token signs the digest onetrace computes, and the record's <code>signer</code> is <code>pkcs11 &lt;token&gt;/&lt;key label&gt;/&lt;CKA_ID in hex&gt;</code>. Tested against a real token in CI only, Ubuntu's <code>softhsm2</code> package (the key-services job), and everywhere against a fake of python-pkcs11 that refuses a key object once its session is closed; no SoftHSM runs on the build machine.</p>
 <p><code>--signer</code> (or <code>signer=</code>) is a label the signer claims, such as &quot;nightly CI&quot;. It is stored as a claim and only ever reported as claimed: the name the verifier shows as the signer comes from your trust list, never from the record.</p>
 <p>Signatures are stored the way anchors are (section 15): names are allocated without overwriting, the record is linked in from beside <code>signatures/</code>, and it is reported stored only when it is confirmed in this run's folder. <strong>Sign a run folder that nobody else is writing to.</strong></p>
 <h3 id="173-checking-signatures-onetrace-verify-run---trust-file">17.3 Checking signatures: <code>onetrace-verify RUN --trust FILE</code></h3>
@@ -1997,8 +2004,9 @@ onetrace keygen --out &quot;$HOME\keys\recorder.key&quot;
 </tbody>
 </table></div>
 <p>A FAIL makes the verifier's result FAIL (exit 1). SIGNED-UNTRUSTED and NOT-RUN leave the result as it would be without the signature. After the summary, each count has its own line. An untrusted signature reads &quot;records beside the chain: 1 signed by an untrusted key -- signed, and the signature is valid, but by a key not in your trust file: it shows the record is unchanged since signing, not who signed it. It leaves the result as it would be without it.&quot; <code>--json</code> gives the counts as <code>summary.records_signed_untrusted</code> and <code>summary.records_not_run</code>, each with its note. For a signed run, the text output also prints what a signature does not show, and <code>--json</code> carries the same four statements as <code>&quot;non_claims&quot;</code>. A run with no signature reads exactly as before. The command a run prints when it closes (<code>next: onetrace-verify --require-artifacts …</code>, section 16.18) has no <code>--trust</code>, since a run can't know its reader's trust file: add <code>--trust FILE</code> to see a trusted signature as PASS.</p>
+<p><strong>The key version that signed: <code>--key-set FILE</code>.</strong> A signature made through a key service (section 17.2) names the key version that signed in <code>signer</code>, as <code>&lt;service&gt; &lt;id&gt;</code>. Given the key's public keys as a key set, <code>{&quot;format&quot;: &quot;onetrace-key-set/0.1&quot;, &quot;keys&quot;: [{&quot;service&quot;, &quot;id&quot;, &quot;alg&quot;, &quot;public_key&quot;}]}</code>, which the key's owner exports from the service once per version, the signature row adds <code>key version &lt;id&gt; verified against the key set</code> where the set names that version with the record's public key, and <code>key version &lt;id&gt; claimed, not checked</code> where no set is given or it doesn't name the version. A set that names the version with another public key is FAIL. The version is reported beside the row's own outcome, never in place of it: the trust file still decides PASS or SIGNED-UNTRUSTED. After a key rotates, a run signed under the old version still verifies: keep the old version in the key set and its <code>key_id</code> in the trust file. The verifier never calls the service.</p>
 <p><strong>The order of the checks is fixed.</strong> The file's size and nesting caps, the record's structure and its binding to this run's chain head come first, with or without the extra and whatever the algorithm; a failure there is FAIL. Only then may a row read NOT-RUN. A malformed record, or one for another run, is never shown as NOT-RUN.</p>
-<p><strong>The record:</strong> <code>format</code>, <code>&quot;stage-receipt-signature/0.1&quot;</code>; <code>chain_head</code>; <code>alg</code>, <code>&quot;ed25519&quot;</code>; <code>public_key</code>, 64 lowercase hex; <code>key_id</code>, which must be the public key's fingerprint; <code>signature</code>, base64 of the 64-byte signature over <code>stage-receipt-signature/0.1:</code> followed by the chain head; and optionally <code>signer</code>, the claimed label. A record written as <code>onetrace-signature/0.1</code>, the name before 0.2.0, is FAIL: a development build before 0.2.0 wrote it, and it can't be made valid. The fix is to move it out of <code>signatures/</code> and sign the run again with <code>onetrace sign</code>, which writes the new one.</p>
+<p><strong>The record:</strong> <code>format</code>, <code>&quot;stage-receipt-signature/0.1&quot;</code>; <code>chain_head</code>; <code>alg</code>, <code>&quot;ed25519&quot;</code>, or one of the three a key service signs with, <code>&quot;ecdsa-p256-sha256&quot;</code>, <code>&quot;ecdsa-p384-sha384&quot;</code> and <code>&quot;rsa-pss-sha256&quot;</code> (an RSA key of at least 3072 bits); <code>public_key</code>, for Ed25519 64 lowercase hex, for the others the key's SubjectPublicKeyInfo in lowercase hex; <code>key_id</code>, which must be the sha256 of those bytes; <code>signature</code>, base64 of the 64-byte signature over <code>stage-receipt-signature/0.1:</code> followed by the chain head; and optionally <code>signer</code>, the claimed label. A record written as <code>onetrace-signature/0.1</code>, the name before 0.2.0, is FAIL: a development build before 0.2.0 wrote it, and it can't be made valid. The fix is to move it out of <code>signatures/</code> and sign the run again with <code>onetrace sign</code>, which writes the new one.</p>
 <p><strong>onetrace's own strictness.</strong> The approved −01 text leaves these open:</p>
 <ul>
 <li>a member the record format doesn't define is FAIL, and the row names it;</li>
@@ -2179,6 +2187,50 @@ OTLP over HTTP on port 4318 and shows traces at http://localhost:16686. No key:<
 <p><code>tests/test_otel_collector_recipe.py</code> reads the configuration from this section, checks it parses and that every
 name in it is the Collector's own, and, where an otelcol-contrib binary is named, sends an exported run through it to
 a recording receiver on this machine and checks that every span arrives with its ids unchanged.</p>
+<h3 id="182-the-recorders-own-health">18.2 The recorder's own health</h3>
+<p><strong>In onetrace 0.10; not a member of any format.</strong> The recorder keeps counts and timings about itself, never in a record:
+<code>Recorder.health()</code> gives them, and <code>Recorder(..., health_out=&quot;health.json&quot;)</code> writes them when the run closes, as one
+OTLP/JSON metrics document (<code>onetrace.otel.health_metrics</code>), to a path outside the run folder (one inside it is
+refused before anything is written). Send that file to your backend as you send any OTLP/JSON; the run's own export
+(<code>onetrace export otel</code>) is unchanged, and the same run still exports to the same bytes.</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: Metric, Kind, What it counts" data-scroll-region><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Kind</th>
+<th>What it counts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>onetrace.recorder.steps_written</code></td>
+<td>sum</td>
+<td>receipts written, the close receipt among them</td>
+</tr>
+<tr>
+<td><code>onetrace.recorder.writes_failed</code></td>
+<td>sum</td>
+<td>receipts whose write failed, each recorded as a gap. A write is never retried, so there is no retry count</td>
+</tr>
+<tr>
+<td><code>onetrace.recorder.queue_depth_max</code></td>
+<td>gauge</td>
+<td>the most receipts waiting for the writer at once</td>
+</tr>
+<tr>
+<td><code>onetrace.recorder.queue_drops</code></td>
+<td>sum</td>
+<td>steps <code>queue=&quot;drop&quot;</code> dropped, the queue full</td>
+</tr>
+<tr>
+<td><code>onetrace.recorder.recording_seconds</code></td>
+<td>sum</td>
+<td>time spent building receipts and writing them</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each data point carries <code>onetrace.run_id</code> and <code>onetrace.queue</code>. The times are the recorder's own clock: two runs never
+give the same file, and nothing reads it back.</p>
 <h2 id="19-recording-hermes-agent">19. Recording Hermes Agent</h2>
 <p>onetrace includes a plugin for <a href="https://github.com/NousResearch/hermes-agent">Hermes Agent</a> that
 writes <strong>one run per Hermes turn</strong> from Hermes' observer hooks. It only observes. It never blocks
@@ -2319,9 +2371,14 @@ it as not closed. A process that exits normally before a turn's end closes that 
 turn never ended.</li>
 <li><strong>Turns that report no end.</strong> Hermes does not report the end of a fork that keeps no history,
 such as its background review. Such a turn's run closes when the process exits, and says so.</li>
-<li><strong>A model-call record.</strong> The record says whether a credential went with the call, and Hermes'
-observer payloads do not say. So a model step carries no <code>model_call.json</code> and no
-<code>model_usage</code>; its token counts are assertions.</li>
+<li><strong>Whether a credential went with a call.</strong> Hermes' observer payloads do not say. An answered model
+step writes its <code>model_call.json</code> as <code>model-call-record/1.2</code>, whose <code>credential</code> reads
+<code>not observed: Hermes' observer payloads do not say whether a credential was sent</code>, and
+<code>model_usage</code> from the counts Hermes' payload gives, each it doesn't give <code>not observed</code>. The
+request and reply digests are <code>not observed</code> too: Hermes gives both through its sanitizer, not as
+sent. A model step that failed writes no record. With keeping off, the record is an output by
+digest only, as every output is; onetrace-verify reads its content where it was kept
+(<code>ONETRACE_HERMES_KEEP=1</code>). onetrace-verify 0.9.1 reads a 1.2 record's format NOT-RUN.</li>
 <li><strong>Hooks Hermes doesn't run.</strong> Under Hermes' safe-worker policy no plugin hook runs, and nothing is
 recorded.</li>
 </ul>
@@ -2338,7 +2395,167 @@ and 3.12 the tests installed Hermes' dependencies, which it lists for 3.14 only,
 and no key: Hermes asks for a key string for an endpoint, so the tests give it a fixed placeholder,
 which the endpoint never reads. Each run verified with onetrace-verify 0.9.1, with no network calls.
 No other Hermes release was tested.</p>
-<nav class="pager" aria-label="Previous and next"><a class="prev" href="/onetrace/errors.html"><span>← Previous</span>Errors and fixes</a><a class="next" href="/onetrace/format.html"><span>Next →</span>Record format</a></nav></main><aside class="docs-toc" aria-label="On this page"><b>On this page</b><a href="#1-what-onetrace-is-in-one-page">1. What onetrace is, in one page</a><a href="#2-install">2. Install</a><a href="#3-five-minute-quickstart">3. Five-minute quickstart</a><a href="#4-core-concepts">4. Core concepts</a><a href="#5-integrating-onetrace-into-your-code-step-by-step">5. Integrating onetrace into your code, step by step</a><a href="#6-branching-pipelines-dags">6. Branching pipelines (DAGs)</a><a href="#7-what-a-run-folder-contains">7. What a run folder contains</a><a href="#8-verifying-a-run">8. Verifying a run</a><a href="#9-framework-integrations-langchain-llamaindex-langflow">9. Framework integrations (LangChain, LlamaIndex, Langflow)</a><a href="#10-comparing-runs">10. Comparing runs</a><a href="#11-using-onetrace-in-ci">11. Using onetrace in CI</a><a href="#12-common-errors-and-what-they-mean">12. Common errors and what they mean</a><a href="#13-api-summary">13. API summary</a><a href="#14-known-limitations">14. Known limitations</a><a href="#15-anchoring-a-run">15. Anchoring a run</a><a href="#16-decorators">16. Decorators</a><a href="#17-signing-a-run">17. Signing a run</a><a href="#18-seeing-a-run-in-your-tracing-tool">18. Seeing a run in your tracing tool</a><a href="#19-recording-hermes-agent">19. Recording Hermes Agent</a></aside></div>
+<h2 id="20-recording-on-what-basis-a-model-was-chosen">20. Recording on what basis a model was chosen</h2>
+<p><strong>A route says which model a router chose for a model call, from which candidates, under which catalogue, and on
+what basis.</strong> It goes on the receipt of a step of kind <code>model call</code>, as its <code>route</code> member (format 0.6; the format's
+own text is in <code>format.md</code>, &quot;Format 0.6&quot;). A model call with no routing gets none.</p>
+<h3 id="201-your-own-code-chooses-ctxroute">20.1 Your own code chooses: <code>ctx.route</code></h3>
+<p>Inside a step, <code>ot.current_stage()</code> is its context, <code>ctx</code> in a <code>Recorder</code> stage's function.</p>
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: @ot.stage(&quot;answer&quot;, instrument=llm, kind=&quot;model " data-scroll-region><code class="language-python">@ot.stage(&quot;answer&quot;, instrument=llm, kind=&quot;model call&quot;)
+def answer(question):
+    tier = &quot;strong&quot; if len(question) &gt; 200 else &quot;cheap&quot;
+    model = {&quot;strong&quot;: &quot;local-large&quot;, &quot;cheap&quot;: &quot;gpt-small&quot;}[tier]
+    ot.current_stage().route(router={&quot;name&quot;: &quot;app&quot;, &quot;config&quot;: {&quot;strong_over&quot;: &quot;200&quot;}},
+                             chosen=model, basis={&quot;kind&quot;: &quot;rule&quot;, &quot;label&quot;: tier},
+                             candidates=[&quot;gpt-small&quot;, &quot;local-large&quot;],
+                             catalogue=&quot;models/catalogue.json&quot;, query=question)
+    return call_model(model, question)
+</code></pre></div>
+<ul>
+<li><strong><code>router</code></strong>: its <code>name</code>, <code>version</code> where known, and its configuration as <code>config</code> (recorded by the sha256 of its
+canonical JSON) or <code>config_status</code>, the reason it was not seen.</li>
+<li><strong><code>basis</code></strong>: <code>kind</code>, one of <code>classifier</code>, <code>rule</code>, <code>similarity</code>, <code>fallback</code>, <code>fixed</code>; <code>label</code>, the router's own name
+for the branch taken; <code>score</code> and <code>threshold</code> where the router gives them; <code>step</code>, the node id of an earlier step of
+kind <code>decision</code> that made the choice. With <code>&quot;private&quot;: True</code>, the label is recorded by its digest only.</li>
+<li><strong><code>query</code></strong>: the routed text, recorded by its sha256 only, never as text.</li>
+<li><strong><code>attempts</code></strong>: a fallback walk, each <code>(model, outcome)</code>, the outcome <code>ok</code>, <code>error: &lt;type&gt;</code> or <code>skipped: &lt;reason&gt;</code>.
+The walk is one step; <code>route served</code> reads the last attempt.</li>
+<li><strong><code>gate</code></strong>: the onedoor decision reference that allowed the route, recorded as it is.</li>
+<li><strong><code>where</code></strong>: <code>in process</code> (the default), or <code>gateway</code> for what a gateway told you.</li>
+</ul>
+<p>A member you don't give is written as <code>not observed: not given</code>, so a reader can tell &quot;not given&quot; from &quot;none&quot;. A
+value out of form is refused, naming it, and <code>ctx.route</code> on a step of another kind is refused.</p>
+<h3 id="202-a-library-router-otroutehook">20.2 A library router: <code>ot.route.hook</code></h3>
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: route = ot.route.hook(controller.route, router={" data-scroll-region><code class="language-python">route = ot.route.hook(controller.route, router={&quot;name&quot;: &quot;routellm&quot;, &quot;version&quot;: &quot;0.2.0&quot;, &quot;config&quot;: cfg},
+                      basis=lambda model: {&quot;kind&quot;: &quot;classifier&quot;, &quot;label&quot;: model},
+                      candidates=[&quot;gpt-small&quot;, &quot;local-large&quot;], catalogue=&quot;models/catalogue.json&quot;)
+model = route(prompt, &quot;mf&quot;, 0.11593)   # the router&#x27;s own call, its result unchanged
+</code></pre></div>
+<p><code>ot.route.hook(fn, ...)</code> wraps a router's choosing function. Each call records the route from the call (the first
+positional argument is the query, by digest; give <code>query=</code> to say otherwise) and its result (the chosen model; give
+<code>chosen=</code> to read it from another result), and leaves it for the next step of kind <code>model call</code> written in the same
+thread or task. That step takes it, and only that one; <code>ctx.route</code> on the step wins.</p>
+<ul>
+<li><strong>A route the hook cannot build</strong> (a result that is not a model id, say) is not recorded. The router returns as it
+would, and the model step's run says so: a boundary of kind <code>route not recorded</code>, naming what was wrong.</li>
+<li><strong>Not seen:</strong> a router that runs in another thread or process than its model call, and a router's score it does not
+return. RouteLLM computes its strong-win rate and discards it; pass a <code>basis</code> function that reads what the router
+exposes, or the score stays absent.</li>
+</ul>
+<h3 id="203-the-catalogue">20.3 The catalogue</h3>
+<p>The catalogue is the file your router reads its models from: a JSON object, one entry per model id, each with <code>id</code>,
+<code>provider</code>, <code>hosting</code> (<code>public</code> or <code>self-hosted</code>), <code>cost</code>, <code>context</code>, <code>properties</code> and <code>aliases</code>, as <code>format.md</code> gives
+them. <code>aliases</code> lists the provider ids an entry is served as, such as a dated id, so <code>route served</code> can read the
+response's id against it.
+Given as <code>catalogue=</code> (its path or its bytes), it is recorded by the sha256 of the file's bytes, and each candidate by
+the sha256 of its entry's canonical JSON. With <code>keep_catalogue=True</code> the file itself is kept at
+<code>route/&lt;receipt stem&gt;/catalogue.json</code>, beside <code>artifacts/</code>, and <code>onetrace-verify</code> checks both digests against it.
+<code>catalogue_version=</code> names the version you give it. onetrace records the catalogue; it does not rank models or check
+prices.</p>
+<h3 id="204-what-onetrace-verify-reads">20.4 What <code>onetrace-verify</code> reads</h3>
+<div class="table" tabindex="0" role="region" aria-label="Table: Row, What it reads" data-scroll-region><table>
+<thead>
+<tr>
+<th>Row</th>
+<th>What it reads</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;receipt&gt;: route</code></td>
+<td>every member in form, on a step of kind <code>model call</code></td>
+</tr>
+<tr>
+<td><code>&lt;receipt&gt;: route chosen</code></td>
+<td>the chosen model is among the candidates (NOT-RUN where they were not seen)</td>
+</tr>
+<tr>
+<td><code>&lt;receipt&gt;: route served</code></td>
+<td>the step's model-call record names the chosen model (or the last attempt's) in its request and response</td>
+</tr>
+<tr>
+<td><code>&lt;receipt&gt;: route attempts</code></td>
+<td>no attempt after one that answered; on a step that returned, the last answered</td>
+</tr>
+<tr>
+<td><code>&lt;receipt&gt;: route catalogue</code></td>
+<td>the kept catalogue's digest, and each candidate's entry digest (NOT-RUN where it was not kept)</td>
+</tr>
+<tr>
+<td><code>decisions: the route's gate: &lt;receipt&gt;</code></td>
+<td>with <code>--decisions EXPORT</code>: the gate's decision is in the export, and its <code>action.model</code> is the chosen model</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>onetrace.sdk_verify</code> reads the first five the same way. <strong>onetrace-verify 0.6.1, 0.7.0, 0.7.1 and 0.8.0 read a run
+with a route as they read the same run without one:</strong> exit 0, no FAIL row, measured on the format's vectors
+(<code>tests/format_0_4/</code>, A227 to A233 and R322 to R331), each built from its PyPI sdist by hash, with no network calls but
+the downloads.</p>
+<h3 id="205-what-a-route-does-not-show">20.5 What a route does not show</h3>
+<p>A route records what the router said it chose and on what basis. It does not show the choice was right, or that the
+router's reason is its real reason. <code>route served</code> shows the record and the route agree, not which model a provider
+ran, and it compares ids as written, never by prefix: a provider that answers <code>gpt-4o-2024-08-06</code> for a request
+naming <code>gpt-4o</code> reads FAIL, unless the kept catalogue lists that id in the <code>gpt-4o</code> entry's <code>aliases</code>. <strong>Not yet
+recorded:</strong> a gateway's own decision (LiteLLM's proxy, vLLM Semantic Router, Kong, Plano), the
+routing headers a gateway sends back, onetrace-auto hooks on LiteLLM's <code>Router</code>, RouteLLM or semantic-router, a
+framework's branch or fallback as a route, and the route in <code>onetrace export otel</code>.</p>
+<h2 id="21-redacting-a-field-of-an-output">21. Redacting a field of an output</h2>
+<p><strong>Format 0.6, onetrace 0.10.</strong> A value inside a stage's JSON output that must never be kept, a customer's email,
+say, can be recorded by its digest alone:</p>
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: rec = Recorder(&quot;runs/r&quot;, declared_stages=[&quot;answe" data-scroll-region><code class="language-python">rec = Recorder(&quot;runs/r&quot;, declared_stages=[&quot;answer&quot;], redact=[
+    {&quot;stage&quot;: &quot;answer&quot;, &quot;output&quot;: &quot;answer.json&quot;, &quot;pointer&quot;: &quot;/user/email&quot;},
+    {&quot;stage&quot;: &quot;answer&quot;, &quot;pointer&quot;: &quot;/items/0/token&quot;},          # every JSON output of the stage
+])
+</code></pre></div>
+<ul>
+<li><strong>The rule</strong> is the path rule of a mask's <code>fields</code> (section 10, <code>--mask</code>): the stage, the output's name (left out
+for every JSON output of the stage), and an RFC 6901 JSON pointer into it. <code>redact=</code> also takes an
+<code>onetrace-redact/0.1</code> file, <code>{&quot;format&quot;: &quot;onetrace-redact/0.1&quot;, &quot;fields&quot;: [...]}</code>.</li>
+<li><strong>At the write,</strong> each value a pointer reaches is replaced in the output's text by
+<code>{&quot;onetrace.redacted&quot;:&quot;sha256:&lt;hex&gt;&quot;}</code>, the sha256 of the value's bytes exactly as written. Every other byte of
+the output stays as written. The output's digest, and the chain, cover the redacted bytes, so the run verifies
+under any onetrace-verify, and no file of the run holds the value.</li>
+<li><strong>The receipt</strong> names what it redacted, under <code>redacted</code>: each <code>{output, pointer, digest}</code>.</li>
+<li><strong>A rule that reaches nothing</strong> in the run is named in the close receipt's constant
+<code>onetrace.redaction_unmatched</code>, as <code>&lt;stage&gt;: &lt;output or *&gt; &lt;pointer&gt;</code>.</li>
+<li><strong>Refused, before anything is written:</strong> a rule naming an undeclared stage, a pointer that isn't one, <code>&quot;&quot;</code> (the
+whole output), and a record's own file (<code>model_call.json</code>, <code>embedding_call.json</code>, <code>.steps.json</code>). <strong>At the
+write:</strong> an output a rule names that isn't JSON, a JSON output with a duplicate key, and a streamed output
+(<code>write_stream</code>, <code>write_file</code>): a redacted output is written whole, with <code>ctx.write</code>.</li>
+<li><strong>onetrace-verify's row,</strong> <code>&lt;receipt&gt;: redacted</code>: the receipt is authoritative. Each entry's output, where it was
+kept, holds at its pointer the marker with the entry's digest, or the row fails; an output not kept reads NOT-RUN.
+A marker-shaped object the receipt doesn't name is the app's own value, and the row says so. The row never says
+what a redacted value was.</li>
+</ul>
+<p><strong>What it does not do.</strong> A digest of a short or guessable value (a yes or no, a small number, a known list) can be
+found by trying each value: redaction keeps the value out of the files, not out of reach of a guess. An input is
+never stored, only its digest (section 7); a field of it is redacted where it was written, as an earlier stage's
+output. The value the stage's own code returned is not changed in memory.</p>
+<h2 id="22-what-the-model-saw-a-model-calls-context">22. What the model saw: a model call's context</h2>
+<p><strong>Format 0.6, onetrace 0.10.</strong> On a step of kind <code>model call</code>, <code>ctx.context(sources, assembled=None, budget=None)</code>
+records what the call's context was assembled from, each source by its digest, never its text:</p>
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: ctx.context([" data-scroll-region><code class="language-python">ctx.context([
+    {&quot;name&quot;: &quot;system&quot;, &quot;kind&quot;: &quot;system&quot;, &quot;content&quot;: system_prompt, &quot;status&quot;: &quot;kept&quot;},
+    {&quot;name&quot;: &quot;doc-2&quot;, &quot;kind&quot;: &quot;retrieved&quot;, &quot;content&quot;: doc2, &quot;status&quot;: &quot;dropped&quot;, &quot;reason&quot;: &quot;over the token budget&quot;},
+    {&quot;name&quot;: &quot;history&quot;, &quot;kind&quot;: &quot;history&quot;, &quot;content&quot;: history, &quot;status&quot;: &quot;summarised&quot;, &quot;kept&quot;: summary},
+], assembled=prompt_as_sent, budget=8000)
+</code></pre></div>
+<ul>
+<li><strong>A source</strong> is its <code>name</code> (each once), its <code>kind</code> (<code>system</code>, <code>user</code>, <code>history</code>, <code>memory</code>, <code>retrieved</code>,
+<code>tool result</code>, <code>other</code>), its <code>content</code> (bytes or text, hashed and never kept), its <code>status</code> (<code>kept</code>, <code>truncated</code>,
+<code>summarised</code>, <code>dropped</code>), and, for a source truncated or summarised, <code>kept</code>: what went in, hashed too. A <code>reason</code> is
+kept as written.</li>
+<li><strong>The receipt's <code>context</code></strong> holds each source as <code>{name, kind, digest, status}</code>, with <code>kept_digest</code> and <code>reason</code>
+where given, in the order given; <code>assembled_digest</code>, the digest of the context as sent, and <code>budget</code>,
+<code>{&quot;tokens&quot;: &quot;&lt;n&gt;&quot;}</code>, where given.</li>
+<li><strong>Refused:</strong> a step of another kind; a kind or status outside its list; <code>kept</code> on a source kept whole or dropped,
+or none on one truncated or summarised; a name given twice.</li>
+</ul>
+<p><strong>What it does not show.</strong> The digests show which content went in, as the app gave it, not that the app gave all of
+it, nor how a token count was reached. onetrace-verify's row, <code>&lt;receipt&gt;: context</code>, reads its form only: each
+source's members and types, and the digests' form; never that the context is what the model saw. onetrace-verify
+0.9.1 reads a run that holds it exit 0, with no row about it.</p>
+<nav class="pager" aria-label="Previous and next"><a class="prev" href="/onetrace/errors.html"><span>← Previous</span>Errors and fixes</a><a class="next" href="/onetrace/format.html"><span>Next →</span>Record format</a></nav></main><aside class="docs-toc" aria-label="On this page"><b>On this page</b><a href="#1-what-onetrace-is-in-one-page">1. What onetrace is, in one page</a><a href="#2-install">2. Install</a><a href="#3-five-minute-quickstart">3. Five-minute quickstart</a><a href="#4-core-concepts">4. Core concepts</a><a href="#5-integrating-onetrace-into-your-code-step-by-step">5. Integrating onetrace into your code, step by step</a><a href="#6-branching-pipelines-dags">6. Branching pipelines (DAGs)</a><a href="#7-what-a-run-folder-contains">7. What a run folder contains</a><a href="#8-verifying-a-run">8. Verifying a run</a><a href="#9-framework-integrations-langchain-llamaindex-langflow">9. Framework integrations (LangChain, LlamaIndex, Langflow)</a><a href="#10-comparing-runs">10. Comparing runs</a><a href="#11-using-onetrace-in-ci">11. Using onetrace in CI</a><a href="#12-common-errors-and-what-they-mean">12. Common errors and what they mean</a><a href="#13-api-summary">13. API summary</a><a href="#14-known-limitations">14. Known limitations</a><a href="#15-anchoring-a-run">15. Anchoring a run</a><a href="#16-decorators">16. Decorators</a><a href="#17-signing-a-run">17. Signing a run</a><a href="#18-seeing-a-run-in-your-tracing-tool">18. Seeing a run in your tracing tool</a><a href="#19-recording-hermes-agent">19. Recording Hermes Agent</a><a href="#20-recording-on-what-basis-a-model-was-chosen">20. Recording on what basis a model was chosen</a><a href="#21-redacting-a-field-of-an-output">21. Redacting a field of an output</a><a href="#22-what-the-model-saw-a-model-calls-context">22. What the model saw: a model call's context</a></aside></div>
 <footer><div class="wrap stack-lg"><div class="foot">
 <div class="stack"><a class="brand" href="/"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="10" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="19" y="9" width="6" height="8" rx="2" fill="#f5a524"/><path d="M8 13h2M17 13h2" stroke="#a9b7cb" stroke-width="2"/></svg>onetrace <small>by oneproof</small></a><p>A checkable record of what your AI pipeline did, and the comparison that finds what changed.</p><p><a href="mailto:onetrace@oneproof.dev">onetrace@oneproof.dev</a></p></div>
 <div><p class="foot-title">Start</p><ul><li><a href="/developers.html#install">Install</a></li><li><a href="/developers.html#examples">Examples</a></li><li><a href="/developers.html#instrument">Instrument</a></li><li><a href="https://demo.oneproof.dev">Live demo</a></li><li><a href="/industries/">Examples by industry</a></li></ul></div>
