@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new · onetrace</title>
-<meta name="description" content="onetrace releases, latest first: onetrace-console 1.0.0 on onetrace 0.10.0, onetrace 0.10.0 with onetrace-explain 0.3.3, onetrace 0.9.1, onetrace-console 0.9.1 on onetrace 0.9.0, onetrace-console 0.9.0, onetrace 0.9.0, onetrace-console 0.8.0 on onetrace 0.8.0, onetrace 0.8.0 with onetrace-explain 0.3.1, onetrace-console 0.7.0 with onetrace-explain 0.3.0, onetrace-console 0.6.1, onetrace 0.7.1, onetrace-console 0.6.0, onetrace 0.7.0, onetrace-console 0.5.1 and onetrace-explain 0.2.0, then earlier releases.">
+<meta name="description" content="onetrace releases, latest first: onetrace-console 1.0.1 on onetrace 0.10.0, onetrace-console 1.0.0 on onetrace 0.10.0, onetrace 0.10.0 with onetrace-explain 0.3.3, onetrace 0.9.1, onetrace-console 0.9.1 on onetrace 0.9.0, onetrace-console 0.9.0, onetrace 0.9.0, onetrace-console 0.8.0 on onetrace 0.8.0, onetrace 0.8.0 with onetrace-explain 0.3.1, onetrace-console 0.7.0 with onetrace-explain 0.3.0, onetrace-console 0.6.1, onetrace 0.7.1, onetrace-console 0.6.0, onetrace 0.7.0, onetrace-console 0.5.1 and onetrace-explain 0.2.0, then earlier releases.">
 <link rel="canonical" href="https://oneproof.dev/whats-new.html">
 <meta property="og:title" content="What's new · onetrace">
-<meta property="og:description" content="onetrace releases, latest first: onetrace-console 1.0.0 on onetrace 0.10.0, onetrace 0.10.0 with onetrace-explain 0.3.3, onetrace 0.9.1, onetrace-console 0.9.1 on onetrace 0.9.0, onetrace-console 0.9.0, onetrace 0.9.0, onetrace-console 0.8.0 on onetrace 0.8.0, onetrace 0.8.0 with onetrace-explain 0.3.1, onetrace-console 0.7.0 with onetrace-explain 0.3.0, onetrace-console 0.6.1, onetrace 0.7.1, onetrace-console 0.6.0, onetrace 0.7.0, onetrace-console 0.5.1 and onetrace-explain 0.2.0, then earlier releases.">
+<meta property="og:description" content="onetrace releases, latest first: onetrace-console 1.0.1 on onetrace 0.10.0, onetrace-console 1.0.0 on onetrace 0.10.0, onetrace 0.10.0 with onetrace-explain 0.3.3, onetrace 0.9.1, onetrace-console 0.9.1 on onetrace 0.9.0, onetrace-console 0.9.0, onetrace 0.9.0, onetrace-console 0.8.0 on onetrace 0.8.0, onetrace 0.8.0 with onetrace-explain 0.3.1, onetrace-console 0.7.0 with onetrace-explain 0.3.0, onetrace-console 0.6.1, onetrace 0.7.1, onetrace-console 0.6.0, onetrace 0.7.0, onetrace-console 0.5.1 and onetrace-explain 0.2.0, then earlier releases.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://oneproof.dev/whats-new.html">
 <meta property="og:image" content="https://oneproof.dev/og.png">
@@ -33,6 +33,25 @@
 <section class="band" style="padding-top:24px">
   <div class="wrap">
     <span class="anchor" id="upgrade"></span>
+    <article class="rel" id="console101">
+      <div class="ver">onetrace-console 1.0.1<small>released 2026-12-02 · on onetrace 0.10.0</small></div>
+      <div class="stack">
+        <h2 style="font-size:1.5rem">Every page now leads with the answer, and the console is ready for onetrace&#x27;s next record format.</h2>
+        <div class="grid g3"><div class="card"><h3>A run page that starts with what matters</h3><p>Open a run and see its finding first, then how it was stopped if a rule stopped it, then each step with what changed against the baseline.</p></div><div class="card"><h3>Memory you can trace</h3><p>See every memory store and key as a graph: which run wrote a value, which runs read it, and the flags on each.</p></div><div class="card"><h3>Get around faster</h3><p>Jump to any page, use keyboard shortcuts, and copy a link to where you are, from the top of every page, on a phone too.</p></div></div>
+        <ul class="also"><li>A record that doesn&#x27;t hold up is one clear red card, with the failing check and its evidence.</li><li>Pipelines, Incidents, Authorization and Settings are redrawn to read at a glance.</li><li>Reads runs recorded in a later 0.x format, such as the one onetrace 0.11 writes.</li><li>The hosted demo now has 66 runs in 16 pipelines.</li></ul>
+        <details class="tech"><summary>Technical details</summary><div class="in">
+        <p class="tech-lead"><b>Pages redrawn to the console&#x27;s design; no stored format, API or record changes.</b></p>
+        <div class="grid g3">
+          <div class="card"><h3>Pages, not data</h3><p>1.0.1 changes how pages look and read. A page sealed before keeps its seal and is never drawn again.</p></div>
+          <div class="card"><h3>A later 0.x format</h3><p>Runs whose receipts use a later 0.x format are read as onetrace&#x27;s rule for a later minor says: as that family&#x27;s 0.6, with the verifier 0.6 needs. A later major is refused as before.</p></div>
+        </div>
+        <p class="note"><b>Known issues:</b> on the memory pages, a run that only read a value first written by a run that didn&#x27;t hold up shows the same mark as that run; its own verdict is on its run and pipeline pages. The release notes also list issues found after release in the project&#x27;s CI and test files, none of which changes what the console shows. All are fixed in 1.1.</p>
+        </div></details>
+        <div class="code"><div class="label"><span>Install</span><button class="copy" type="button">Copy</button></div><pre tabindex="0" role="region" aria-label="Code: install onetrace-console" data-scroll-region>pip install "onetrace-console==1.0.1"</pre></div>
+        <p class="muted" style="font-size:15px"><a href="https://github.com/shamiksaharcciit-oss/onetrace-console/releases/tag/v1.0.1">Release notes and known issues</a> · <a href="https://github.com/shamiksaharcciit-oss/onetrace-console/blob/v1.0.1/CHANGELOG.md">Changelog</a> · <a href="/faq.html">FAQ</a></p>
+      </div>
+    </article>
+
     <article class="rel" id="console100">
       <div class="ver">onetrace-console 1.0.0<small>released 2026-11-28 · on onetrace 0.10.0</small></div>
       <div class="stack">
