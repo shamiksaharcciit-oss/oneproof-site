@@ -72,7 +72,7 @@ onetrace doctor</pre></div></div>
 pip install onetrace "onetrace-console[neighbours]" "onetrace-explain[keyring]"
 onetrace doctor</pre></div></div>
       </div>
-      <p class="muted" style="font-size:15px"><code>onetrace doctor</code> checks your setup. Your prompt starts with <code>(.venv)</code> while the environment is active. <code>[neighbours]</code> adds what finding similar runs needs (onnxruntime, tokenizers and numpy, about 140 to 170 MB on disk, by system); no model is downloaded until you turn the feature on, from the console (step 5b). <code>[keyring]</code> lets Explain keep its key in your system's keychain. For a smaller install, leave both out: <code>pip install onetrace onetrace-console onetrace-explain</code>. Console 1.0.0 pins onetrace 0.10.0, the current onetrace, so one environment holds them all; onetrace-auto 0.10.0 and onetrace-explain 0.3.3 install beside it.</p>
+      <p class="muted" style="font-size:15px"><code>onetrace doctor</code> checks your setup. Your prompt starts with <code>(.venv)</code> while the environment is active. <code>[neighbours]</code> adds what finding similar runs needs (onnxruntime, tokenizers and numpy, about 140 to 170 MB on disk, by system); no model is downloaded until you turn the feature on, from the console (step 5b). <code>[keyring]</code> lets Explain keep its key in your system's keychain. For a smaller install, leave both out: <code>pip install onetrace onetrace-console onetrace-explain</code>. Console 1.0.1 pins onetrace 0.10.0, so this environment holds onetrace 0.10.0, and onetrace-auto 0.10.0 and onetrace-explain 0.3.4 install beside it. onetrace 0.11.0, the current onetrace, goes in your app&#x27;s own environment and sends its runs to the console: console 1.0.1 stores what onetrace 0.11 writes.</p>
       <details><summary>New to Python or virtual environments?</summary><div class="in">
         <p>A virtual environment keeps what you install here apart from the rest of your computer. Come back to it later with <code>cd</code> into the folder and the activate line again.</p>
         <p>If <code>onetrace-console --version</code> shows <code>0.0.0</code>, an older install answered first: make a fresh environment and install there.</p>
@@ -204,19 +204,21 @@ and tell me the exact commands to run my program and open its runs in onetrace-c
       <div class="mini" id="auto">
         <div class="mini-head"><span class="n">4b</span><h3>Zero-config</h3><span class="tag">onetrace-auto</span></div>
         <p class="sub">Run your app as you do today, started through <code>onetrace-run</code>. Each call it makes through a supported library becomes a recorded step. Your code doesn't change.</p>
-        <div class="note"><b>Zero-config runs open in the console.</b> From console 1.0.0, the console runs on onetrace 0.10.0 and reads record format 0.6 and earlier, so <code>pip install "onetrace-auto==0.10.0"</code> goes in step 1's environment, beside the console, on the same onetrace. A run it records shows the libraries it hooked and each gap.</div>
-        <div class="code"><div class="label"><span>In your app's environment</span><button class="copy" type="button">Copy</button></div><pre tabindex="0" role="region" aria-label="Code: pip install &quot;onetrace-auto==0.10.0&quot;" data-scroll-region>pip install "onetrace-auto==0.10.0"
+        <div class="note"><b>Zero-config runs open in the console.</b> From console 1.0.1, the console reads what onetrace 0.11 writes, so <code>pip install "onetrace-auto==0.11.0"</code> goes in your app's environment, on onetrace 0.11.0, and its runs are sent to the console. Beside the console in step 1's environment, on the console's onetrace 0.10.0, it's <code>onetrace-auto==0.10.0</code>. A run it records shows the libraries it hooked and each gap.</div>
+        <div class="code"><div class="label"><span>In your app's environment</span><button class="copy" type="button">Copy</button></div><pre tabindex="0" role="region" aria-label="Code: pip install &quot;onetrace-auto==0.11.0&quot;" data-scroll-region>pip install "onetrace-auto==0.11.0"
 onetrace-run python app.py        <span class="c"># or: ONETRACE_AUTO=1 python app.py</span>
 onetrace diff runs/&lt;run A&gt; runs/&lt;run B&gt;</pre></div>
         <div class="tbl" tabindex="0" role="region" aria-label="Table: Library, Versions, Each call records" data-scroll-region><table>
           <thead><tr><th>Library</th><th>Versions</th><th>Each call records</th></tr></thead>
           <tbody>
-            <tr><td><code>openai</code></td><td>1.40 to below 4</td><td>The request and the response, and a model-call record where the hook saw the call (not for embeddings)</td></tr>
+            <tr><td><code>openai</code></td><td>1.40 to below 4</td><td>The request and the response, and a model-call record where the hook saw the call (not for embeddings); <code>AzureOpenAI</code> too, its record naming the deployment and nothing of the endpoint</td></tr>
             <tr><td><code>requests</code></td><td>2.28 to below 3</td><td>The request body, the status and the response body</td></tr>
             <tr><td><code>httpx</code></td><td>0.24 to below 1</td><td>The request body, the status and the response body</td></tr>
             <tr><td><code>anthropic</code></td><td>2 to below 3</td><td>The request and the response, and a model-call record where the hook saw the call; the stream helper <code>messages.stream</code> too</td></tr>
             <tr><td><code>litellm</code></td><td>1.80 to below 2</td><td>The request and the response, and a model-call record where the hook saw the call, except where a fallback or a redirect took part</td></tr>
             <tr><td><code>google-genai</code></td><td>1.50 to below 4</td><td>The request and the response, and a model-call record where the hook saw the call, for <code>generate_content</code> and its stream</td></tr>
+            <tr><td><code>boto3</code> (AWS Bedrock)</td><td>1.34.116 to below 2</td><td>Bedrock&#x27;s <code>converse</code> and <code>invoke_model</code>, streamed forms included: the parameters and the response, with no model-call record in this release</td></tr>
+            <tr><td><code>agent-framework-core</code> (Microsoft Agent Framework)</td><td>1 to below 2</td><td>An agent&#x27;s run, its chat calls with their model-call records, and its tools, nested; what the hook can&#x27;t see is named on the run</td></tr>
             <tr><td><code>langgraph-checkpoint</code></td><td>2 to below 5</td><td>No step of its own: each read and write of LangGraph&#x27;s store is an entry on the step open at the time, its keys and values as digests</td></tr>
             <tr><td><code>mem0ai</code></td><td>1 to below 3</td><td>No step of its own: each read and write of a memory is an entry on the step open at the time, as digests</td></tr>
             <tr><td><code>letta-client</code></td><td>1 to below 2</td><td>No step of its own: each read and write of memory blocks and archival passages is an entry on the step open at the time, as digests</td></tr>
@@ -228,7 +230,7 @@ onetrace diff runs/&lt;run A&gt; runs/&lt;run B&gt;</pre></div>
           <li>By default a run keeps digests only. <code>ONETRACE_AUTO_KEEP=outputs,inputs</code> keeps the bodies too, within the limits in <a href="https://pypi.org/project/onetrace-auto/">onetrace-auto's README</a>.</li>
           <li>Recording never changes what your app gets back. A call it can't record is a gap that says so.</li>
           <li>Steps in your own code are seen only through these libraries. Name them with 4c's decorators.</li>
-          <li>Each library&#x27;s full list of what is and isn&#x27;t hooked is in <a href="https://pypi.org/project/onetrace-auto/0.10.0/">onetrace-auto 0.10.0&#x27;s README</a>.</li>
+          <li>Each library&#x27;s full list of what is and isn&#x27;t hooked is in <a href="https://pypi.org/project/onetrace-auto/0.11.0/">onetrace-auto 0.11.0&#x27;s README</a>.</li>
         </ul>
       </div>
 
