@@ -76,9 +76,11 @@
   <div class="wrap">
     <span class="eyebrow"><b>onedoor for developers</b> layer 2 of 3</span>
     <h1>Put one door between your agent and its tools.</h1>
-    <p class="lede">Install from PyPI, copy a policy, start the decision service, and every action goes decide, act, report. It works on its own; onetrace is optional (section 6). Everything below was run against onedoor 0.10.2 as published; the outputs are what it printed.</p>
+    <p class="lede">Install from PyPI, copy a policy, start the decision service, and every action goes decide, act, report. It works on its own; onetrace is optional (section 6). The quickstart was run against onedoor 0.13.0 as published, on Windows and Linux; sections 1b to 8 were run against onedoor 0.10.2. The outputs are what it printed.</p>
     <div class="crumbs">
       <a href="#quickstart">Quickstart</a>
+      <a href="#check">Check it works</a>
+      <a href="#create-policy">Create a policy</a>
       <a href="#library">Library only</a>
       <a href="#config">Configuration</a>
       <a href="#policy">A policy</a>
@@ -97,29 +99,110 @@
     <p class="kicker">1 · Quickstart</p>
     <h2 id="qs-title">Four commands, from PyPI.</h2>
     <div class="card" style="margin:6px 0 20px"><h3>Two ways to use it</h3><p><b>onedoor on its own:</b> every section except <a href="#onetrace">With onetrace</a> (section 6). Nothing else needs onetrace. <b>With onetrace:</b> add <a href="#onetrace">section 6</a>, which records each decision in a onetrace run and checks it.</p></div>
-    <p class="sub">Python 3.12 or later. Nothing here needs the source repository. Step 2 copies the shipped payments examples: worked examples of the policy vocabulary, not a compliance artifact (read <code>PACK.md</code> beside the file in the installed package).</p>
-<p class="sub" style="margin-top:14px">First, a fresh virtual environment, so nothing goes into your system Python (recommended):</p>
-<pre tabindex="0" role="region" aria-label="Code: python -m venv .venv" data-scroll-region>python -m venv .venv
-source .venv/bin/activate        <span class="c"># Windows PowerShell: .venv\Scripts\Activate.ps1</span></pre>
-<p class="sub" style="margin-top:8px">On Windows, if PowerShell says running scripts is disabled, run <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>, answer Y, then run the activate line again.</p>
-    <p class="sub" style="margin-top:14px">Then the four commands. In the first, <code>[service]</code> is the name of one of onedoor's optional extras: it adds what the HTTP decision service needs. Type it as shown, quotes included. Other extras work the same way, for example <code>onedoor[studio]</code>.</p>
-<pre tabindex="0" role="region" aria-label="Code: pip install &quot;onedoor[service]&quot;" data-scroll-region>pip install "onedoor[service]"
-python -c "import shutil; from onedoor import templates; shutil.copy(templates.PAYMENTS.policies_path, 'policies.yaml')"
-export ONEDOOR_DECIDE_KEYS=dev ONEDOOR_ADMIN_KEYS=root ONEDOOR_DB=onedoor.db ONEDOOR_POLICIES=policies.yaml
+    <p class="sub">Python 3.12 or later. Nothing here needs the source repository. Each operating system below is complete on its own, in its own shell. The policy file copied in each is the shipped payments examples: worked examples of the policy vocabulary, not a compliance artifact (read <code>PACK.md</code> beside the file in the installed package). <code>[service,studio]</code> names two of onedoor's optional extras: the HTTP decision service and the Studio. Type it as shown, quotes included.</p>
+
+    <h3 id="qs-windows" style="margin-top:26px">Windows</h3>
+    <p class="sub">Get Python 3.12 or later with <code>winget install Python.Python.3.12</code> or the installer from python.org. Then use the <code>py</code> launcher, not bare <code>python</code>: on a machine with no Python, <code>python</code> opens the Microsoft Store instead of running anything.</p>
+<pre tabindex="0" role="region" aria-label="Code: py -3.12 -m venv .venv" data-scroll-region>py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1</pre>
+    <p class="sub" style="margin-top:8px">If PowerShell says running scripts is disabled, run <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>, answer Y, then run the activate line again. Then install, copy the example policy, set the service's environment and start it:</p>
+<pre tabindex="0" role="region" aria-label="Code: pip install &quot;onedoor[service,studio]&quot;" data-scroll-region>pip install "onedoor[service,studio]"
+python -c "from onedoor import templates; import shutil; shutil.copy(templates.PAYMENTS.policies_path, 'policies.yaml')"
+$env:ONEDOOR_DECIDE_KEYS="dev"; $env:ONEDOOR_ADMIN_KEYS="root"; $env:ONEDOOR_DB="onedoor.db"; $env:ONEDOOR_POLICIES="policies.yaml"
 python -m uvicorn onedoor.service.app:create_app --factory --host 127.0.0.1 --port 8099</pre>
-    <p class="sub">On Windows PowerShell, the third line is <code>$env:ONEDOOR_DECIDE_KEYS="dev"; $env:ONEDOOR_ADMIN_KEYS="root"; $env:ONEDOOR_DB="onedoor.db"; $env:ONEDOOR_POLICIES="policies.yaml"</code>. <code>dev</code> and <code>root</code> are local example keys; choose your own anywhere else.</p>
-    <p class="sub" style="margin-top:14px">Then, in another terminal, three requests:</p>
+    <p class="sub" style="margin-top:8px"><code>dev</code> and <code>root</code> are local example keys; choose your own anywhere else. The Studio, in a second PowerShell window with the same venv activated (the install line above already includes it):</p>
+<pre tabindex="0" role="region" aria-label="Code: python -m onedoor.studio --db onedoor.db --studio-db studio.db" data-scroll-region>python -m onedoor.studio --db onedoor.db --studio-db studio.db
+<span class="c"># then open http://127.0.0.1:8787</span></pre>
+    <p class="sub" style="margin-top:8px">On Windows PowerShell 5.1, plain <code>curl</code> is an alias for <code>Invoke-WebRequest</code> and refuses curl's own flags (<code>Cannot bind parameter 'Headers'</code>). Use <code>curl.exe</code> with <code>--%</code>, which stops PowerShell parsing the rest of the line, and escape the inner quotes, one command per line:</p>
+<pre tabindex="0" role="region" aria-label="Code: curl.exe --% -s -X POST localhost:8099/v1/decide" data-scroll-region>curl.exe --% -s -X POST localhost:8099/v1/decide -H "Authorization: Bearer dev" -H "Content-Type: application/json" -d "{\"action_type\":\"payments.transfer\",\"params\":{\"amount_eur\":120.00,\"destination_account\":\"acct-1\"},\"source\":\"llm\"}"</pre>
+    <p class="sub" style="margin-top:8px">Tested with Windows PowerShell 5.1; PowerShell 7 not yet tested.</p>
+
+    <h3 id="qs-linux" style="margin-top:26px">Linux (Ubuntu and Debian)</h3>
+    <p class="sub">Check <code>python3 --version</code> first. If it is 3.12 or later, there is nothing else to install. On an older Ubuntu, the deadsnakes PPA has 3.12 (not tested by us): <code>sudo add-apt-repository ppa:deadsnakes/ppa &amp;&amp; sudo apt update &amp;&amp; sudo apt install python3.12 python3.12-venv</code>.</p>
+    <p class="sub" style="margin-top:8px">A fresh Ubuntu or Debian may not ship the <code>venv</code> module, even with a new enough <code>python3</code>. Without it, making the venv fails with "ensurepip is not available". Install it first:</p>
+<pre tabindex="0" role="region" aria-label="Code: sudo apt install python3-venv" data-scroll-region>sudo apt install python3-venv     <span class="c"># or python3.X-venv, to match python3 --version</span></pre>
+    <p class="sub" style="margin-top:8px">Then the venv, the install, the example policy, the environment and the service:</p>
+<pre tabindex="0" role="region" aria-label="Code: python3 -m venv .venv" data-scroll-region>python3 -m venv .venv
+source .venv/bin/activate
+pip install "onedoor[service,studio]"
+python3 -c "from onedoor import templates; import shutil; shutil.copy(templates.PAYMENTS.policies_path, 'policies.yaml')"
+export ONEDOOR_DECIDE_KEYS=dev ONEDOOR_ADMIN_KEYS=root ONEDOOR_DB=onedoor.db ONEDOOR_POLICIES=policies.yaml
+python3 -m uvicorn onedoor.service.app:create_app --factory --host 127.0.0.1 --port 8099</pre>
+    <p class="sub" style="margin-top:8px">The Studio, in a second terminal with the same venv activated:</p>
+<pre tabindex="0" role="region" aria-label="Code: python3 -m onedoor.studio --db onedoor.db --studio-db studio.db" data-scroll-region>python3 -m onedoor.studio --db onedoor.db --studio-db studio.db
+<span class="c"># then open http://127.0.0.1:8787</span></pre>
+
+    <h3 id="qs-macos" style="margin-top:26px">macOS</h3>
+    <p class="sub">The same commands as Linux, without the <code>apt</code> step. Check <code>python3 --version</code> first: the Command Line Tools' own <code>/usr/bin/python3</code> can be older than 3.12. If it is, install Python from python.org or with <code>brew install python@3.12</code> before making the venv. Not yet run on macOS.</p>
+    <p class="sub" style="margin-top:8px">In every OS, <code>--db</code> must name the same file the decision service uses: two different files give you a Studio that works and shows an empty world.</p>
+
+    <h3 id="check" style="margin-top:30px">Check it works</h3>
+    <p class="sub">Eleven requests, in order, against a freshly started service. Only <code>action_type</code> is required in a decide body: <code>params</code> defaults to empty, <code>source</code> to <code>"llm"</code>, <code>rationale</code> to a generated line, and the service mints a <code>request_id</code> when you send none. Amounts in <code>params</code> may be JSON numbers (<code>120.00</code>) or decimal strings (<code>"120.00"</code>).</p>
 <pre tabindex="0" role="region" aria-label="Code: curl -s localhost:8099/v1/health" data-scroll-region>curl -s localhost:8099/v1/health
 curl -s -X POST localhost:8099/v1/decide -H "Authorization: Bearer dev" -H "Content-Type: application/json" \
-  -d '{"request_id":"11111111-1111-1111-1111-111111111111","action_type":"payments.transfer","params":{"amount_eur":120.00,"destination_account":"acct-1"},"source":"llm","rationale":"pay supplier invoice"}'
-curl -s -X POST localhost:8099/v1/decide -H "Authorization: Bearer dev" -H "Content-Type: application/json" \
-  -d '{"request_id":"22222222-2222-2222-2222-222222222222","action_type":"wire.anywhere","params":{},"source":"llm","rationale":"move funds"}'</pre>
-<pre class="od-out" tabindex="0" role="region" aria-label="Code: {&quot;status&quot;:&quot;ok&quot;,&quot;kill_switch&quot;:false,&quot;pending_inte" data-scroll-region><span class="n">{"status":"ok","kill_switch":false,"pending_intents":0}</span>
-<span class="p">{"decision":"permitted","reason":"passed",</span>"detail":null,"effective_tier":2,...,"intent_audit_id":1,...}
-<span class="f">{"decision":"denied","reason":"default_deny",</span>"detail":"action type 'wire.anywhere' is declared by no policy, so it is refused; declare it in the policy set (at tier 3 to require a human's approval) to allow it",...}</pre>
-    <p class="sub">The first decision is a permit: capped, reversible, and you now owe a report. The second is default-deny, with the refusal saying what would allow it. Amounts in <code>params</code> may be JSON numbers (<code>120.00</code>) or decimal strings (<code>"120.00"</code>).</p>
-    <p class="sub" style="margin-top:14px">On Windows PowerShell 5.1, a JSON body with a space in it is split before curl sees it. Use <code>curl.exe</code> with <code>--%</code>, escape the inner quotes, and put each command alone on its line, for example:</p>
-<pre tabindex="0" role="region" aria-label="Code: curl.exe --% -s -X POST localhost:8099/v1/decide" data-scroll-region>curl.exe --% -s -X POST localhost:8099/v1/decide -H "Authorization: Bearer dev" -H "Content-Type: application/json" -d "{\"request_id\":\"11111111-1111-1111-1111-111111111111\",\"action_type\":\"payments.transfer\",\"params\":{\"amount_eur\":120.00,\"destination_account\":\"acct-1\"},\"source\":\"llm\",\"rationale\":\"pay supplier invoice\"}"</pre>
+  -d '{"action_type":"payments.transfer","params":{"amount_eur":120.00,"destination_account":"acct-1"},"source":"llm"}'</pre>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Table: Request, Expected" data-scroll-region>
+      <table>
+        <thead><tr><th scope="col">#</th><th scope="col">Request</th><th scope="col">Expected</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><code>GET /v1/health</code></td><td><code>{"status":"ok","kill_switch":false,"pending_intents":0}</code></td></tr>
+          <tr><td>2</td><td><code>POST /v1/decide</code> <code>payments.transfer</code>, 120.00 EUR</td><td><code>"decision":"permitted","reason":"passed","effective_tier":2</code></td></tr>
+          <tr><td>3</td><td><code>POST /v1/decide</code> <code>wire.anywhere</code> (declared by no policy)</td><td><code>"decision":"denied","reason":"default_deny","effective_tier":3</code></td></tr>
+          <tr><td>4</td><td><code>POST /v1/decide</code> <code>payments.transfer</code>, 400.00 EUR (the day's total would pass the 500 EUR cap)</td><td><code>"decision":"denied","reason":"budget_exhausted","detail":"€/day cap 500 reached"</code></td></tr>
+          <tr><td>5</td><td><code>POST /v1/decide</code> <code>ledger.read</code> (tier 0)</td><td><code>"decision":"executed","reason":"observe","effective_tier":0</code></td></tr>
+          <tr><td>6</td><td><code>POST /v1/decide</code> <code>payouts.schedule</code> (tier 3)</td><td><code>"decision":"proposed","reason":"tier_confirm","effective_tier":3</code>, with an <code>approval_id</code></td></tr>
+          <tr><td>7</td><td><code>GET /v1/approvals</code> (admin key)</td><td>lists the pending <code>payouts.schedule</code> proposal</td></tr>
+          <tr><td>8</td><td><code>POST /v1/approvals/1/approve</code> (admin key)</td><td><code>"decision":"dry_run","detail":"would have executed"</code></td></tr>
+          <tr><td>9</td><td><code>POST /v1/killswitch</code> <code>{"engaged":true}</code> (admin key)</td><td><code>{"kill_switch":true,...}</code></td></tr>
+          <tr><td>10</td><td>the transfer from request 2, while engaged</td><td><code>"decision":"denied","reason":"kill_switch"</code></td></tr>
+          <tr><td>11</td><td><code>POST /v1/killswitch</code> <code>{"engaged":false}</code> (admin key)</td><td><code>{"kill_switch":false,...}</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sub" style="margin-top:14px">Request 5's <code>executed</code> means recorded: tier 0 is an observe-only read, so there is nothing to approve and nothing to undo; an audit row now exists. Request 8 comes back <code>dry_run</code> because the shipped examples set <code>dry_run: false</code> on <code>payments.transfer</code> only, not on <code>payouts.schedule</code>; the next part shows the one line that changes it. Requests 7, 8, 9 and 11 need an admin key; the others a decide key. Neither kind of key reaches the other's requests.</p>
+
+    <h3 id="create-policy" style="margin-top:30px">Create and test a policy</h3>
+    <p class="sub">Write one new action type, start the service on it, and see what a wrong policy does before fixing it:</p>
+<pre tabindex="0" role="region" aria-label="Code: policies: notes.create" data-scroll-region>policies:
+  - action_type: notes.create
+    tier: 2
+    dry_run: true
+    bounds:
+      required: [title]
+      strict_params: true</pre>
+    <p class="sub" style="margin-top:8px">The service refuses to start on it, with this message:</p>
+<pre class="od-out" tabindex="0" role="region" aria-label="Code: ValueError: policy notes.create" data-scroll-region><span class="f">ValueError: policy 'notes.create' is Tier 2 (auto-executing) but has no compensating_command (no reversal =&gt; cannot auto-execute)</span></pre>
+    <p class="sub" style="margin-top:8px">A tier that acts on its own (1 or 2) needs a declared way to undo it. Tier 3 doesn't: nothing at tier 3 acts until a person approves it. Add the reversal, and declare it as its own action type:</p>
+<pre tabindex="0" role="region" aria-label="Code: policies: notes.create and notes.delete" data-scroll-region>policies:
+  - action_type: notes.create
+    tier: 2
+    dry_run: true
+    compensating_command: notes.delete
+    bounds:
+      required: [title]
+      strict_params: true
+
+  - action_type: notes.delete
+    tier: 3
+    bounds:
+      required: [title]
+      strict_params: true</pre>
+    <p class="sub" style="margin-top:8px">It starts. <code>notes.create</code> comes back <code>dry_run</code> with "would have executed": it rehearses and never runs. <code>notes.delete</code> comes back <code>proposed</code> (<code>tier_confirm</code>), waiting for a person. An action this file doesn't declare is denied by default, as in request 3.</p>
+    <p class="sub" style="margin-top:14px"><b>Making the payout real.</b> In a copy of the shipped examples, one added line on <code>payouts.schedule</code> turns its rehearsal into the real thing:</p>
+<pre tabindex="0" role="region" aria-label="Code: payouts.schedule dry_run false" data-scroll-region>  - action_type: payouts.schedule
+    tier: 3
+    dry_run: false                 <span class="c"># the one added line</span>
+    bounds:
+      required: [batch_id]
+      strict_params: true</pre>
+    <p class="sub" style="margin-top:8px">It needs no <code>compensating_command</code>, as a tier-3 action. Proposed and then approved, it now answers:</p>
+<pre class="od-out" tabindex="0" role="region" aria-label="Code: decision permitted" data-scroll-region><span class="p">{"decision":"permitted","reason":"passed",</span>"detail":null,"effective_tier":1,...}</pre>
+    <p class="sub" style="margin-top:8px"><code>permitted</code> means what it means everywhere on this page: act, then report. The caller holding the approved proposal makes the payout and calls <code>POST /v1/report</code> with the <code>intent_audit_id</code> and the outcome (section 3).</p>
+
+    <div class="od-next" id="not-yet">
+      <h3>What isn't there yet</h3>
+      <p>There is no sign-in and no web console yet; both are planned. The Studio binds to loopback only and has no sign-in: anyone who can reach <code>127.0.0.1:8787</code> on its machine can use it, and no draft or submission it records names a person. Approvals and the kill switch are HTTP calls with an admin key (section 4), not console pages.</p>
+    </div>
   </div>
 </section>
 
