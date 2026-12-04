@@ -43,7 +43,7 @@
   <div class="wrap">
     <span class="eyebrow"><b>Learn onetrace</b> track 1 · nine levels · about two hours</span>
     <h1>Record, check, compare.</h1>
-    <p class="lede">Nine levels with onetrace 0.5.0 or later (the outputs below are onetrace 0.10.0's): eight on your own machine and one on the live demo. Each level says what to do, what its output must be, and what the verifier must say for it to pass. Most levels build on the one before, so do them in order and keep every folder: they are your proof, and the badge's inputs later.</p>
+    <p class="lede">Nine levels with onetrace 0.5.0 or later (the outputs below are onetrace 0.11.0's): eight on your own machine and one on the live demo. Each level says what to do, what its output must be, and what the verifier must say for it to pass. Most levels build on the one before, so do them in order and keep every folder: they are your proof, and the badge's inputs later.</p>
     <div class="crumbs">
       <a href="#before">Before you start</a>
       <a href="#levels">The levels</a>
@@ -84,7 +84,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install &#x27;onetrace[crypto]&#x27;
 onetrace --version</pre></div></div>
-        <p>The last line prints the version installed, <code>onetrace 0.10.0</code> at the time of writing; the levels were checked on 0.10.0, and earlier on 0.5.0, 0.6.0, 0.7.1 and 0.9.1. Level 1.8, which needs the timestamp authority online, was last checked on 0.7.1. The console is not needed for this track. Every later command runs in this folder, with the virtual environment active. If you close the terminal, come back with <code>cd onetrace-learn</code> and the activate line.</p>
+        <p>The last line prints the version installed, <code>onetrace 0.11.0</code> at the time of writing; the levels were checked on 0.11.0, and earlier on 0.5.0, 0.6.0, 0.7.1, 0.9.1 and 0.10.0. Level 1.8, which needs the timestamp authority online, was last checked on 0.7.1; level 1.4, on the live demo, with console 1.0.0. The console is not needed for this track. Every later command runs in this folder, with the virtual environment active. If you close the terminal, come back with <code>cd onetrace-learn</code> and the activate line.</p>
         <p>Create <code>app.py</code> with this in it: a retrieve stage and an answer stage, with a <code>TOP_K</code> setting recorded by name with <code>ot.constant</code>. It is the <a href="/get-started.html#example">Get started</a> example plus that one line.</p>
         <pre tabindex="0" role="region" aria-label="Code: import sys" data-scroll-region>import sys
 import onetrace as ot
