@@ -99,14 +99,14 @@
     <p class="kicker">1 · Quickstart</p>
     <h2 id="qs-title">Four commands, from PyPI.</h2>
     <div class="card" style="margin:6px 0 20px"><h3>Two ways to use it</h3><p><b>onedoor on its own:</b> every section except <a href="#onetrace">With onetrace</a> (section 6). Nothing else needs onetrace. <b>With onetrace:</b> add <a href="#onetrace">section 6</a>, which records each decision in a onetrace run and checks it.</p></div>
-    <p class="sub">Python 3.12 or later. Nothing here needs the source repository. Each operating system below is complete on its own, in its own shell. The policy file copied in each is the shipped payments examples: worked examples of the policy vocabulary, not a compliance artifact (read <code>PACK.md</code> beside the file in the installed package). <code>[service,studio]</code> names two of onedoor's optional extras: the HTTP decision service and the Studio. Type it as shown, quotes included.</p>
+    <p class="sub">Python 3.12 or later. Nothing here needs the source repository. Each operating system below is complete on its own, in its own shell. The policy file copied in each is the shipped payments examples: worked examples of the policy vocabulary, not a compliance artifact (read <code>PACK.md</code> beside the file in the installed package). <code>[service,studio]</code> names two of onedoor's optional extras: the HTTP decision service and the Studio. Type it as shown, quotes included. The second quoted name, <code>"opentelemetry-api&lt;1.46"</code>, holds back an OpenTelemetry release that breaks the web framework the service runs on (every request answers 500, even with no telemetry set up). It goes once onedoor ships the fix.</p>
 
     <h3 id="qs-windows" style="margin-top:26px">Windows</h3>
     <p class="sub">Get Python 3.12 or later with <code>winget install Python.Python.3.12</code> or the installer from python.org. Then use the <code>py</code> launcher, not bare <code>python</code>: on a machine with no Python, <code>python</code> opens the Microsoft Store instead of running anything.</p>
 <pre tabindex="0" role="region" aria-label="Code: py -3.12 -m venv .venv" data-scroll-region>py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1</pre>
     <p class="sub" style="margin-top:8px">If PowerShell says running scripts is disabled, run <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>, answer Y, then run the activate line again. Then install, copy the example policy, set the service's environment and start it:</p>
-<pre tabindex="0" role="region" aria-label="Code: pip install &quot;onedoor[service,studio]&quot;" data-scroll-region>pip install "onedoor[service,studio]"
+<pre tabindex="0" role="region" aria-label="Code: pip install &quot;onedoor[service,studio]&quot;" data-scroll-region>pip install "onedoor[service,studio]" "opentelemetry-api&lt;1.46"
 python -c "from onedoor import templates; import shutil; shutil.copy(templates.PAYMENTS.policies_path, 'policies.yaml')"
 $env:ONEDOOR_DECIDE_KEYS="dev"; $env:ONEDOOR_ADMIN_KEYS="root"; $env:ONEDOOR_DB="onedoor.db"; $env:ONEDOOR_POLICIES="policies.yaml"
 python -m uvicorn onedoor.service.app:create_app --factory --host 127.0.0.1 --port 8099</pre>
@@ -124,7 +124,7 @@ python -m uvicorn onedoor.service.app:create_app --factory --host 127.0.0.1 --po
     <p class="sub" style="margin-top:8px">Then the venv, the install, the example policy, the environment and the service:</p>
 <pre tabindex="0" role="region" aria-label="Code: python3 -m venv .venv" data-scroll-region>python3 -m venv .venv
 source .venv/bin/activate
-pip install "onedoor[service,studio]"
+pip install "onedoor[service,studio]" "opentelemetry-api&lt;1.46"
 python3 -c "from onedoor import templates; import shutil; shutil.copy(templates.PAYMENTS.policies_path, 'policies.yaml')"
 export ONEDOOR_DECIDE_KEYS=dev ONEDOOR_ADMIN_KEYS=root ONEDOOR_DB=onedoor.db ONEDOOR_POLICIES=policies.yaml
 python3 -m uvicorn onedoor.service.app:create_app --factory --host 127.0.0.1 --port 8099</pre>
@@ -358,7 +358,7 @@ curl -s -X POST localhost:8099/v1/killswitch -H "Authorization: Bearer root" -H 
   <div class="wrap">
     <p class="kicker">5 · The Studio</p>
     <h2 id="studio-title">Write, check and ratify policy in a browser, on your machine.</h2>
-<pre tabindex="0" role="region" aria-label="Code: pip install &quot;onedoor[studio]&quot;" data-scroll-region>pip install "onedoor[studio]"
+<pre tabindex="0" role="region" aria-label="Code: pip install &quot;onedoor[studio]&quot;" data-scroll-region>pip install "onedoor[studio]" "opentelemetry-api&lt;1.46"
 python -m onedoor.studio --db onedoor.db --studio-db studio.db
 <span class="c"># then open http://127.0.0.1:8787</span></pre>
     <p class="sub"><code>--db</code> must name the same file the decision service uses: their defaults differ, and two different files give you a Studio that works and shows an empty world. <code>--studio-db</code> holds your drafts and stays separate. The Studio binds to loopback only and refuses any other address before it opens a socket.</p>
