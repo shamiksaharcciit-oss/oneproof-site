@@ -33,6 +33,38 @@
 <section class="band" style="padding-top:24px">
   <div class="wrap">
     <span class="anchor" id="upgrade"></span>
+    <article class="rel" id="v0110">
+      <div class="ver">onetrace 0.11.0<small>released 2026-12-03 · with onetrace-verify and onetrace-auto of the same number, and onetrace-explain 0.3.4</small></div>
+      <div class="stack">
+        <h2 style="font-size:1.5rem">Record your decisions about a run, show which approval an action went through, and record Microsoft Agent Framework, AWS Bedrock and Azure OpenAI with no code.</h2>
+        <div class="grid g3"><div class="card"><h3>Your decision about a run, signed</h3><p>Accept a run, or reject one step&#x27;s output, with a reason: <code>onetrace decide</code> stores a signed decision beside the run and changes nothing in it.</p></div><div class="card"><h3>Which approval an action went through</h3><p>Record which onedoor approval packet a decision&#x27;s approval reached, and keep the packet beside the run to check it later.</p></div><div class="card"><h3>More agents and models, zero-config</h3><p>onetrace-auto records Microsoft Agent Framework (an agent&#x27;s run, its chat calls and its tools), AWS Bedrock and Azure OpenAI.</p></div></div>
+        <ul class="also"><li>Send runs to an Azure Blob Storage container.</li><li>Carry the incoming request&#x27;s trace id, or a header you name, into the run.</li><li>onetrace-explain 0.3.4 works with onetrace 0.11.</li></ul>
+        <details class="tech"><summary>Technical details</summary><div class="in">
+        <p class="tech-lead"><b>Format 0.7, decision records, three more libraries recorded, and Azure Blob Storage.</b></p>
+        <div class="grid g3">
+          <div class="card"><h3>Format 0.7</h3><p><code>stage-receipt/0.7</code>: format 0.6 and the optional <code>approval_presented</code> member, which approval packet a decision&#x27;s approval reached, as onedoor gave it. Its basis <code>presented</code> says the vote came through a channel that presents, never that the packet&#x27;s content was shown. Both verifiers read it, and a kept packet against its recorded digest.</p></div>
+          <div class="card"><h3>Decision records</h3><p><code>onetrace decide</code> writes <code>decisions/&lt;n&gt;.json</code>, format <code>onetrace-decision/0.1</code>, signed by a key file or a key service&#x27;s key. A later record may reverse an earlier one, which stays. onetrace-verify reads them, with <code>--deciders FILE</code> and <code>--require-accepted</code>. <a href="/onetrace/manual.html#174-recording-a-decision-about-a-run-onetrace-decide">Manual section 17.4</a>.</p></div>
+          <div class="card"><h3>Three more libraries</h3><p>onetrace-auto 0.11.0: Microsoft Agent Framework (<code>agent-framework-core &gt;=1,&lt;2</code>), whose runs name what the hook can&#x27;t see; AWS Bedrock&#x27;s <code>converse</code> and <code>invoke_model</code>, streamed forms included (boto3 <code>&gt;=1.34.116,&lt;2</code>); and <code>AzureOpenAI</code> through the openai hook.</p></div>
+        </div>
+        <details><summary>Also in 0.11.0</summary><div class="in">
+          <p><b>Sending a run to a console needs one that stores format 0.7: onetrace-console 1.0.1 or later.</b> Console 1.0.1 pins onetrace 0.10.0 for its own environment, so record with onetrace 0.11 in your app&#x27;s environment and send its runs to the console. A 0.10 verifier reads a 0.7 run and checks only what 0.6 defined.</p>
+          <p><b>Azure Blob Storage as a run&#x27;s destination:</b> <code>runs=&quot;az://&lt;account&gt;/&lt;container&gt;/&lt;prefix&gt;&quot;</code>, behind the <code>[azure-blob]</code> extra; each file created only where none is, and read back; a managed identity or workload identity federation only. <code>onetrace sink retry</code> and <code>sink verify</code> take an <code>az://</code> run. <a href="/onetrace/storage.html">Storage</a>.</p>
+          <p><b>The correlation value:</b> with <code>ONETRACE_CORRELATION</code> set to <code>traceparent</code> or a header&#x27;s name, a run&#x27;s first receipt holds the trace id or the header&#x27;s value, or why none was kept. Off unless set; nothing is sent outward. onetrace-auto&#x27;s request runs hold their request&#x27;s value.</p>
+          <p><b>Microsoft Agent Framework, what it can&#x27;t see:</b> named on the run, once: tools the model&#x27;s provider runs itself, remote agents called over A2A, workflows&#x27; executors and edges, the harness&#x27;s background agents, and messages a compaction strategy dropped before the chat call. No model-call record is written for Bedrock&#x27;s steps in this release; the step&#x27;s receipt names the model requested.</p>
+          <p><b>Fixed:</b> a run recorded by onetrace-auto with kept inputs reads as it should in onetrace-verify, the SDK&#x27;s verifier, <code>diff --text</code> and a runner&#x27;s <code>{input:}</code>; the sdist&#x27;s own tests pass on Python 3.10 and 3.11; the S3 sink writes a run&#x27;s manifest only after its index entry is in the bucket.</p>
+          <p><b>Hermes Agent:</b> the plugin needs Hermes Agent 0.22.5 or later, installed by Nous Research&#x27;s own installer, and below it is refused, saying so once. The <code>hermes-agent</code> distribution on PyPI stops before 0.22.5. A simpler install path comes in onetrace 0.12.</p>
+          <p><b>onetrace-explain 0.3.4</b> admits onetrace 0.11 (<code>onetrace&gt;=0.6.1,&lt;0.12</code>) and fixes <code>--runs-root</code>, which exited 2.</p>
+          <p class="note"><b>Known issue:</b> the install lines for the extras (<code>[azure-blob]</code>, and <code>[crypto]</code>, <code>[s3]</code>, <code>[azure]</code> by hash) use requirements files that are in the repository, not in the sdist. Fixed in 0.12.</p>
+          <p class="note"><b>Known issue:</b> a value nested deeper than Python&#x27;s recursion limit, passed to a recorded stage or kept in state, still raises <code>RecursionError</code> in the app&#x27;s own call. Its refusal by name moves to 0.12.</p>
+          <p class="note"><b>Known issue:</b> the Azure Blob role that the storage page names has been run only against a fake transport, never against an account.</p>
+          <p class="note"><b>Known issue:</b> the format page&#x27;s &quot;Written by&quot; line numbers are out by up to 60 lines. Search for the named code instead. Fixed in 0.12.</p>
+        </div></details>
+        </div></details>
+        <div class="code"><div class="label"><span>Install</span><button class="copy" type="button">Copy</button></div><pre tabindex="0" role="region" aria-label="Code: install onetrace" data-scroll-region>pip install "onetrace==0.11.0"</pre></div>
+        <p class="muted" style="font-size:15px"><a href="https://pypi.org/project/onetrace/0.11.0/">onetrace 0.11.0 on PyPI</a> · <a href="https://pypi.org/project/onetrace-auto/0.11.0/">onetrace-auto 0.11.0 on PyPI</a> · <a href="https://pypi.org/project/onetrace-explain/0.3.4/">onetrace-explain 0.3.4 on PyPI</a> · <a href="/faq.html">FAQ</a></p>
+      </div>
+    </article>
+
     <article class="rel" id="console101">
       <div class="ver">onetrace-console 1.0.1<small>released 2026-12-02 · on onetrace 0.10.0</small></div>
       <div class="stack">
@@ -103,7 +135,7 @@
           <p class="note"><b>Known issue:</b> a value nested deeper than Python's recursion limit, passed to a recorded stage or kept in state, raises <code>RecursionError</code> in the app's own call.</p>
           <p class="note"><b>Known issue:</b> a run recorded by onetrace-auto with <code>ONETRACE_AUTO_KEEP</code> including <code>inputs</code> reads FAIL in onetrace-verify, and its kept inputs read as not matching their digest in the SDK's verifier, <code>diff --text</code> and a runner's <code>{input:}</code>. The digests match and the record is intact.</p>
           <p class="note"><b>Known issue:</b> on Python 3.10 and 3.11, the sdist's own test suite reports 2 failures in <code>test_every_source_contributes</code>. The packages are not affected.</p>
-          <p>onetrace 0.11 fixes all four.</p>
+          <p>onetrace 0.11 fixes the third and fourth; it refuses the Hermes plugin below Hermes Agent 0.22.5, saying so; the recursion limit&#x27;s refusal by name moves to 0.12.</p>
         </div></details>
         </div></details>
         <div class="code"><div class="label"><span>Install</span><button class="copy" type="button">Copy</button></div><pre tabindex="0" role="region" aria-label="Code: install onetrace" data-scroll-region>pip install "onetrace==0.10.0"</pre></div>
