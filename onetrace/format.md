@@ -24,13 +24,19 @@ One JSON file per stage a pipeline ran. Every receipt carries thirteen required 
 | `instrument` | What ran this stage: a name, a version, and a digest that pins its exact configuration. |
 | `inputs` / `outputs` | Every artifact the stage read or wrote, each with a digest, a byte count, and a declared trust class. |
 | `assertions` | Named constants the stage is asserting hold, plus values measured against them. |
+| `assertions.constants` | The constants the stage's assertions hold under, by name (each a string). The names starting `onetrace.` are onetrace's own (below); the rest are the stage's. |
+| `assertions.undeclared` | Where present, the meaning fields recorded at their cautious default rather than stated by the code, a list of names, each once: `output_trust` (a decorated stage's return value recorded as `externally-sourced`, or a Recorder-API write with no trust class recorded as `operator-authored`), `rederivable` (the instrument's `rederivable` recorded as `false`, "not stated by a person") and `trust` (the values a stage records, recorded as `externally-sourced`). An auto-recorded step lists `output_trust` and `trust`. onetrace writes it, not the stage, so it needs no constant beside it (manual, `output_trust=`, `trust=`, `rederivable=`). |
 | `outcome` | One of `ok`, `refused`, or `error` — never left implicit. |
 
-A receipt is **canonical JSON**: UTF-8, no BOM, keys sorted, no incidental whitespace, no JSON
+A receipt is **canonical JSON**: UTF-8, no BOM, keys sorted by code point, no incidental whitespace, no JSON
 numbers (a value that looks numeric is still a decimal string — `"500.00"` and `"500"` are
 different strings on purpose). The verifier checks a receipt's own bytes against its own
 canonical serialization; a receipt that doesn't match its own canonical form is refused before
 anything else about it is even read.
+
+**The key order is onetrace's own, fixed by the format:** keys sort by code point. RFC 8785 sorts them by their UTF-16
+code units, so the two agree only where every key lies in the Basic Multilingual Plane. A state entry's digest is over
+the same form: keys sorted by code point (`onetrace.state.jcs`). A change of this order would be a new format version.
 
 ## Trust classes
 
@@ -74,6 +80,59 @@ nesting, as in onetrace 0.5.
 Since format 0.5 the writer rewrites the manifest at most once per `manifest_interval` seconds (default `1.0`), and
 always at close and at recovery. While a run is in progress, its manifest may be up to `manifest_interval` behind its
 receipts. The journal and the receipts are current.
+
+### Every member of a receipt and a manifest, row by row
+
+Each member a receipt or a manifest holds, below the top-level ones above, with the writer's code that emits it.
+Members added since format 0.4 are also in each format's own table further on.
+
+| Record | Member | Values | Written by |
+|---|---|---|---|
+| receipt, manifest | `anchor` | `state`: `unanchored`, with `reason` (the caller's reason, as given), or `anchored`, with `kind`, `reference` and `cadence` as the caller gives them and `subject` (the one chain head given, or the Merkle root's hex over every head given) and, with more than one head, `proof` | `src/onetrace/emit.py:2731-2755`; a receipt's copy `:3730`, the manifest's `:3280` |
+| receipt, manifest | `anchor.proof[]` | the path from this run's head to `subject`, one step per level: `sibling` (that level's other node, hex) and `side` (`left` or `right`), or `promoted` (`true`, a JSON boolean, as the bench verifier reads it: `verifier/merkle_proof.py:13`) where the node had no sibling | `src/onetrace/merkle.py:53-78` |
+| receipt | `instrument` | `id` and `kind` (the instrument's name and kind, as given: `reader`, `model-call`, a hook's, `close` for the close receipt), `version` (a pinned build: `latest` and the like are refused), `config_digest` (`sha256:` over the configuration's canonical JSON; the configuration itself is kept only as `config_kept`), `manifest_digest` (`sha256:` over the file the run names as its manifest, the `Recorder`'s `manifest=`), `rederivable` (`true` or `false`) and, where there is one, `rederivable_note` (the stated note, or `not stated by a person` where the code stated nothing) | `src/onetrace/emit.py:1135-1154`; a receipt's `:3750` |
+| manifest | `format`, `run_id`, `run_id_source`, `chain_head`, `chain`, `outputs_kept` | `format`, the manifest's own format string; `run_id`, and `run_id_source` (`generated`, or `caller` where the run id was given); `chain_head`, the last receipt's digest; `chain`, one entry per receipt in order; `outputs_kept`, `all` or `none` | `src/onetrace/emit.py:3280-3282` |
+| manifest | `chain[]` | `index` (the stage's place, a decimal string), `stage` (its name), `file` (the receipt's path in the run), `digest` (`sha256:` over the receipt's bytes) and, on a stage run as an instance, `instance` | `src/onetrace/emit.py:3978-3980` |
+| receipt | `digest_source` | `emitter`, or `caller` where `ctx.reference` checked a digest the caller gave | `src/onetrace/emit.py:1175`, `:1661`; written `:3744` |
+| receipt | `stage` | `index` (a decimal string), `name`, and, on an instance of a repeated stage, `instance` | `src/onetrace/emit.py:3757`, `:3761` |
+| receipt | `coverage` | `boundaries`, `completeness` (`complete` or `incomplete`), `declared_stages`, `emitting_stages`, and, where they apply, `optional_stages` and `outputs_kept` (`none`) | `src/onetrace/emit.py:3735-3743` |
+| receipt, manifest | `coverage.boundaries[]`, `boundaries[]` | each boundary the run declared or met: `name`, `kind` (the caller's own, or onetrace's `queue full` and `recovered`), and `note` where there is one | `src/onetrace/emit.py:2832-2836` |
+| receipt | `emission` | `gaps`, `policy` (`fail-closed` or `fail-open`), and `queue` (`drop`) on a run that drops rather than blocks | `src/onetrace/emit.py:3745-3747` |
+| receipt, manifest | `emission.gaps[]`, `gaps[]` | each gap: `index` (the place a receipt is missing from, a decimal string), `stage` and `reason` | `src/onetrace/emit.py:2852`; the manifest's `:3334` |
+| receipt | `inputs[]`, `outputs[]`, `outputs_digest_only[]`, `refused.attempted[]` | each artifact: `name`, `digest`, `bytes` (a decimal string), `media_type` and `trust_class`; an output kept by its digest alone adds `kept` | `src/onetrace/emit.py:1114-1119`, `:1776-1777`, `:3763` |
+| receipt | `outcome` | `class` (`ok`, `refused` or `error`); a refusal's `reason` and, where given, `detail`; an error's `status` (the exception's class, `interrupted`, `store-exhausted` or `ExpectationStopped`), `body` (its message) and `origin` (`runtime`, or the instrument's id) | `src/onetrace/emit.py:2091-2111`, `:3196-3201` |
+| manifest | `edges[]`, `declared_edges[]` | each `from` and `to`, node ids: the edges the run took, and the ones declared | `src/onetrace/emit.py:3584`, `:2887`; written `:3338-3340` |
+| manifest | `sink`, `stream` | `sink`: `delivered` (`true` or `false`), `objects` (a count, a decimal string) and, where not delivered, `note` and `reason`; `stream`: `delivered` and `not_delivered` (counts) and, where any was not, `note` and `reason` | `src/onetrace/emit.py:3291-3307` |
+| manifest | `traceparent` | the W3C trace context the run ran in, as received | `src/onetrace/emit.py:3325` |
+| manifest | `repeat_of` | the run id of the run this one repeats, as given: `@ot.run(repeat_of=…)`, `Recorder(repeat_of=…)` or `ONETRACE_REPEAT_OF` (`onetrace repeat` sets it); absent on a run that repeats none | `src/onetrace/emit.py:2586-2591`; written `:3344-3345` |
+| manifest | `gated_stages` | the steps the run declared gated, each a declared stage's name, as given: `@ot.run(gated_stages=[…])` or `Recorder(gated_stages=[…])`; absent on a run that declares none | `src/onetrace/emit.py:2415-2422`; written `:3342-3343` |
+| receipt, manifest | `run_agent`, `agent` | `name`, `role` where given, `runs_on` where given | `src/onetrace/emit.py:840-860`; the manifest's copy `:3323` |
+| receipt, manifest | `run_agent.runs_on`, `agent.runs_on` | `kind` (`model` or `framework`), `name`, and `version` where given | `src/onetrace/emit.py:828`, `:847-859` |
+| receipt, manifest | `state_at_open[]` | each store the run opened with: `store`, `version`, and `version_kind` where given | `src/onetrace/emit.py:871-872`; the manifest's copy `:3319` |
+| receipt | `state_reads[].as_of` | `newest` and `oldest`, each the store's own last-modified string | `src/onetrace/state.py:241-245` |
+| receipt | `trace` | `span_id` and `trace_id`, the W3C trace context the step ran in | `src/onetrace/emit.py:3778` |
+| receipt | `parent`, `children` | in-process nesting: `parent`, the node id of the step this step ran in; `children`, the node ids of the steps that ran in it | `src/onetrace/emit.py:3038-3039`; written `:3781`, `:3784` |
+| receipt | `calls[]`, `calls_in_process[]` | each call to another service's run: `status` (`head returned`, `called, head not returned`, `not sent: <reason>`; in process `head read in process`), and with a head, `child_run` and `child_head` | `src/onetrace/emit.py:1387`, `:1404-1415` |
+| receipt | `context.sources[]`, `context.budget` | each source the model's context was assembled from: `name`, `kind`, `digest`, `status`, and `kept_digest` and `reason` where they apply; `budget`'s `tokens` | `src/onetrace/context_record.py:59-79` |
+| receipt | `expectations[].declaration` | by kind: `range`, `lo` and `hi` (each where given) and `unit`; `unit`, `unit`; `relation`, `op`, `of` and `within` | `src/onetrace/expect.py:193-235`, `:277` |
+| receipt | `messages_received[]` | each message this step received: `from_step`, `seq` and `digest`, or `digest` alone | `src/onetrace/messages.py:38`, `:103` |
+| receipt | `redacted[]` | each field redacted from an output: `output`, `pointer` (RFC 6901) and `digest` | `src/onetrace/emit.py:1839`, `:3843` |
+| receipt | `tool_call.requested_by` | `call_id` and `step`: the model call that asked for this tool call | `src/onetrace/emit.py:1460` |
+| receipt | `correlation` | the run's first receipt only, where the run's setting (`correlation=`, else `ONETRACE_CORRELATION`) names one: `header`, `traceparent` or the header's name in lower case; and `value`, the trace id or the header's value, where one was read and kept, or `status`, `not given` or `not kept: <the rule>`, naming the rule and never the value (design/correlation_header.md) | `src/onetrace/emit.py:3855`; `src/onetrace/correlation.py:36` |
+| receipt | `model` | on a step that writes no model-call record (an auto-recorded Bedrock call), both models: `requested`, the model the call asked for, and `reported`, the model its answer names; each a value object as the model-call record's (`status`, `source`, and `value` where observed or declared). Bedrock's: `requested` the call's `modelId`, declared; `reported` `not observed: the response names no model`. A receipt holding it reads, in every released reader, as the same receipt without it | `src/onetrace/emit.py:1296` (`model_pair`), written `:3822`; `onetrace-auto/src/onetrace/auto/_bedrock.py:152` |
+| receipt | `model.requested` | the model the call asked for, a value object: `status` (`declared, not observed` for Bedrock's `modelId`), `source`, and `value` where the status is observed or declared | `src/onetrace/emit.py:1296` (`model_pair`), written `:3822`; `onetrace-auto/src/onetrace/auto/_bedrock.py:152` |
+| receipt | `model.reported` | the model the answer names, a value object: `status` (`not observed` where the response names none, as Bedrock's), `source`, and `value` where observed | `src/onetrace/emit.py:1296` (`model_pair`), written `:3822`; `onetrace-auto/src/onetrace/auto/_bedrock.py:152` |
+| signature record | `format`, `chain_head`, `alg`, `public_key`, `key_id`, `signature`, `signer` | `format`, `stage-receipt-signature/0.1`, or `0.2` for a run signed not closed (which adds `closed`); `chain_head`, the run's chain head the signature is over; `alg`, the key's algorithm (`ed25519`, `ecdsa-p256-sha256`, `ecdsa-p384-sha384`, `rsa-pss-sha256`); `public_key`, hex; `key_id`, `sha256:` over the public key's bytes; `signature`, base64; `signer`, where given, a key service's key reference or the signer's label, only ever read as claimed | `src/onetrace/signing.py:313-319`; `onetrace-verify/src/onetrace_verify/signatures.py:111-112` |
+| verifier call | `format`, `target`, `verifier_dir`, `pin`, `checked_sha256`, `exit`, `rows`, `result`, `raised`, `refused`, `not_run` | `VERIFIER_CALL.json`, beside the record, never in it, where the run was closed with a verify pin: `format` `onetrace-verifier-call/0.1`; `target`, the manifest read; `verifier_dir`, the verifier's folder; `checked_sha256`, the sha256 of each verifier file that ran, by its file name; `exit` and `result` (`PASS` 0, `FAIL` 1, `NOT RUN` 4); `raised`, `refused` or `not_run` where the verifier raised, refused the record, or was not run | `src/onetrace/verify_pin.py:109-153` |
+| verifier call | `pin` | the verifier's pin: `state` (`matched`, `mismatched`, `not declared`, `no sums file`), `expected`, and `sums_file` and `sums_sha256` where the sums file was read, or `observed` (`null`) where there is none | `src/onetrace/verify_pin.py:81-95` |
+| verifier call | `rows[]` | each verifier row: `result`, `name`, `detail`, in onetrace-verify's own words | `src/onetrace/verify_pin.py:137` |
+| steps file | `level`, `method`, `token_ids`, `top_k_ids`, `digests` | a self-hosted model-call record's steps file, `model_call.<n>.steps.json`, beside it: `level` (`L1`, `L2`, `L3`), `method`, `token_ids` at every level, `top_k_ids` at L2 and L3, `digests` at L3 (`model_call_l3.md`) | `src/onetrace/model_call/capture/vllm.py:134-148` |
+| reference | `format`, `made_from`, `step_order`, `steps`, `seal`, `signature` | `format`, `onetrace-reference/1`; `made_from`, `count` (a decimal string) and `run_ids`, the runs it was made from; `step_order`, the node ids in order; `steps`, one entry per node id; `seal`, the content digest over the reference without `seal` and `signature`; `signature`, where the reference is signed, a block of `alg`, `public_key`, `key_id` and `signature` over the seal | `src/onetrace/reference.py:175-178`, `:182-186`, `:189-194`; `src/onetrace/signing.py:332-333` |
+| reference | `steps.<node>` | `rule`, `outputs`, `inputs`, `settings` and, made from two runs or more, `timing_ms` | `src/onetrace/reference.py:167-173` |
+| reference | `steps.<node>.rule` | `exact`, or a mask's rule: `kind` `mask` and `ignore_settings`, each `setting` and, for one stage only, `stage` | `src/onetrace/reference.py:82-88`, `:155` |
+| reference | `steps.<node>.outputs[]`, `steps.<node>.inputs[]` | each `name` and `digest`, in name order; the outputs kept and those kept by digest only; the inputs are the values the step read, never `receipt:` links | `src/onetrace/reference.py:47-62` |
+| reference | `steps.<node>.settings` | `config_digest`, the instrument's; `constants`, the stage's own by name (onetrace's own `onetrace.` constants left out) | `src/onetrace/reference.py:65-71` |
+| reference | `steps.<node>.timing_ms` | `min` and `max`, decimal strings, over the runs it was made from | `src/onetrace/reference.py:170-173` |
 
 ## Two roots, for a per-document stage
 
@@ -338,8 +397,8 @@ not written:
 
 | Version line | Before | Format 0.4 | Written by this build |
 |---|---|---|---|
-| receipt `format` | `stage-receipt/0.3` | `stage-receipt/0.4` | no: this build writes `stage-receipt/0.6` (format 0.6, below) |
-| manifest `format` | `stage-receipt-chain/0.3` | `stage-receipt-chain/0.4` | no: this build writes `stage-receipt-chain/0.6` |
+| receipt `format` | `stage-receipt/0.3` | `stage-receipt/0.4` | no: this build writes `stage-receipt/0.7` (format 0.7, below) |
+| manifest `format` | `stage-receipt-chain/0.3` | `stage-receipt-chain/0.4` | no: this build writes `stage-receipt-chain/0.7` |
 | signature record | `stage-receipt-signature/0.1` | `0.1` kept for a closed run; `0.2`, written only for a run signed not closed | yes |
 | model-call record | `model-call-record/1.0` | `model-call-record/1.1` | self-hosted: yes; hosted: not yet |
 | embedding record | none | `embedding-call-record/1.0`, new | with onetrace-auto: a hosted embeddings call; self-hosted: not yet |
@@ -486,7 +545,11 @@ So a status that differs is an output that differs, whatever the body.
 
 **A model step's `auto.target` is `{"host": "<host>"}` alone:** the host the client's request went
 to, read through the client's public `post` while the call runs. It has no `method`, `path_digest`,
-`path` or `query_names`. A model step whose hook did not see the client's request has no `target`.
+`path` or `query_names`. A model step whose hook did not see the client's request has no `target`, and nor does an
+Azure OpenAI client's step: its endpoint's host holds the resource's name, which is not written. Nor does a Bedrock
+step whose endpoint is not AWS's public Bedrock runtime host for a region (`bedrock-runtime` or
+`bedrock-runtime-fips`, then the region, under `amazonaws.com`, `amazonaws.com.cn`, `amazonaws.eu` or their
+dual-stack forms): a VPC endpoint's host carries the endpoint's id, and a custom `endpoint_url` can name anything.
 
 **The boundaries an auto-recorded run declares.** When it opens, one boundary over its first
 declared stage, of `kind` `not observed` with the `note` `steps outside the hooked libraries`, so its
@@ -515,6 +578,8 @@ as a setting that differs.
 | `onetrace.http.request` | `not observed: the text cannot be encoded as it will be sent` | a `requests` step whose text body the installed urllib3 would send as ISO-8859-1, and which that cannot encode: no digest is taken, and it has no `request` input |
 | `onetrace.model_call` | `not written: the hook did not see the client's request` | a model step on a client made before onetrace-auto's boot, or a model step whose call failed before it reached the client's `post`: no model-call record, no credential, no host |
 | `onetrace.model_call` | `not written: embeddings have no record format in this release` | an embeddings call: no model-call record |
+| `onetrace.kept_inputs` | the kept inputs' names, joined by `, ` (an auto step's: `request`) | a step that kept an input's text, an auto step with `ONETRACE_AUTO_KEEP` including `inputs` among them; written by onetrace for any step that keeps an input (manual section 16.19), each name one of the step's inputs, written as it is: a reader reads the value against the step's input names, not by splitting alone |
+| `onetrace.inputs_not_kept` | each named input that wasn't kept, `<name>: <why>`, joined by `; ` (an auto step's: `request: over 4096 bytes`) | a step that named an input to keep and did not keep it; written by onetrace for any step, each name one of the step's inputs, written as it is; a `<why>` holds no `; ` |
 
 **How this release's onetrace-verify reads an auto-recorded run.** Each receipt with an `auto` block gets
 its rows: the block's members and its `target`'s shape (an HTTP step's, or a model step's `host` alone);
@@ -571,6 +636,8 @@ the stages the chain's last receipt declares.
 
 Every scalar is a string, and every member is optional: a record that does not hold one reads as a
 record written before 0.4 does.
+
+The embedding record's members, each with its form, are in its JSON Schema, `docs/embedding_call_record_1_0.schema.json`, as the model-call record's are in theirs (written by `src/onetrace/model_call/embedding.py:81-140`).
 
 | Record | Member | Values | Written by this build |
 |---|---|---|---|
@@ -743,8 +810,8 @@ names its row of the table, then what in it is not written:
 
 | Version line | Format 0.4 | Format 0.5 | Written by this build |
 |---|---|---|---|
-| receipt `format` | `stage-receipt/0.4` | `stage-receipt/0.5` | no: this build writes `stage-receipt/0.6` (format 0.6, below) |
-| manifest `format` | `stage-receipt-chain/0.4` | `stage-receipt-chain/0.5` | no: this build writes `stage-receipt-chain/0.6` |
+| receipt `format` | `stage-receipt/0.4` | `stage-receipt/0.5` | no: this build writes `stage-receipt/0.7` (format 0.7, below) |
+| manifest `format` | `stage-receipt-chain/0.4` | `stage-receipt-chain/0.5` | no: this build writes `stage-receipt-chain/0.7` |
 | signature record | `stage-receipt-signature/0.1`, `0.2` | unchanged. A recovered run is not closed: it is signed only with `--not-closed`, in `0.2` | yes |
 | model-call record | `model-call-record/1.1` | unchanged, `/1.1` or `/1.0` byte for byte: what a model call adds is a receipt member beside it | yes |
 | embedding record | `embedding-call-record/1.0` | unchanged | with onetrace-auto, a hosted call, as at 0.4 |
@@ -946,6 +1013,31 @@ hooks, or a declared stage. A model step's request is what the callback delivere
 `step.lower_hook` shows a lower hook saw a call during that step, and does not compare the two. A node's agent identity
 is the graph's own name for it. A subgraph told apart by namespace depth reads what the framework reports there.
 
+### Microsoft Agent Framework
+
+onetrace-auto's `agent-framework-core` hook (`>=1,<2`) records an Agent Framework agent's run, its chat calls and its
+tools as steps, with `auto.library` `agent-framework-core`. It replaces `Agent.run` and gives the run's `middleware`
+argument three middleware of its own after the app's, one of each kind (agent, chat, function), so the app's own run
+first; nothing private is wrapped, and no tracing setting of the framework's is read or changed:
+
+| Stage | `auto.call` | Instance | The step |
+|---|---|---|---|
+| `agent_framework.agent` | `run` | `<agent name>.<n>`, as `agent_framework.agent#adder.1` | an agent's run, `step.kind` `other` |
+| `agent_framework.chat` | `chat` | `<n>` | a chat call, with its model-call record, `step.kind` `model call` |
+| `agent_framework.tool` | `tool` | `<tool name>.<n>`, as `agent_framework.tool#add.1` | a tool's invocation, with `tool_call`, `step.kind` `tool call` |
+
+`<n>` counts the stage's steps in the run. The chat and tool steps nest under the agent's step; an agent run inside a
+tool nests under the tool's step. A chat step holds the lower hooks off, as a LangChain model step does: the openai
+and httpx steps beneath it are not recorded, and it gains `step.lower_hook`. A stream's step ends at the stream's end,
+its response what the stream delivered; a stream left or raised from ends its step `outcome.class` `error`, `stream
+not consumed to its end`. The model-call record's `credential` reads `absent`: a middleware sees no credential.
+
+**What it can't see** is named on the run, once, at its first agent step: each a boundary of kind `not observed`,
+with these notes: `tools the model's provider runs itself (code interpreter, web search, hosted MCP)`; `remote agents
+called over A2A`; `workflows' executors and edges` (`Workflow.run` is not hooked); `the harness's background agents`;
+and `messages a compaction strategy dropped before the chat call`. Its labels are not among the labels table's libraries, so
+onetrace-verify reads them `agent-framework-core: no documented bases`, NOT-RUN, never a pass.
+
 ### Recording on the hot path
 
 The writer queues receipts and writes them in batches. With the default, `block`, no member changes: a run's
@@ -1115,7 +1207,8 @@ before 0.5 does.
 | callee's manifest | `parent_run`, `parent_stage` | copies of `parent_link.run` and `.stage` | yes |
 | callee's manifest | `origin_run` | a copy of `parent_link.origin` | yes |
 | caller's receipt | `calls` | each `{child_run, child_head, status}`, `traceparent` where sent; `status` `head returned`, `called, head not returned`, `unreadable: <reason>`, `not sent: <reason>` | through `ctx.child`, and from the `httpx` and `requests` hooks: yes |
-| receipt | `model_usage` | each `{record, input_tokens, output_tokens, total_tokens, cost}` | from the `openai` hook: yes; `cost`: not yet |
+| receipt | `model_usage` | each entry names its record and its counts: `record` (the model-call record's file name), `input_tokens`, `output_tokens`, `total_tokens`, and `cost` (`{value, currency}` as the provider reports it) (`onetrace-auto/src/onetrace/auto/_openai.py:348`, `_litellm.py:298`, `src/onetrace/hermes/_record.py:79`, each through `emit.py:1294`) | from the `openai` hook: yes; `cost`: not yet |
+| receipt | `model_usage[].input_tokens`, `model_usage[].output_tokens`, `model_usage[].total_tokens` | each a value object as a model-call record's: `status` `observed` with `value`, a decimal string as the provider's response gives it, and `source`; or `status` `not observed` with `source` and no `value` (`src/onetrace/model_call/record.py:66-75`) | yes |
 | receipt | `model_call_attempts` | each `{record, retries, attempts}`, each attempt `{status, request_digest}` | from the `openai` hook: yes |
 | receipt | `model_call_failed` | each `{record, failed}` | from the `openai` hook: yes |
 | receipt | `tokenizer_digest_method` | each `{record, form, keys, files}`, `form` `sha256-of-canonical-name-map/1` | not yet |
@@ -1132,9 +1225,12 @@ before 0.5 does.
 | receipt | `expectations[].checked` | `when`, `mode`, `outcome`, `detail`, `reader` | yes |
 | receipt | `expectations_batch` | entries as `expectations`, with `batch` `{over, more_than}`; `checked` adds `failed`, `of` | yes |
 | close receipt | `onetrace.ended_by` | the stop's text inside `unhandled exception:` | yes |
-| receipt | `authorization.permit_digest`, `permit_iss`, `permit_jti`, `permit_aud`, `permit_exp`, `permit_status` | the presented permit's digest and claims; `could not be read` | yes |
-| receipt | `authorization.request` | `content_digest`, `signature_base_digest`, `keyid` | yes |
-| receipt | `authorization.confirmation_digest` | `sha256:` over the token | yes |
+| receipt | `authorization.permit_digest`, `authorization.permit_iss`, `authorization.permit_jti`, `authorization.permit_aud`, `authorization.permit_exp`, `authorization.permit_status` | the presented permit's digest and claims; `permit_status` `could not be read` in their place where the token's claims can't be read (`src/onetrace/presented.py:69-75`) | yes |
+| receipt | `authorization.request` | `content_digest`, `signature_base_digest`, `keyid` (`src/onetrace/presented.py:89-100`) | yes |
+| receipt | `authorization.confirmation_digest` | `sha256:` over the token (`src/onetrace/emit.py:3774`) | yes |
+| receipt | `authorization.decisions[]` | the onedoor decisions the step cited, in order (`ot.decision`, docs/decisions.md): each `ref`, a decision reference as given; `permit`, the permit token as given, verbatim, where `permit=` was passed (leave it out to keep the token out of the receipt); `action_digest`, `sha-256=:<base64>:` over the action object, where `action=` was passed (`src/onetrace/emit.py:1535-1540`, `:3767`) | yes |
+| receipt | `authorization.decisions[].ref` | `onedoor-decision-ref/1`, verbatim: `format`, `request_id`, `decision_digest`, `verdict`, `issuer` (`src/onetrace/emit.py:1535`) | yes |
+| receipt | `authorization.decisions[].approval_presented` | where the decision's approval reached an approval packet, as onedoor gave it on the decision (design/approval_presented.md): `packet_digest`, onedoor's digest of the packet as onedoor writes it (`sha-256=:`, standard base64 of 32 bytes, `:`), `packet_format`, the packet format's name, `basis` (`presented`: the vote came through a channel that presents, never that the packet's content was shown; `stated_by_caller`; or absent), and `renderer` (`<name>/<version>`) only where `basis` is `presented` | `src/onetrace/emit.py:1562`; `src/onetrace/approval_packet.py:46` |
 | kept file | `authorization/<receipt stem>/confirmation.jwt` | the token | yes |
 | first receipt; manifest copy | `code` | `commit`, `dirty`, `lock_name`, `lock_digest` | with `record_code`: yes |
 | every receipt; manifest copy | `rerun_from` | `config_parts`, `code_of_run`, `code_of_chain_head`, `code_commit`, `environment`, `lock_differs` (with `lock_name`, `lock_digest`), `config_of_run`, `config_of_chain_head` | yes |
@@ -1226,7 +1322,7 @@ required member, changes a type or changes a canonical form (`design/format_0_6.
 - the constant `onetrace.auto.calls_outside`, calls a hook could not keep in its step (below);
 - `model-call-record/1.2`, a model-call record whose writer can't see whether a credential went with the call (below).
 
-Everything this build writes in a run is a member of format 0.6. A member still proposed (`design/format_0_6.md`) is
+Everything onetrace 0.10 writes in a run is a member of format 0.6. A member still proposed (`design/format_0_6.md`) is
 written by nothing.
 
 **An earlier verifier on a 0.6 run.** A 0.9.x verifier reads a 0.6 run and checks only what 0.5 defined. It says
@@ -1235,7 +1331,7 @@ onetrace-verify 0.9.0 and 0.9.1 read each format 0.6 vector exit 0 with no FAIL 
 ignore each member without a row: a 0.9.x PASS on a 0.6 run says nothing about the new members. A
 `model-call-record/1.2` record is the exception: 0.9.1 reads its `format` NOT-RUN, and checks none of its content.
 
-**Every receipt of a run this build writes says `stage-receipt/0.6`,** and its manifest `stage-receipt-chain/0.6`, as
+**Every receipt of a run onetrace 0.10 writes says `stage-receipt/0.6`,** and its manifest `stage-receipt-chain/0.6`, as
 every run onetrace 0.8 wrote said 0.5. A run with no routing holds no `route`, and reads as a 0.5 run does.
 
 **What this build writes.** `route` from `ctx.route(...)`, on a step of kind `model call`, and from
@@ -1265,14 +1361,14 @@ the release-built 0.9.1 wheel.
 | `where` | string | yes | `in process` or `gateway`: where the choice was made |
 | `catalogue` | object | no | `digest` (`sha256:` over the catalogue file's bytes), `version` where known, `kept` `"true"` where the file is kept with the run |
 | `catalogue_status` | string | where `catalogue` is absent | `not observed: <reason>` |
-| `candidates` | array | no | each `{"model": <id>}` with exactly one of `entry_digest` (`sha256:` over that model's catalogue entry's canonical JSON) and `entry_status` |
+| `candidates` | array | no | each `{"model": <id>}` (`model`: `src/onetrace/route.py:143`) with exactly one of `entry_digest` (`sha256:` over that model's catalogue entry's canonical JSON) and `entry_status` |
 | `candidates_status` | string | where `candidates` is absent | `not observed: <reason>` |
 | `basis` | object | yes | `kind`, exactly one of `classifier`, `rule`, `similarity`, `fallback`, `fixed`; at most one of `label` (the router's own name for the branch taken) and `label_digest` (`sha256:` over the label's UTF-8 bytes, for a label the app keeps private); `score` and `threshold`, decimal strings, where the router gives them; `step`, the node id of an earlier step of kind `decision` that made the choice |
 | `basis_status` | string | no | what the basis leaves unsaid, as `decided outside the process, not reported` |
 | `query_digest` | string | no | `sha256:` over the routed text's UTF-8 bytes, as the router read it; never the text |
 | `query_status` | string | where `query_digest` is absent | `not observed: <reason>` |
 | `chosen` | string | yes | the model id the router chose, as it named it |
-| `attempts` | array | no | the fallback walk in order: each `{"model": <id>, "outcome": "ok" | "error: <type>" | "skipped: <reason>"}`; the last is the model that answered, where one did |
+| `attempts` | array | no | the fallback walk in order: each `{"model": <id>, "outcome": "ok" | "error: <type>" | "skipped: <reason>"}` (`model`, `outcome`: `src/onetrace/route.py:162`); the last is the model that answered, where one did |
 | `gate` | object | no | a onedoor decision reference (`onedoor-decision-ref/1`: `format`, `request_id`, `decision_digest`, `verdict`, `issuer`), recorded verbatim |
 
 - **A status is `not observed: <reason>`,** a reason of at least one character. Each pair (`router.config_digest`
@@ -1454,3 +1550,45 @@ or 1.1 the value fails. The Hermes plugin writes 1.2 on each answered `hermes.mo
 `docs/model_call_record_1_2.schema.json`; `docs/model-call-record.md` describes the record. This build's onetrace-verify
 and `onetrace.sdk_verify` read 1.2 as 1.1. onetrace-verify 0.9.1 reads its `format` NOT-RUN,
 `model-call-record/1.2: not implemented`, and checks none of the record's content.
+
+## Format 0.7: what an approval reached, by which packet
+
+Format 0.7 is the format of onetrace 0.11. Like 0.6, it adds optional members and nothing else: nothing removes a
+required member, changes a type or changes a canonical form (`design/approval_presented.md`). Its member:
+
+- `approval_presented`, in a decision's entry of a step's `authorization.decisions`, beside `ref`: which approval
+  packet the decision's approval reached, as onedoor gave it on the decision (below).
+
+| Version line | Format 0.6 | Format 0.7 | Written by this build |
+|---|---|---|---|
+| receipt `format` | `stage-receipt/0.6` | `stage-receipt/0.7` | yes |
+| manifest `format` | `stage-receipt-chain/0.6` | `stage-receipt-chain/0.7` | yes |
+
+**Every receipt of a run this build writes says `stage-receipt/0.7`,** and its manifest `stage-receipt-chain/0.7`. A run
+whose decisions carry no `approval_presented` reads as a 0.6 run does.
+
+**An earlier verifier on a 0.7 run.** A 0.10.x verifier reads a 0.7 run and checks only what 0.6 defined. It says
+nothing about approval_presented. Check 0.7 runs with onetrace-verify 0.11 or later. Measured before the member's
+code: onetrace-verify 0.6.1 to 0.10.0, the SDK's verifiers of onetrace 0.6.1 and 0.10.0, and the bench read a run
+holding the member, at 0.6 strings and at 0.7, with the same rows, verdict and exit as the same run without it, and
+read a 0.7 run as its 0.6 copy.
+
+### The `approval_presented` member
+
+`ctx.decision(ref, ..., approval_presented={...})`, or `ot.decision(...)`, records it as onedoor gave it, in the
+decision's own entry, in call order (`src/onetrace/emit.py:1562`):
+
+| Member | Type | Required |
+|---|---|---|
+| `packet_digest` | string, exactly `sha-256=:`, standard base64 with its padding decoding to 32 bytes, then `:`: onedoor's digest of the packet as onedoor writes it, never converted | yes |
+| `packet_format` | string, the packet format's name; a reader that doesn't know it says so | yes |
+| `basis` | `presented` or `stated_by_caller` | no |
+| `renderer` | string, `<name>/<version>`, only where `basis` is `presented` | only there |
+
+No other member; any other form is refused before the receipt is sealed. **What `basis` says:** `presented` says the
+vote came through a channel that presents, a key or a link; it does not say the approver was shown the packet's
+content. `stated_by_caller` says the vote came through the caller's own interface, and the digest is the caller's word.
+
+**What it does not show:** that the approver was shown the packet's content; that the approver read or understood it;
+who the approver is beyond holding the key or the link; anything about a packet onedoor did not draw; that a
+`stated_by_caller` digest is true; what a screen displayed.

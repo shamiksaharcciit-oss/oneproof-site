@@ -371,6 +371,12 @@ A corpus manifest is malformed: its digest isn't `sha256:` and 64 lower-case hex
 
 **Fix:** Pass the provisioning run's folder (or its chain head) and the model steps of this run; link only a run that verifies.
 
+## model-pair
+
+A step's `model` member, its model requested and its model reported, was given a value that isn't a value object: each side needs a status (`observed`, `declared, not observed`, `declared, contradicted`, `not observed`, `not applicable`), a source, and a value where the status is observed or declared, and nothing else.
+
+**Fix:** Pass each side as the model-call record's value objects are written, for example `{"status": "declared, not observed", "value": "<model id>", "source": "the request's model field"}`.
+
 ## anchor-run
 
 `onetrace anchor` can't read the run's chain head: there is no run folder at the path given (or it is a file), the run has no MANIFEST.json (it isn't finished), or the manifest can't be read, is over its size or depth cap, or names a chain head of the wrong form.
@@ -413,6 +419,18 @@ The run's signatures/ folder can't be written safely: it is a link, not a folder
 
 **Fix:** Sign a local copy of the run in a folder nobody else is writing to, and run the command again.
 
+## decision-record
+
+A decision can't be recorded as asked: its verdict isn't `accepted`, `rejected` or `reversed`; a reversal names no record before it, or a record that isn't a reversal names one; its reason is missing, given both as text and as a digest, over 2,000 characters, or a digest not of its form; `decided_by` is empty or over 200 characters; `decided_at` isn't an RFC 3339 UTC time; the step isn't a receipt in the run's chain; or the run isn't finished and closed. Nothing is stored.
+
+**Fix:** Decide about a closed run: give one verdict, a reason as text (at most 2,000 characters) or as `sha256:<hex>` for a reason kept elsewhere, an id for who decided, and, for a reversal, the number of the record it reverses.
+
+## decision-folder
+
+The run's decisions/ folder can't be written safely: it is a link, not a folder, its records aren't 1.json up without a gap, it can't be prepared or listed, has no free name, or changed while the record was written. Nothing is stored or claimed.
+
+**Fix:** Record the decision on a run whose decisions/ folder nobody else is writing to and whose records read as a chain; never remove or rename a record there.
+
 ## signing-key
 
 The signing key can't be used: it isn't a key file's path or `onetrace.env("NAME")`, the variable is unset, the file can't be read, isn't a regular file or is too large, it isn't an unencrypted Ed25519 private key in PEM form, the [crypto] extra is missing, or the key file (or a hard link to it) is inside the run folder. For `onetrace keygen`: the place given for the new key is inside a run folder, already exists, or can't be written.
@@ -454,6 +472,18 @@ A model-call record an output names fails its check: it doesn't parse or isn't c
 A record beside the chain (an anchor in anchors/) fails its check, or the file you passed to check it (`--headers`, `--tsa-cert`) can't be read.
 
 **Fix:** Restore the record as it was written, or anchor the run again with `onetrace anchor`; pass the header or certificate files in the form `onetrace-verify --help` names.
+
+## verify-decision-record
+
+A record in decisions/ fails its check: it is malformed or has an unknown member, names another run or chain head, breaks the folder's chain (a prev that isn't the record before it, a number skipped), names a step that isn't this run's receipt, reverses no earlier record about its subject, or its signature doesn't verify or is by a key the deciders file doesn't let give that verdict; or decisions/ holds a file that isn't a `<n>.json` record. Or the deciders file (`--deciders`) can't be read, or `--require-accepted` finds no decision accepting the run in force.
+
+**Fix:** Record decisions only with `onetrace decide`; a decision record is never edited or removed. Pass the deciders file in the form `onetrace-verify --help` names, and decide with a key it lets give that verdict.
+
+## verify-correlation
+
+A receipt's `correlation` member is not of its form: a member outside `header`, `value` and `status`; a header that is not `traceparent` or a header's name in lower case, or that names a credential's header; not exactly one of `value` and `status`; a value not of the kept form; or a receipt other than the run's first holds it.
+
+**Fix:** Set the correlation with `ONETRACE_CORRELATION` or `correlation=`, and let the run write it; a receipt is never edited.
 
 ## verify-signature
 
@@ -526,6 +556,24 @@ An `s3://` value is not a bucket and prefix: it must read `s3://bucket/prefix`, 
 A finished run could not be uploaded to its `s3://` destination, or a sink command could not reach it: the bucket was unreachable, refused the write or the read, or an object's checksum did not match on the way back. The local run folder is kept.
 
 **Fix:** Check the bucket and the client's own credentials, then `onetrace sink retry <run folder>`; the run is already recorded locally and loses nothing by a failed upload.
+
+## azure-blob-extra
+
+A run destination names an `az://` container, but the Azure Blob client the sink needs is not installed. onetrace records no account, container or credential.
+
+**Fix:** Install the extra by hash: `pip install --require-hashes -r requirements-crypto.txt -r requirements-azure.txt -r requirements-azure-blob.txt`, or give a local run destination.
+
+## azure-blob-url
+
+An `az://` value is not an account, a container and a prefix: it must read `az://<account>/<container>/<prefix>`, with no `?`, `@` or `#`. A SAS token, a key or a user never travels in a destination.
+
+**Fix:** Write the destination as `az://<account>/<container>` or `az://<account>/<container>/<prefix>`.
+
+## azure-blob-identity
+
+A run is sent to Azure Blob Storage only by a managed identity or workload identity federation, never by a secret: the send is refused while a variable holding one is set (a client secret, a certificate, a username or password, a storage connection string, key or SAS token), or where the credential given is another kind.
+
+**Fix:** Unset the variable named, and run where the platform gives the process its identity: a managed identity on an Azure VM or service, or workload identity federation (AZURE_FEDERATED_TOKEN_FILE).
 
 ## console-url
 

@@ -115,15 +115,57 @@ run. The file names each issuer and its 64-hex Ed25519 public key:</p>
 </code></pre></div>
 <p>When <code>--decisions</code> is given without <code>--permit-issuers</code>, the permit row reads NOT-RUN, naming the
 missing <code>--permit-issuers</code> file, so a permit is never read as checked when its issuer key is absent.</p>
+<h2 id="which-approval-packet-an-approval-reached">Which approval packet an approval reached</h2>
+<p>Where a person approved the action through onedoor, onedoor's decision can say which approval packet the approval
+reached. Record that beside the decision:</p>
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: ot.decision(ref, approval_presented=member, pack" data-scroll-region><code class="language-python">ot.decision(ref, approval_presented=member, packet=raw)
+</code></pre></div>
+<ul>
+<li>
+<p><code>approval_presented</code>: the member as onedoor gave it, recorded in the decision's entry beside <code>ref</code>.</p>
+<ul>
+<li><code>packet_digest</code>: <code>sha-256=:</code>, standard base64 of 32 bytes with its padding, then <code>:</code>.</li>
+<li><code>packet_format</code>: the packet's format name. One this reader does not know is recorded, and the verifiers say so.</li>
+<li><code>basis</code> (optional): <code>presented</code> or <code>stated_by_caller</code>.</li>
+<li><code>renderer</code>: <code>&lt;name&gt;/&lt;version&gt;</code>, present only where <code>basis</code> is <code>presented</code>.</li>
+</ul>
+<p>Anything else is refused before the receipt is sealed, naming what broke the form.</p>
+</li>
+<li>
+<p><code>packet</code> (optional, only with <code>approval_presented</code>): the packet's bytes as onedoor gave them. They are kept at
+<code>authorization/&lt;receipt stem&gt;/approval-&lt;n&gt;.json</code>, <code>&lt;n&gt;</code> the entry's place in the step's decisions, only where the
+step keeps inputs (<code>keep_inputs</code>, or <code>ONETRACE_AUTO_KEEP=inputs</code>). They are kept verbatim and never redacted, since
+a redacted packet would no longer match its digest, and never fetched. The packet holds the action as onedoor drew
+it. Where a copy holds the packet, anyone who can read the copy can read the packet:</p>
+<ul>
+<li>a run sent to S3 or to Azure Blob Storage (<code>runs=</code>, <code>onetrace sink retry --to</code>) holds the packet's bytes;</li>
+<li>a console stores them but does not serve them back with the run (onetrace-console 1.0.1);</li>
+<li>an OpenTelemetry export (<code>onetrace export otel</code>) holds none of it: not the bytes, the file's name or the digest.</li>
+</ul>
+</li>
+</ul>
+<p>Both verifiers give two rows for each decision entry holding the member:</p>
+<ul>
+<li><code>decisions: approval presented</code>: PASS where the member is of its form, with the words for its basis and no more:
+<code>the vote came through a presenting channel (basis presented)</code>, <code>the digest is the caller's word (basis stated_by_caller)</code>, or <code>no basis recorded</code>. NOT-RUN for <code>a packet format this reader does not know</code>, naming it.
+FAIL where the form breaks, naming what broke it.</li>
+<li><code>decisions: approval presented, the kept packet</code>: PASS where the kept packet's digest is exactly the recorded
+<code>packet_digest</code>. FAIL on a difference, or where the packet holds a number, a duplicate key or a key outside the
+BMP. NOT-RUN where none is kept: <code>no packet kept (the run's keep setting)</code> where the step keeps no inputs, <code>no packet kept (the app passed none)</code> otherwise.</li>
+</ul>
+<p><code>basis</code> <code>presented</code> means the vote came through a presenting channel, a key or a link onedoor issued. It does not
+mean the approver looked at the packet.</p>
 <h2 id="what-this-does-not-claim">What this does not claim</h2>
 <ul>
 <li>A citation shows that the run names an existing, unaltered decision. It does not show that every
 action was gated, only that every declared gated step cited one.</li>
 <li>A permit check shows the decision covered the action object the step recorded. It does not show
 that the receiving system received exactly that object; that is the recipient's own check.</li>
+<li><code>approval_presented</code> and a kept packet that matches it show which packet an approval reached, not that its
+content was displayed to the approver, or read.</li>
 <li>Nothing here says a decision was right.</li>
 </ul>
-<nav class="pager" aria-label="Previous and next"><a class="prev" href="/onetrace/explain-format.html"><span>← Previous</span>Explanation format</a><a class="next" href="/onetrace/span-context.html"><span>Next →</span>The span context</a></nav></main><aside class="docs-toc" aria-label="On this page"><b>On this page</b><a href="#declaring-the-gated-steps">Declaring the gated steps</a><a href="#recording-the-decision-inside-the-step">Recording the decision inside the step</a><a href="#what-onetrace-verify-checks">What onetrace-verify checks</a><a href="#what-this-does-not-claim">What this does not claim</a></aside></div>
+<nav class="pager" aria-label="Previous and next"><a class="prev" href="/onetrace/explain-format.html"><span>← Previous</span>Explanation format</a><a class="next" href="/onetrace/span-context.html"><span>Next →</span>The span context</a></nav></main><aside class="docs-toc" aria-label="On this page"><b>On this page</b><a href="#declaring-the-gated-steps">Declaring the gated steps</a><a href="#recording-the-decision-inside-the-step">Recording the decision inside the step</a><a href="#what-onetrace-verify-checks">What onetrace-verify checks</a><a href="#which-approval-packet-an-approval-reached">Which approval packet an approval reached</a><a href="#what-this-does-not-claim">What this does not claim</a></aside></div>
 <footer><div class="wrap stack-lg"><div class="foot">
 <div class="stack"><a class="brand" href="/"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="10" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="19" y="9" width="6" height="8" rx="2" fill="#f5a524"/><path d="M8 13h2M17 13h2" stroke="#a9b7cb" stroke-width="2"/></svg>onetrace <small>by oneproof</small></a><p>A checkable record of what your AI pipeline did, and the comparison that finds what changed.</p><p><a href="mailto:onetrace@oneproof.dev">onetrace@oneproof.dev</a></p></div>
 <div><p class="foot-title">Start</p><ul><li><a href="/developers.html#install">Install</a></li><li><a href="/developers.html#examples">Examples</a></li><li><a href="/developers.html#instrument">Instrument</a></li><li><a href="https://demo.oneproof.dev">Live demo</a></li><li><a href="/industries/">Examples by industry</a></li></ul></div>

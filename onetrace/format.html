@@ -24,7 +24,7 @@ expectations, the kept configuration and the check run among them. Its earlier r
 revision -00 describes format 0.1. This page is an orientation, not a substitute for it.</p>
 <h2 id="a-receipt">A receipt</h2>
 <p>One JSON file per stage a pipeline ran. Every receipt carries thirteen required members:</p>
-<div class="table"><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Member, What it says" data-scroll-region><table>
 <thead>
 <tr>
 <th>Member</th>
@@ -77,16 +77,27 @@ revision -00 describes format 0.1. This page is an orientation, not a substitute
 <td>Named constants the stage is asserting hold, plus values measured against them.</td>
 </tr>
 <tr>
+<td><code>assertions.constants</code></td>
+<td>The constants the stage's assertions hold under, by name (each a string). The names starting <code>onetrace.</code> are onetrace's own (below); the rest are the stage's.</td>
+</tr>
+<tr>
+<td><code>assertions.undeclared</code></td>
+<td>Where present, the meaning fields recorded at their cautious default rather than stated by the code, a list of names, each once: <code>output_trust</code> (a decorated stage's return value recorded as <code>externally-sourced</code>, or a Recorder-API write with no trust class recorded as <code>operator-authored</code>), <code>rederivable</code> (the instrument's <code>rederivable</code> recorded as <code>false</code>, &quot;not stated by a person&quot;) and <code>trust</code> (the values a stage records, recorded as <code>externally-sourced</code>). An auto-recorded step lists <code>output_trust</code> and <code>trust</code>. onetrace writes it, not the stage, so it needs no constant beside it (manual, <code>output_trust=</code>, <code>trust=</code>, <code>rederivable=</code>).</td>
+</tr>
+<tr>
 <td><code>outcome</code></td>
 <td>One of <code>ok</code>, <code>refused</code>, or <code>error</code> — never left implicit.</td>
 </tr>
 </tbody>
 </table></div>
-<p>A receipt is <strong>canonical JSON</strong>: UTF-8, no BOM, keys sorted, no incidental whitespace, no JSON
+<p>A receipt is <strong>canonical JSON</strong>: UTF-8, no BOM, keys sorted by code point, no incidental whitespace, no JSON
 numbers (a value that looks numeric is still a decimal string — <code>&quot;500.00&quot;</code> and <code>&quot;500&quot;</code> are
 different strings on purpose). The verifier checks a receipt's own bytes against its own
 canonical serialization; a receipt that doesn't match its own canonical form is refused before
 anything else about it is even read.</p>
+<p><strong>The key order is onetrace's own, fixed by the format:</strong> keys sort by code point. RFC 8785 sorts them by their UTF-16
+code units, so the two agree only where every key lies in the Basic Multilingual Plane. A state entry's digest is over
+the same form: keys sorted by code point (<code>onetrace.state.jcs</code>). A change of this order would be a new format version.</p>
 <h2 id="trust-classes">Trust classes</h2>
 <p>Every input and output declares one of three trust classes: <code>operator-authored</code>,
 <code>model-generated</code>, or <code>externally-sourced</code>. This is a claim about <em>provenance</em>, not a claim of
@@ -121,6 +132,291 @@ nesting, as in onetrace 0.5.</p>
 <p>Since format 0.5 the writer rewrites the manifest at most once per <code>manifest_interval</code> seconds (default <code>1.0</code>), and
 always at close and at recovery. While a run is in progress, its manifest may be up to <code>manifest_interval</code> behind its
 receipts. The journal and the receipts are current.</p>
+<h3 id="every-member-of-a-receipt-and-a-manifest-row-by-row">Every member of a receipt and a manifest, row by row</h3>
+<p>Each member a receipt or a manifest holds, below the top-level ones above, with the writer's code that emits it.
+Members added since format 0.4 are also in each format's own table further on.</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: Record, Member, Values (1 of 5)" data-scroll-region><table>
+<thead>
+<tr>
+<th>Record</th>
+<th>Member</th>
+<th>Values</th>
+<th>Written by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>receipt, manifest</td>
+<td><code>anchor</code></td>
+<td><code>state</code>: <code>unanchored</code>, with <code>reason</code> (the caller's reason, as given), or <code>anchored</code>, with <code>kind</code>, <code>reference</code> and <code>cadence</code> as the caller gives them and <code>subject</code> (the one chain head given, or the Merkle root's hex over every head given) and, with more than one head, <code>proof</code></td>
+<td><code>src/onetrace/emit.py:2731-2755</code>; a receipt's copy <code>:3730</code>, the manifest's <code>:3280</code></td>
+</tr>
+<tr>
+<td>receipt, manifest</td>
+<td><code>anchor.proof[]</code></td>
+<td>the path from this run's head to <code>subject</code>, one step per level: <code>sibling</code> (that level's other node, hex) and <code>side</code> (<code>left</code> or <code>right</code>), or <code>promoted</code> (<code>true</code>, a JSON boolean, as the bench verifier reads it: <code>verifier/merkle_proof.py:13</code>) where the node had no sibling</td>
+<td><code>src/onetrace/merkle.py:53-78</code></td>
+</tr>
+<tr>
+<td>receipt</td>
+<td><code>instrument</code></td>
+<td><code>id</code> and <code>kind</code> (the instrument's name and kind, as given: <code>reader</code>, <code>model-call</code>, a hook's, <code>close</code> for the close receipt), <code>version</code> (a pinned build: <code>latest</code> and the like are refused), <code>config_digest</code> (<code>sha256:</code> over the configuration's canonical JSON; the configuration itself is kept only as <code>config_kept</code>), <code>manifest_digest</code> (<code>sha256:</code> over the file the run names as its manifest, the <code>Recorder</code>'s <code>manifest=</code>), <code>rederivable</code> (<code>true</code> or <code>false</code>) and, where there is one, <code>rederivable_note</code> (the stated note, or <code>not stated by a person</code> where the code stated nothing)</td>
+<td><code>src/onetrace/emit.py:1135-1154</code>; a receipt's <code>:3750</code></td>
+</tr>
+<tr>
+<td>manifest</td>
+<td><code>format</code>, <code>run_id</code>, <code>run_id_source</code>, <code>chain_head</code>, <code>chain</code>, <code>outputs_kept</code></td>
+<td><code>format</code>, the manifest's own format string; <code>run_id</code>, and <code>run_id_source</code> (<code>generated</code>, or <code>caller</code> where the run id was given); <code>chain_head</code>, the last receipt's digest; <code>chain</code>, one entry per receipt in order; <code>outputs_kept</code>, <code>all</code> or <code>none</code></td>
+<td><code>src/onetrace/emit.py:3280-3282</code></td>
+</tr>
+<tr>
+<td>manifest</td>
+<td><code>chain[]</code></td>
+<td><code>index</code> (the stage's place, a decimal string), <code>stage</code> (its name), <code>file</code> (the receipt's path in the run), <code>digest</code> (<code>sha256:</code> over the receipt's bytes) and, on a stage run as an instance, <code>instance</code></td>
+<td><code>src/onetrace/emit.py:3978-3980</code></td>
+</tr>
+<tr>
+<td>receipt</td>
+<td><code>digest_source</code></td>
+<td><code>emitter</code>, or <code>caller</code> where <code>ctx.reference</code> checked a digest the caller gave</td>
+<td><code>src/onetrace/emit.py:1175</code>, <code>:1661</code>; written <code>:3744</code></td>
+</tr>
+<tr>
+<td>receipt</td>
+<td><code>stage</code></td>
+<td><code>index</code> (a decimal string), <code>name</code>, and, on an instance of a repeated stage, <code>instance</code></td>
+<td><code>src/onetrace/emit.py:3757</code>, <code>:3761</code></td>
+</tr>
+<tr>
+<td>receipt</td>
+<td><code>coverage</code></td>
+<td><code>boundaries</code>, <code>completeness</code> (<code>complete</code> or <code>incomplete</code>), <code>declared_stages</code>, <code>emitting_stages</code>, and, where they apply, <code>optional_stages</code> and <code>outputs_kept</code> (<code>none</code>)</td>
+<td><code>src/onetrace/emit.py:3735-3743</code></td>
+</tr>
+<tr>
+<td>receipt, manifest</td>
+<td><code>coverage.boundaries[]</code>, <code>boundaries[]</code></td>
+<td>each boundary the run declared or met: <code>name</code>, <code>kind</code> (the caller's own, or onetrace's <code>queue full</code> and <code>recovered</code>), and <code>note</code> where there is one</td>
+<td><code>src/onetrace/emit.py:2832-2836</code></td>
+</tr>
+<tr>
+<td>receipt</td>
+<td><code>emission</code></td>
+<td><code>gaps</code>, <code>policy</code> (<code>fail-closed</code> or <code>fail-open</code>), and <code>queue</code> (<code>drop</code>) on a run that drops rather than blocks</td>
+<td><code>src/onetrace/emit.py:3745-3747</code></td>
+</tr>
+<tr>
+<td>receipt, manifest</td>
+<td><code>emission.gaps[]</code>, <code>gaps[]</code></td>
+<td>each gap: <code>index</code> (the place a receipt is missing from, a decimal string), <code>stage</code> and <code>reason</code></td>
+<td><code>src/onetrace/emit.py:2852</code>; the manifest's <code>:3334</code></td>
+</tr>
+<tr>
+<td>receipt</td>
+<td><code>inputs[]</code>, <code>outputs[]</code>, <code>outputs_digest_only[]</code>, <code>refused.attempted[]</code></td>
+<td>each artifact: <code>name</code>, <code>digest</code>, <code>bytes</code> (a decimal string), <code>media_type</code> and <code>trust_class</code>; an output kept by its digest alone adds <code>kept</code></td>
+<td><code>src/onetrace/emit.py:1114-1119</code>, <code>:1776-1777</code>, <code>:3763</code></td>
+</tr>
+<tr>
+<td>receipt</td>
+<td><code>outcome</code></td>
+<td><code>class</code> (<code>ok</code>, <code>refused</code> or <code>error</code>); a refusal's <code>reason</code> and, where given, <code>detail</code>; an error's <code>status</code> (the exception's class, <code>interrupted</code>, <code>store-exhausted</code> or <code>ExpectationStopped</code>), <code>body</code> (its message) and <code>origin</code> (<code>runtime</code>, or the instrument's id)</td>
+<td><code>src/onetrace/emit.py:2091-2111</code>, <code>:3196-3201</code></td>
+</tr>
+<tr>
+<td>manifest</td>
+<td><code>edges[]</code>, <code>declared_edges[]</code></td>
+<td>each <code>from</code> and <code>to</code>, node ids: the edges the run took, and the ones declared</td>
+<td><code>src/onetrace/emit.py:3584</code>, <code>:2887</code>; written <code>:3338-3340</code></td>
+</tr>
+<tr>
+<td>manifest</td>
+<td><code>sink</code>, <code>stream</code></td>
+<td><code>sink</code>: <code>delivered</code> (<code>true</code> or <code>false</code>), <code>objects</code> (a count, a decimal string) and, where not delivered, <code>note</code> and <code>reason</code>; <code>stream</code>: <code>delivered</code> and <code>not_delivered</code> (counts) and, where any was not, <code>note</code> and <code>reason</code></td>
+<td><code>src/onetrace/emit.py:3291-3307</code></td>
+</tr>
+<tr>
+<td>manifest</td>
+<td><code>traceparent</code></td>
+<td>the W3C trace context the run ran in, as received</td>
+<td><code>src/onetrace/emit.py:3325</code></td>
+</tr>
+<tr>
+<td>manifest</td>
+<td><code>repeat_of</code></td>
+<td>the run id of the run this one repeats, as given: <code>@ot.run(repeat_of=…)</code>, <code>Recorder(repeat_of=…)</code> or <code>ONETRACE_REPEAT_OF</code> (<code>onetrace repeat</code> sets it); absent on a run that repeats none</td>
+<td><code>src/onetrace/emit.py:2586-2591</code>; written <code>:3344-3345</code></td>
+</tr>
+<tr>
+<td>manifest</td>
+<td><code>gated_stages</code></td>
+<td>the steps the run declared gated, each a declared stage's name, as given: <code>@ot.run(gated_stages=[…])</code> or <code>Recorder(gated_stages=[…])</code>; absent on a run that declares none</td>
+<td><code>src/onetrace/emit.py:2415-2422</code>; written <code>:3342-3343</code></td>
+</tr>
+<tr>
+<td>receipt, manifest</td>
+<td><code>run_agent</code>, <code>agent</code></td>
+<td><code>name</code>, <code>role</code> where given, <code>runs_on</code> where given</td>
+<td><code>src/onetrace/emit.py:840-860</code>; the manifest's copy <code>:3323</code></td>
+</tr>
+<tr>
+<td>receipt, manifest</td>
+<td><code>run_agent.runs_on</code>, <code>agent.runs_on</code></td>
+<td><code>kind</code> (<code>model</code> or <code>framework</code>), <code>name</code>, and <code>version</code> where given</td>
+<td><code>src/onetrace/emit.py:828</code>, <code>:847-859</code></td>
+</tr>
+<tr>
+<td>receipt, manifest</td>
+<td><code>state_at_open[]</code></td>
+<td>each store the run opened with: <code>store</code>, <code>version</code>, and <code>version_kind</code> where given</td>
+<td><code>src/onetrace/emit.py:871-872</code>; the manifest's copy <code>:3319</code></td>
+</tr>
+<tr>
+<td>receipt</td>
+<td><code>state_reads[].as_of</code></td>
+<td><code>newest</code> and <code>oldest</code>, each the store's own last-modified string</td>
+<td><code>src/onetrace/state.py:241-245</code></td>
+</tr>
+<tr>
+<td>receipt</td>
+<td><code>trace</code></td>
+<td><code>span_id</code> and <code>trace_id</code>, the W3C trace context the step ran in</td>
+<td><code>src/onetrace/emit.py:3778</code></td>
+</tr>
+<tr>
+<td>receipt</td>
+<td><code>parent</code>, <code>children</code></td>
+<td>in-process nesting: <code>parent</code>, the node id of the step this step ran in; <code>children</code>, the node ids of the steps that ran in it</td>
+<td><code>src/onetrace/emit.py:3038-3039</code>; written <code>:3781</code>, <code>:3784</code></td>
+</tr>
+<tr>
+<td>receipt</td>
+<td><code>calls[]</code>, <code>calls_in_process[]</code></td>
+<td>each call to another service's run: <code>status</code> (<code>head returned</code>, <code>called, head not returned</code>, <code>not sent: &lt;reason&gt;</code>; in process <code>head read in process</code>), and with a head, <code>child_run</code> and <code>child_head</code></td>
+<td><code>src/onetrace/emit.py:1387</code>, <code>:1404-1415</code></td>
+</tr>
+<tr>
+<td>receipt</td>
+<td><code>context.sources[]</code>, <code>context.budget</code></td>
+<td>each source the model's context was assembled from: <code>name</code>, <code>kind</code>, <code>digest</code>, <code>status</code>, and <code>kept_digest</code> and <code>reason</code> where they apply; <code>budget</code>'s <code>tokens</code></td>
+<td><code>src/onetrace/context_record.py:59-79</code></td>
+</tr>
+<tr>
+<td>receipt</td>
+<td><code>expectations[].declaration</code></td>
+<td>by kind: <code>range</code>, <code>lo</code> and <code>hi</code> (each where given) and <code>unit</code>; <code>unit</code>, <code>unit</code>; <code>relation</code>, <code>op</code>, <code>of</code> and <code>within</code></td>
+<td><code>src/onetrace/expect.py:193-235</code>, <code>:277</code></td>
+</tr>
+<tr>
+<td>receipt</td>
+<td><code>messages_received[]</code></td>
+<td>each message this step received: <code>from_step</code>, <code>seq</code> and <code>digest</code>, or <code>digest</code> alone</td>
+<td><code>src/onetrace/messages.py:38</code>, <code>:103</code></td>
+</tr>
+<tr>
+<td>receipt</td>
+<td><code>redacted[]</code></td>
+<td>each field redacted from an output: <code>output</code>, <code>pointer</code> (RFC 6901) and <code>digest</code></td>
+<td><code>src/onetrace/emit.py:1839</code>, <code>:3843</code></td>
+</tr>
+<tr>
+<td>receipt</td>
+<td><code>tool_call.requested_by</code></td>
+<td><code>call_id</code> and <code>step</code>: the model call that asked for this tool call</td>
+<td><code>src/onetrace/emit.py:1460</code></td>
+</tr>
+<tr>
+<td>receipt</td>
+<td><code>correlation</code></td>
+<td>the run's first receipt only, where the run's setting (<code>correlation=</code>, else <code>ONETRACE_CORRELATION</code>) names one: <code>header</code>, <code>traceparent</code> or the header's name in lower case; and <code>value</code>, the trace id or the header's value, where one was read and kept, or <code>status</code>, <code>not given</code> or <code>not kept: &lt;the rule&gt;</code>, naming the rule and never the value (design/correlation_header.md)</td>
+<td><code>src/onetrace/emit.py:3855</code>; <code>src/onetrace/correlation.py:36</code></td>
+</tr>
+<tr>
+<td>receipt</td>
+<td><code>model</code></td>
+<td>on a step that writes no model-call record (an auto-recorded Bedrock call), both models: <code>requested</code>, the model the call asked for, and <code>reported</code>, the model its answer names; each a value object as the model-call record's (<code>status</code>, <code>source</code>, and <code>value</code> where observed or declared). Bedrock's: <code>requested</code> the call's <code>modelId</code>, declared; <code>reported</code> <code>not observed: the response names no model</code>. A receipt holding it reads, in every released reader, as the same receipt without it</td>
+<td><code>src/onetrace/emit.py:1296</code> (<code>model_pair</code>), written <code>:3822</code>; <code>onetrace-auto/src/onetrace/auto/_bedrock.py:152</code></td>
+</tr>
+<tr>
+<td>receipt</td>
+<td><code>model.requested</code></td>
+<td>the model the call asked for, a value object: <code>status</code> (<code>declared, not observed</code> for Bedrock's <code>modelId</code>), <code>source</code>, and <code>value</code> where the status is observed or declared</td>
+<td><code>src/onetrace/emit.py:1296</code> (<code>model_pair</code>), written <code>:3822</code>; <code>onetrace-auto/src/onetrace/auto/_bedrock.py:152</code></td>
+</tr>
+<tr>
+<td>receipt</td>
+<td><code>model.reported</code></td>
+<td>the model the answer names, a value object: <code>status</code> (<code>not observed</code> where the response names none, as Bedrock's), <code>source</code>, and <code>value</code> where observed</td>
+<td><code>src/onetrace/emit.py:1296</code> (<code>model_pair</code>), written <code>:3822</code>; <code>onetrace-auto/src/onetrace/auto/_bedrock.py:152</code></td>
+</tr>
+<tr>
+<td>signature record</td>
+<td><code>format</code>, <code>chain_head</code>, <code>alg</code>, <code>public_key</code>, <code>key_id</code>, <code>signature</code>, <code>signer</code></td>
+<td><code>format</code>, <code>stage-receipt-signature/0.1</code>, or <code>0.2</code> for a run signed not closed (which adds <code>closed</code>); <code>chain_head</code>, the run's chain head the signature is over; <code>alg</code>, the key's algorithm (<code>ed25519</code>, <code>ecdsa-p256-sha256</code>, <code>ecdsa-p384-sha384</code>, <code>rsa-pss-sha256</code>); <code>public_key</code>, hex; <code>key_id</code>, <code>sha256:</code> over the public key's bytes; <code>signature</code>, base64; <code>signer</code>, where given, a key service's key reference or the signer's label, only ever read as claimed</td>
+<td><code>src/onetrace/signing.py:313-319</code>; <code>onetrace-verify/src/onetrace_verify/signatures.py:111-112</code></td>
+</tr>
+<tr>
+<td>verifier call</td>
+<td><code>format</code>, <code>target</code>, <code>verifier_dir</code>, <code>pin</code>, <code>checked_sha256</code>, <code>exit</code>, <code>rows</code>, <code>result</code>, <code>raised</code>, <code>refused</code>, <code>not_run</code></td>
+<td><code>VERIFIER_CALL.json</code>, beside the record, never in it, where the run was closed with a verify pin: <code>format</code> <code>onetrace-verifier-call/0.1</code>; <code>target</code>, the manifest read; <code>verifier_dir</code>, the verifier's folder; <code>checked_sha256</code>, the sha256 of each verifier file that ran, by its file name; <code>exit</code> and <code>result</code> (<code>PASS</code> 0, <code>FAIL</code> 1, <code>NOT RUN</code> 4); <code>raised</code>, <code>refused</code> or <code>not_run</code> where the verifier raised, refused the record, or was not run</td>
+<td><code>src/onetrace/verify_pin.py:109-153</code></td>
+</tr>
+<tr>
+<td>verifier call</td>
+<td><code>pin</code></td>
+<td>the verifier's pin: <code>state</code> (<code>matched</code>, <code>mismatched</code>, <code>not declared</code>, <code>no sums file</code>), <code>expected</code>, and <code>sums_file</code> and <code>sums_sha256</code> where the sums file was read, or <code>observed</code> (<code>null</code>) where there is none</td>
+<td><code>src/onetrace/verify_pin.py:81-95</code></td>
+</tr>
+<tr>
+<td>verifier call</td>
+<td><code>rows[]</code></td>
+<td>each verifier row: <code>result</code>, <code>name</code>, <code>detail</code>, in onetrace-verify's own words</td>
+<td><code>src/onetrace/verify_pin.py:137</code></td>
+</tr>
+<tr>
+<td>steps file</td>
+<td><code>level</code>, <code>method</code>, <code>token_ids</code>, <code>top_k_ids</code>, <code>digests</code></td>
+<td>a self-hosted model-call record's steps file, <code>model_call.&lt;n&gt;.steps.json</code>, beside it: <code>level</code> (<code>L1</code>, <code>L2</code>, <code>L3</code>), <code>method</code>, <code>token_ids</code> at every level, <code>top_k_ids</code> at L2 and L3, <code>digests</code> at L3 (<code>model_call_l3.md</code>)</td>
+<td><code>src/onetrace/model_call/capture/vllm.py:134-148</code></td>
+</tr>
+<tr>
+<td>reference</td>
+<td><code>format</code>, <code>made_from</code>, <code>step_order</code>, <code>steps</code>, <code>seal</code>, <code>signature</code></td>
+<td><code>format</code>, <code>onetrace-reference/1</code>; <code>made_from</code>, <code>count</code> (a decimal string) and <code>run_ids</code>, the runs it was made from; <code>step_order</code>, the node ids in order; <code>steps</code>, one entry per node id; <code>seal</code>, the content digest over the reference without <code>seal</code> and <code>signature</code>; <code>signature</code>, where the reference is signed, a block of <code>alg</code>, <code>public_key</code>, <code>key_id</code> and <code>signature</code> over the seal</td>
+<td><code>src/onetrace/reference.py:175-178</code>, <code>:182-186</code>, <code>:189-194</code>; <code>src/onetrace/signing.py:332-333</code></td>
+</tr>
+<tr>
+<td>reference</td>
+<td><code>steps.&lt;node&gt;</code></td>
+<td><code>rule</code>, <code>outputs</code>, <code>inputs</code>, <code>settings</code> and, made from two runs or more, <code>timing_ms</code></td>
+<td><code>src/onetrace/reference.py:167-173</code></td>
+</tr>
+<tr>
+<td>reference</td>
+<td><code>steps.&lt;node&gt;.rule</code></td>
+<td><code>exact</code>, or a mask's rule: <code>kind</code> <code>mask</code> and <code>ignore_settings</code>, each <code>setting</code> and, for one stage only, <code>stage</code></td>
+<td><code>src/onetrace/reference.py:82-88</code>, <code>:155</code></td>
+</tr>
+<tr>
+<td>reference</td>
+<td><code>steps.&lt;node&gt;.outputs[]</code>, <code>steps.&lt;node&gt;.inputs[]</code></td>
+<td>each <code>name</code> and <code>digest</code>, in name order; the outputs kept and those kept by digest only; the inputs are the values the step read, never <code>receipt:</code> links</td>
+<td><code>src/onetrace/reference.py:47-62</code></td>
+</tr>
+<tr>
+<td>reference</td>
+<td><code>steps.&lt;node&gt;.settings</code></td>
+<td><code>config_digest</code>, the instrument's; <code>constants</code>, the stage's own by name (onetrace's own <code>onetrace.</code> constants left out)</td>
+<td><code>src/onetrace/reference.py:65-71</code></td>
+</tr>
+<tr>
+<td>reference</td>
+<td><code>steps.&lt;node&gt;.timing_ms</code></td>
+<td><code>min</code> and <code>max</code>, decimal strings, over the runs it was made from</td>
+<td><code>src/onetrace/reference.py:170-173</code></td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="two-roots-for-a-per-document-stage">Two roots, for a per-document stage</h2>
 <p>A stage that processes many documents in a batch (a <code>split</code> stage producing per-document chunks,
 say) carries two separate digests instead of one output digest: <code>receipts_root</code> (over the
@@ -192,7 +488,7 @@ field value is at most 1024 bytes; a header that would be longer is left out.</p
 <p>A callee reads the header with <code>ot.incoming(headers)</code>, for <code>@ot.run(parent=…)</code> or <code>Recorder(parent=…)</code>, or through
 <code>ot.asgi(app)</code> or <code>ot.wsgi(app)</code>, which wrap an app. A hand-made <code>parent=</code> without an origin is refused, naming the
 field.</p>
-<div class="table" tabindex="0" role="region" aria-label="Table: Record, Member, Values (1 of 4)" data-scroll-region><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Record, Member, Values (2 of 5)" data-scroll-region><table>
 <thead>
 <tr>
 <th>Record</th>
@@ -495,13 +791,13 @@ not written:</p>
 <td>receipt <code>format</code></td>
 <td><code>stage-receipt/0.3</code></td>
 <td><code>stage-receipt/0.4</code></td>
-<td>no: this build writes <code>stage-receipt/0.6</code> (format 0.6, below)</td>
+<td>no: this build writes <code>stage-receipt/0.7</code> (format 0.7, below)</td>
 </tr>
 <tr>
 <td>manifest <code>format</code></td>
 <td><code>stage-receipt-chain/0.3</code></td>
 <td><code>stage-receipt-chain/0.4</code></td>
-<td>no: this build writes <code>stage-receipt-chain/0.6</code></td>
+<td>no: this build writes <code>stage-receipt-chain/0.7</code></td>
 </tr>
 <tr>
 <td>signature record</td>
@@ -665,7 +961,11 @@ redirects is one step: its <code>status</code> is the final response's, with the
 So a status that differs is an output that differs, whatever the body.</p>
 <p><strong>A model step's <code>auto.target</code> is <code>{&quot;host&quot;: &quot;&lt;host&gt;&quot;}</code> alone:</strong> the host the client's request went
 to, read through the client's public <code>post</code> while the call runs. It has no <code>method</code>, <code>path_digest</code>,
-<code>path</code> or <code>query_names</code>. A model step whose hook did not see the client's request has no <code>target</code>.</p>
+<code>path</code> or <code>query_names</code>. A model step whose hook did not see the client's request has no <code>target</code>, and nor does an
+Azure OpenAI client's step: its endpoint's host holds the resource's name, which is not written. Nor does a Bedrock
+step whose endpoint is not AWS's public Bedrock runtime host for a region (<code>bedrock-runtime</code> or
+<code>bedrock-runtime-fips</code>, then the region, under <code>amazonaws.com</code>, <code>amazonaws.com.cn</code>, <code>amazonaws.eu</code> or their
+dual-stack forms): a VPC endpoint's host carries the endpoint's id, and a custom <code>endpoint_url</code> can name anything.</p>
 <p><strong>The boundaries an auto-recorded run declares.</strong> When it opens, one boundary over its first
 declared stage, of <code>kind</code> <code>not observed</code> with the <code>note</code> <code>steps outside the hooked libraries</code>, so its
 coverage never reads <code>complete</code>. When it reaches its store bound, it declares the boundary of <code>kind</code>
@@ -716,6 +1016,16 @@ as a setting that differs.</p>
 <td><code>onetrace.model_call</code></td>
 <td><code>not written: embeddings have no record format in this release</code></td>
 <td>an embeddings call: no model-call record</td>
+</tr>
+<tr>
+<td><code>onetrace.kept_inputs</code></td>
+<td>the kept inputs' names, joined by <code>, </code> (an auto step's: <code>request</code>)</td>
+<td>a step that kept an input's text, an auto step with <code>ONETRACE_AUTO_KEEP</code> including <code>inputs</code> among them; written by onetrace for any step that keeps an input (manual section 16.19), each name one of the step's inputs, written as it is: a reader reads the value against the step's input names, not by splitting alone</td>
+</tr>
+<tr>
+<td><code>onetrace.inputs_not_kept</code></td>
+<td>each named input that wasn't kept, <code>&lt;name&gt;: &lt;why&gt;</code>, joined by <code>; </code> (an auto step's: <code>request: over 4096 bytes</code>)</td>
+<td>a step that named an input to keep and did not keep it; written by onetrace for any step, each name one of the step's inputs, written as it is; a <code>&lt;why&gt;</code> holds no <code>; </code></td>
 </tr>
 </tbody>
 </table></div>
@@ -827,7 +1137,8 @@ the stages the chain's last receipt declares.</p>
 <h3 id="every-member-format-04-adds">Every member format 0.4 adds</h3>
 <p>Every scalar is a string, and every member is optional: a record that does not hold one reads as a
 record written before 0.4 does.</p>
-<div class="table" tabindex="0" role="region" aria-label="Table: Record, Member, Values (2 of 4)" data-scroll-region><table>
+<p>The embedding record's members, each with its form, are in its JSON Schema, <code>docs/embedding_call_record_1_0.schema.json</code>, as the model-call record's are in theirs (written by <code>src/onetrace/model_call/embedding.py:81-140</code>).</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: Record, Member, Values (3 of 5)" data-scroll-region><table>
 <thead>
 <tr>
 <th>Record</th>
@@ -1172,13 +1483,13 @@ names its row of the table, then what in it is not written:</p>
 <td>receipt <code>format</code></td>
 <td><code>stage-receipt/0.4</code></td>
 <td><code>stage-receipt/0.5</code></td>
-<td>no: this build writes <code>stage-receipt/0.6</code> (format 0.6, below)</td>
+<td>no: this build writes <code>stage-receipt/0.7</code> (format 0.7, below)</td>
 </tr>
 <tr>
 <td>manifest <code>format</code></td>
 <td><code>stage-receipt-chain/0.4</code></td>
 <td><code>stage-receipt-chain/0.5</code></td>
-<td>no: this build writes <code>stage-receipt-chain/0.6</code></td>
+<td>no: this build writes <code>stage-receipt-chain/0.7</code></td>
 </tr>
 <tr>
 <td>signature record</td>
@@ -1362,7 +1673,7 @@ it. <code>tokenizer_digest_method</code> says how the digest was made, not that 
 <code>langchain</code> or <code>langgraph</code> and no <code>target</code>. An auto-recorded run declares a fixed list of stage names, so two runs
 compare cleanly; a node's own name is an instance, not a stage name, its <code>&lt;n&gt;</code> counting from 1 within the name in the
 run:</p>
-<div class="table" tabindex="0" role="region" aria-label="Table: Stage, auto.call, Instance" data-scroll-region><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Stage, auto.call, Instance (1 of 2)" data-scroll-region><table>
 <thead>
 <tr>
 <th>Stage</th>
@@ -1436,6 +1747,49 @@ deliver, at the versions in <code>auto.hooks</code>. Code a node runs outside th
 hooks, or a declared stage. A model step's request is what the callback delivered, not the bytes sent:
 <code>step.lower_hook</code> shows a lower hook saw a call during that step, and does not compare the two. A node's agent identity
 is the graph's own name for it. A subgraph told apart by namespace depth reads what the framework reports there.</p>
+<h3 id="microsoft-agent-framework">Microsoft Agent Framework</h3>
+<p>onetrace-auto's <code>agent-framework-core</code> hook (<code>&gt;=1,&lt;2</code>) records an Agent Framework agent's run, its chat calls and its
+tools as steps, with <code>auto.library</code> <code>agent-framework-core</code>. It replaces <code>Agent.run</code> and gives the run's <code>middleware</code>
+argument three middleware of its own after the app's, one of each kind (agent, chat, function), so the app's own run
+first; nothing private is wrapped, and no tracing setting of the framework's is read or changed:</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: Stage, auto.call, Instance (2 of 2)" data-scroll-region><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th><code>auto.call</code></th>
+<th>Instance</th>
+<th>The step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>agent_framework.agent</code></td>
+<td><code>run</code></td>
+<td><code>&lt;agent name&gt;.&lt;n&gt;</code>, as <code>agent_framework.agent#adder.1</code></td>
+<td>an agent's run, <code>step.kind</code> <code>other</code></td>
+</tr>
+<tr>
+<td><code>agent_framework.chat</code></td>
+<td><code>chat</code></td>
+<td><code>&lt;n&gt;</code></td>
+<td>a chat call, with its model-call record, <code>step.kind</code> <code>model call</code></td>
+</tr>
+<tr>
+<td><code>agent_framework.tool</code></td>
+<td><code>tool</code></td>
+<td><code>&lt;tool name&gt;.&lt;n&gt;</code>, as <code>agent_framework.tool#add.1</code></td>
+<td>a tool's invocation, with <code>tool_call</code>, <code>step.kind</code> <code>tool call</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>&lt;n&gt;</code> counts the stage's steps in the run. The chat and tool steps nest under the agent's step; an agent run inside a
+tool nests under the tool's step. A chat step holds the lower hooks off, as a LangChain model step does: the openai
+and httpx steps beneath it are not recorded, and it gains <code>step.lower_hook</code>. A stream's step ends at the stream's end,
+its response what the stream delivered; a stream left or raised from ends its step <code>outcome.class</code> <code>error</code>, <code>stream not consumed to its end</code>. The model-call record's <code>credential</code> reads <code>absent</code>: a middleware sees no credential.</p>
+<p><strong>What it can't see</strong> is named on the run, once, at its first agent step: each a boundary of kind <code>not observed</code>,
+with these notes: <code>tools the model's provider runs itself (code interpreter, web search, hosted MCP)</code>; <code>remote agents called over A2A</code>; <code>workflows' executors and edges</code> (<code>Workflow.run</code> is not hooked); <code>the harness's background agents</code>;
+and <code>messages a compaction strategy dropped before the chat call</code>. Its labels are not among the labels table's libraries, so
+onetrace-verify reads them <code>agent-framework-core: no documented bases</code>, NOT-RUN, never a pass.</p>
 <h3 id="recording-on-the-hot-path">Recording on the hot path</h3>
 <p>The writer queues receipts and writes them in batches. With the default, <code>block</code>, no member changes: a run's
 receipts are the same bytes in the same order, queued or not; only when and how they reach the disk differ.</p>
@@ -1566,7 +1920,7 @@ A part named and taken is a value handed to the code through a parameter, not sh
 <h3 id="every-member-format-05-adds">Every member format 0.5 adds</h3>
 <p>Every scalar is a string, and every member is optional: a record that does not hold one reads as a record written
 before 0.5 does.</p>
-<div class="table" tabindex="0" role="region" aria-label="Table: Record, Member, Values (3 of 4)" data-scroll-region><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Record, Member, Values (4 of 5)" data-scroll-region><table>
 <thead>
 <tr>
 <th>Record</th>
@@ -1687,8 +2041,14 @@ before 0.5 does.</p>
 <tr>
 <td>receipt</td>
 <td><code>model_usage</code></td>
-<td>each <code>{record, input_tokens, output_tokens, total_tokens, cost}</code></td>
+<td>each entry names its record and its counts: <code>record</code> (the model-call record's file name), <code>input_tokens</code>, <code>output_tokens</code>, <code>total_tokens</code>, and <code>cost</code> (<code>{value, currency}</code> as the provider reports it) (<code>onetrace-auto/src/onetrace/auto/_openai.py:348</code>, <code>_litellm.py:298</code>, <code>src/onetrace/hermes/_record.py:79</code>, each through <code>emit.py:1294</code>)</td>
 <td>from the <code>openai</code> hook: yes; <code>cost</code>: not yet</td>
+</tr>
+<tr>
+<td>receipt</td>
+<td><code>model_usage[].input_tokens</code>, <code>model_usage[].output_tokens</code>, <code>model_usage[].total_tokens</code></td>
+<td>each a value object as a model-call record's: <code>status</code> <code>observed</code> with <code>value</code>, a decimal string as the provider's response gives it, and <code>source</code>; or <code>status</code> <code>not observed</code> with <code>source</code> and no <code>value</code> (<code>src/onetrace/model_call/record.py:66-75</code>)</td>
+<td>yes</td>
 </tr>
 <tr>
 <td>receipt</td>
@@ -1788,21 +2148,39 @@ before 0.5 does.</p>
 </tr>
 <tr>
 <td>receipt</td>
-<td><code>authorization.permit_digest</code>, <code>permit_iss</code>, <code>permit_jti</code>, <code>permit_aud</code>, <code>permit_exp</code>, <code>permit_status</code></td>
-<td>the presented permit's digest and claims; <code>could not be read</code></td>
+<td><code>authorization.permit_digest</code>, <code>authorization.permit_iss</code>, <code>authorization.permit_jti</code>, <code>authorization.permit_aud</code>, <code>authorization.permit_exp</code>, <code>authorization.permit_status</code></td>
+<td>the presented permit's digest and claims; <code>permit_status</code> <code>could not be read</code> in their place where the token's claims can't be read (<code>src/onetrace/presented.py:69-75</code>)</td>
 <td>yes</td>
 </tr>
 <tr>
 <td>receipt</td>
 <td><code>authorization.request</code></td>
-<td><code>content_digest</code>, <code>signature_base_digest</code>, <code>keyid</code></td>
+<td><code>content_digest</code>, <code>signature_base_digest</code>, <code>keyid</code> (<code>src/onetrace/presented.py:89-100</code>)</td>
 <td>yes</td>
 </tr>
 <tr>
 <td>receipt</td>
 <td><code>authorization.confirmation_digest</code></td>
-<td><code>sha256:</code> over the token</td>
+<td><code>sha256:</code> over the token (<code>src/onetrace/emit.py:3774</code>)</td>
 <td>yes</td>
+</tr>
+<tr>
+<td>receipt</td>
+<td><code>authorization.decisions[]</code></td>
+<td>the onedoor decisions the step cited, in order (<code>ot.decision</code>, docs/decisions.md): each <code>ref</code>, a decision reference as given; <code>permit</code>, the permit token as given, verbatim, where <code>permit=</code> was passed (leave it out to keep the token out of the receipt); <code>action_digest</code>, <code>sha-256=:&lt;base64&gt;:</code> over the action object, where <code>action=</code> was passed (<code>src/onetrace/emit.py:1535-1540</code>, <code>:3767</code>)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>receipt</td>
+<td><code>authorization.decisions[].ref</code></td>
+<td><code>onedoor-decision-ref/1</code>, verbatim: <code>format</code>, <code>request_id</code>, <code>decision_digest</code>, <code>verdict</code>, <code>issuer</code> (<code>src/onetrace/emit.py:1535</code>)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>receipt</td>
+<td><code>authorization.decisions[].approval_presented</code></td>
+<td>where the decision's approval reached an approval packet, as onedoor gave it on the decision (design/approval_presented.md): <code>packet_digest</code>, onedoor's digest of the packet as onedoor writes it (<code>sha-256=:</code>, standard base64 of 32 bytes, <code>:</code>), <code>packet_format</code>, the packet format's name, <code>basis</code> (<code>presented</code>: the vote came through a channel that presents, never that the packet's content was shown; <code>stated_by_caller</code>; or absent), and <code>renderer</code> (<code>&lt;name&gt;/&lt;version&gt;</code>) only where <code>basis</code> is <code>presented</code></td>
+<td><code>src/onetrace/emit.py:1562</code>; <code>src/onetrace/approval_packet.py:46</code></td>
 </tr>
 <tr>
 <td>kept file</td>
@@ -1930,14 +2308,14 @@ basis, with its kept catalogue file (below);</li>
 <li>the constant <code>onetrace.auto.calls_outside</code>, calls a hook could not keep in its step (below);</li>
 <li><code>model-call-record/1.2</code>, a model-call record whose writer can't see whether a credential went with the call (below).</li>
 </ul>
-<p>Everything this build writes in a run is a member of format 0.6. A member still proposed (<code>design/format_0_6.md</code>) is
+<p>Everything onetrace 0.10 writes in a run is a member of format 0.6. A member still proposed (<code>design/format_0_6.md</code>) is
 written by nothing.</p>
 <p><strong>An earlier verifier on a 0.6 run.</strong> A 0.9.x verifier reads a 0.6 run and checks only what 0.5 defined. It says
 nothing about route, context, in-process links or redaction. Check 0.6 runs with onetrace-verify 0.10 or later.
 onetrace-verify 0.9.0 and 0.9.1 read each format 0.6 vector exit 0 with no FAIL row, the rejects among them, and
 ignore each member without a row: a 0.9.x PASS on a 0.6 run says nothing about the new members. A
 <code>model-call-record/1.2</code> record is the exception: 0.9.1 reads its <code>format</code> NOT-RUN, and checks none of its content.</p>
-<p><strong>Every receipt of a run this build writes says <code>stage-receipt/0.6</code>,</strong> and its manifest <code>stage-receipt-chain/0.6</code>, as
+<p><strong>Every receipt of a run onetrace 0.10 writes says <code>stage-receipt/0.6</code>,</strong> and its manifest <code>stage-receipt-chain/0.6</code>, as
 every run onetrace 0.8 wrote said 0.5. A run with no routing holds no <code>route</code>, and reads as a 0.5 run does.</p>
 <p><strong>What this build writes.</strong> <code>route</code> from <code>ctx.route(...)</code>, on a step of kind <code>model call</code>, and from
 <code>ot.route.hook(fn, ...)</code>, a library router's choosing function wrapped, onto the next model-call step written in the
@@ -2012,7 +2390,7 @@ the release-built 0.9.1 wheel.</p>
 <td><code>candidates</code></td>
 <td>array</td>
 <td>no</td>
-<td>each <code>{&quot;model&quot;: &lt;id&gt;}</code> with exactly one of <code>entry_digest</code> (<code>sha256:</code> over that model's catalogue entry's canonical JSON) and <code>entry_status</code></td>
+<td>each <code>{&quot;model&quot;: &lt;id&gt;}</code> (<code>model</code>: <code>src/onetrace/route.py:143</code>) with exactly one of <code>entry_digest</code> (<code>sha256:</code> over that model's catalogue entry's canonical JSON) and <code>entry_status</code></td>
 </tr>
 <tr>
 <td><code>candidates_status</code></td>
@@ -2198,7 +2576,7 @@ onetrace does not check its prices or properties.</p>
 either way: a subagent run in a thread of its parent's process, say (<code>design/link_inprocess.md</code>). Format 0.5's
 <code>calls</code> statuses are defined by those headers, and a status means what the format says, so the link read in process
 has members of its own, each mirroring its format 0.5 counterpart on its own side:</p>
-<div class="table" tabindex="0" role="region" aria-label="Table: Record, Member, Values (4 of 4)" data-scroll-region><table>
+<div class="table" tabindex="0" role="region" aria-label="Table: Record, Member, Values (5 of 5)" data-scroll-region><table>
 <thead>
 <tr>
 <th>Record</th>
@@ -2406,7 +2784,85 @@ or 1.1 the value fails. The Hermes plugin writes 1.2 on each answered <code>herm
 <code>docs/model_call_record_1_2.schema.json</code>; <code>docs/model-call-record.md</code> describes the record. This build's onetrace-verify
 and <code>onetrace.sdk_verify</code> read 1.2 as 1.1. onetrace-verify 0.9.1 reads its <code>format</code> NOT-RUN,
 <code>model-call-record/1.2: not implemented</code>, and checks none of the record's content.</p>
-<nav class="pager" aria-label="Previous and next"><a class="prev" href="/onetrace/manual.html"><span>← Previous</span>The full manual</a><a class="next" href="/onetrace/explain-format.html"><span>Next →</span>Explanation format</a></nav></main><aside class="docs-toc" aria-label="On this page"><b>On this page</b><a href="#a-receipt">A receipt</a><a href="#trust-classes">Trust classes</a><a href="#a-chain">A chain</a><a href="#a-manifest">A manifest</a><a href="#two-roots-for-a-per-document-stage">Two roots, for a per-document stage</a><a href="#a-dag-not-just-a-chain">A DAG, not just a chain</a><a href="#across-services-the-cross-service-link">Across services: the cross-service link</a><a href="#format-03-and-the-path-to-10">Format 0.3, and the path to 1.0</a><a href="#format-04-every-run-ends-with-a-close-receipt">Format 0.4: every run ends with a close receipt</a><a href="#format-05-what-a-run-touched-outside-itself-and-who-did-it">Format 0.5: what a run touched outside itself, and who did it</a><a href="#format-06-on-what-basis-a-model-was-chosen">Format 0.6: on what basis a model was chosen</a></aside></div>
+<h2 id="format-07-what-an-approval-reached-by-which-packet">Format 0.7: what an approval reached, by which packet</h2>
+<p>Format 0.7 is the format of onetrace 0.11. Like 0.6, it adds optional members and nothing else: nothing removes a
+required member, changes a type or changes a canonical form (<code>design/approval_presented.md</code>). Its member:</p>
+<ul>
+<li><code>approval_presented</code>, in a decision's entry of a step's <code>authorization.decisions</code>, beside <code>ref</code>: which approval
+packet the decision's approval reached, as onedoor gave it on the decision (below).</li>
+</ul>
+<div class="table" tabindex="0" role="region" aria-label="Table: Version line, Format 0.6, Format 0.7" data-scroll-region><table>
+<thead>
+<tr>
+<th>Version line</th>
+<th>Format 0.6</th>
+<th>Format 0.7</th>
+<th>Written by this build</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>receipt <code>format</code></td>
+<td><code>stage-receipt/0.6</code></td>
+<td><code>stage-receipt/0.7</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>manifest <code>format</code></td>
+<td><code>stage-receipt-chain/0.6</code></td>
+<td><code>stage-receipt-chain/0.7</code></td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Every receipt of a run this build writes says <code>stage-receipt/0.7</code>,</strong> and its manifest <code>stage-receipt-chain/0.7</code>. A run
+whose decisions carry no <code>approval_presented</code> reads as a 0.6 run does.</p>
+<p><strong>An earlier verifier on a 0.7 run.</strong> A 0.10.x verifier reads a 0.7 run and checks only what 0.6 defined. It says
+nothing about approval_presented. Check 0.7 runs with onetrace-verify 0.11 or later. Measured before the member's
+code: onetrace-verify 0.6.1 to 0.10.0, the SDK's verifiers of onetrace 0.6.1 and 0.10.0, and the bench read a run
+holding the member, at 0.6 strings and at 0.7, with the same rows, verdict and exit as the same run without it, and
+read a 0.7 run as its 0.6 copy.</p>
+<h3 id="the-approval_presented-member">The <code>approval_presented</code> member</h3>
+<p><code>ctx.decision(ref, ..., approval_presented={...})</code>, or <code>ot.decision(...)</code>, records it as onedoor gave it, in the
+decision's own entry, in call order (<code>src/onetrace/emit.py:1562</code>):</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: Member, Type, Required" data-scroll-region><table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Type</th>
+<th>Required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>packet_digest</code></td>
+<td>string, exactly <code>sha-256=:</code>, standard base64 with its padding decoding to 32 bytes, then <code>:</code>: onedoor's digest of the packet as onedoor writes it, never converted</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>packet_format</code></td>
+<td>string, the packet format's name; a reader that doesn't know it says so</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>basis</code></td>
+<td><code>presented</code> or <code>stated_by_caller</code></td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>renderer</code></td>
+<td>string, <code>&lt;name&gt;/&lt;version&gt;</code>, only where <code>basis</code> is <code>presented</code></td>
+<td>only there</td>
+</tr>
+</tbody>
+</table></div>
+<p>No other member; any other form is refused before the receipt is sealed. <strong>What <code>basis</code> says:</strong> <code>presented</code> says the
+vote came through a channel that presents, a key or a link; it does not say the approver was shown the packet's
+content. <code>stated_by_caller</code> says the vote came through the caller's own interface, and the digest is the caller's word.</p>
+<p><strong>What it does not show:</strong> that the approver was shown the packet's content; that the approver read or understood it;
+who the approver is beyond holding the key or the link; anything about a packet onedoor did not draw; that a
+<code>stated_by_caller</code> digest is true; what a screen displayed.</p>
+<nav class="pager" aria-label="Previous and next"><a class="prev" href="/onetrace/manual.html"><span>← Previous</span>The full manual</a><a class="next" href="/onetrace/explain-format.html"><span>Next →</span>Explanation format</a></nav></main><aside class="docs-toc" aria-label="On this page"><b>On this page</b><a href="#a-receipt">A receipt</a><a href="#trust-classes">Trust classes</a><a href="#a-chain">A chain</a><a href="#a-manifest">A manifest</a><a href="#two-roots-for-a-per-document-stage">Two roots, for a per-document stage</a><a href="#a-dag-not-just-a-chain">A DAG, not just a chain</a><a href="#across-services-the-cross-service-link">Across services: the cross-service link</a><a href="#format-03-and-the-path-to-10">Format 0.3, and the path to 1.0</a><a href="#format-04-every-run-ends-with-a-close-receipt">Format 0.4: every run ends with a close receipt</a><a href="#format-05-what-a-run-touched-outside-itself-and-who-did-it">Format 0.5: what a run touched outside itself, and who did it</a><a href="#format-06-on-what-basis-a-model-was-chosen">Format 0.6: on what basis a model was chosen</a><a href="#format-07-what-an-approval-reached-by-which-packet">Format 0.7: what an approval reached, by which packet</a></aside></div>
 <footer><div class="wrap stack-lg"><div class="foot">
 <div class="stack"><a class="brand" href="/"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="10" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="19" y="9" width="6" height="8" rx="2" fill="#f5a524"/><path d="M8 13h2M17 13h2" stroke="#a9b7cb" stroke-width="2"/></svg>onetrace <small>by oneproof</small></a><p>A checkable record of what your AI pipeline did, and the comparison that finds what changed.</p><p><a href="mailto:onetrace@oneproof.dev">onetrace@oneproof.dev</a></p></div>
 <div><p class="foot-title">Start</p><ul><li><a href="/developers.html#install">Install</a></li><li><a href="/developers.html#examples">Examples</a></li><li><a href="/developers.html#instrument">Instrument</a></li><li><a href="https://demo.oneproof.dev">Live demo</a></li><li><a href="/industries/">Examples by industry</a></li></ul></div>

@@ -32,8 +32,10 @@ def main():
 </code></pre></div>
 <p><code>Recorder(runs=…)</code> does the same. A local path there (or none) writes runs locally as always.</p>
 <p>The run is <strong>written and sealed locally first</strong>, exactly as a local run is. When it closes, the
-sealed folder is uploaded, <strong>the manifest last</strong>, so the last byte to reach the bucket is the one
-that names the chain head: a reader sees a whole run or no run, never half of one. Each object's
+sealed folder is uploaded, then the run's index entry (below), read back byte for byte, then <strong>the
+manifest last</strong>, so the last byte to reach the bucket is the one that names the chain head: a reader
+sees a whole run, its index entry beside it, or no run, never half of one. Where the index entry can't
+be written or reads back otherwise, no manifest is written and the run is not delivered. Each object's
 checksum is set to the file's sha256 — the S3 checksum header where the endpoint stores one, else a
 <code>&lt;key&gt;.sha256</code> sidecar beside the object.</p>
 <p>The manifest gains a <code>sink</code> member saying whether the upload was delivered:</p>
@@ -106,6 +108,40 @@ and the manifest's <code>sink</code> member, as for a bucket. A run not delivere
 <code>onetrace sink retry ./runs/&lt;run id&gt;</code> sends it again to the address in its <code>.sink</code> file, or to <code>--to &lt;address&gt;</code>,
 and refuses a folder that still holds <code>.lock</code>.</li>
 </ul>
+<h2 id="sending-a-run-to-an-azure-blob-storage-container">Sending a run to an Azure Blob Storage container</h2>
+<p>The same variable, or <code>runs=</code>, may name an Azure Blob Storage container:</p>
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: ONETRACE_RUNS=az://&lt;account&gt;/&lt;container&gt;/&lt;prefix" data-scroll-region><code>ONETRACE_RUNS=az://&lt;account&gt;/&lt;container&gt;/&lt;prefix&gt;  python pipeline.py
+</code></pre></div>
+<p>The client is the optional <code>[azure-blob]</code> extra, installed by hash beside the <code>[azure]</code> extra's locks:</p>
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: pip install --require-hashes -r requirements-cry" data-scroll-region><code>pip install --require-hashes -r requirements-crypto.txt -r requirements-azure.txt -r requirements-azure-blob.txt
+</code></pre></div>
+<p>Without it, an <code>az://</code> destination is refused before anything is written, naming the extra. A destination holding
+<code>?</code>, <code>@</code> or <code>#</code>, or naming no account or container, is refused too: a SAS token, a key or a user never travels in a
+destination.</p>
+<ul>
+<li><strong>The order:</strong> the run is written and sealed locally first. At close each file of the folder is created with
+<code>If-None-Match: *</code> and read back, its sha256 compared with the local file's, before the next; then the run's index
+entry, read back; then the manifest, last. A container holding a run's manifest holds all of it. Each blob carries
+its sha256 as metadata, <code>onetrace_sha256</code>.</li>
+<li><strong>A blob is never written over:</strong> one already there with the same bytes counts as sent; one with other bytes stops the
+send. So does a read-back that differs, or a write the service refuses. The manifest's <code>sink</code> member then says the
+run was not delivered, the reason goes to stderr, and the folder is kept.</li>
+<li><strong>Identity:</strong> only <code>ManagedIdentityCredential</code> (an Azure VM or service's own identity) or
+<code>WorkloadIdentityCredential</code> (federation, used where <code>AZURE_FEDERATED_TOKEN_FILE</code> is set), never a secret. The send
+is refused, before anything is written and again before the first write, while any of these is set:
+<code>AZURE_CLIENT_SECRET</code>, <code>AZURE_CLIENT_CERTIFICATE_PATH</code>, <code>AZURE_CLIENT_CERTIFICATE_PASSWORD</code>, <code>AZURE_USERNAME</code>,
+<code>AZURE_PASSWORD</code>, <code>AZURE_STORAGE_CONNECTION_STRING</code>, <code>AZURE_STORAGE_KEY</code>, <code>AZURE_STORAGE_SAS_TOKEN</code>. The last three
+aren't read by the SDK the extra installs; a key there still means one was meant to be used. The variables the
+platform sets for an identity are not refused: <code>AZURE_CLIENT_ID</code>, <code>AZURE_TENANT_ID</code>, <code>AZURE_FEDERATED_TOKEN_FILE</code>,
+<code>IDENTITY_ENDPOINT</code>, <code>IDENTITY_HEADER</code>, <code>MSI_ENDPOINT</code>, <code>MSI_SECRET</code>.</li>
+<li><strong>The role:</strong> <code>Storage Blob Data Contributor</code> on the container, or a custom role with blob read, write and create.
+Delete is never needed.</li>
+<li><strong>The account, the container and the credential are never recorded.</strong> Errors name the account, the container, the
+blob, the HTTP status and the credential's class, never a response body or a token.</li>
+<li><strong>Again and back:</strong> <code>onetrace sink retry ./runs/&lt;run id&gt;</code> sends a run whose send stopped again, from its <code>.sink</code>
+file or <code>--to</code>; the blobs already sent count as sent. <code>onetrace sink verify az://&lt;account&gt;/&lt;container&gt;/&lt;prefix&gt;/&lt;run id&gt;</code> fetches the run into a temporary folder, checks each blob against its <code>onetrace_sha256</code>, and verifies it as
+onetrace-verify verifies a local folder.</li>
+</ul>
 <h2 id="what-the-sink-does-not-claim">What the sink does not claim</h2>
 <ul>
 <li><strong>A bucket verifies nothing; the reader verifies on every read.</strong> Storage location does not change
@@ -118,8 +154,10 @@ signature are what prove the run; the per-object sha256 only catches an object d
 bucket, on the way back.</li>
 <li><strong>A console's <code>200</code> says it holds the run, not that the run is right.</strong> Its <code>check_verdict</code> is the console's
 reading, recorded as given; the sink does not fail a send on it.</li>
+<li><strong>A container's create-only write shows that no blob was written over, not that the container keeps it.</strong>
+Lifecycle rules, immutability policies and deletion are the account's; the reader verifies on every read.</li>
 </ul>
-<nav class="pager" aria-label="Previous and next"><a class="prev" href="/onetrace/streaming.html"><span>← Previous</span>Streaming the record</a><a class="next" href="/onetrace/model-call-record.html"><span>Next →</span>The model-call record</a></nav></main><aside class="docs-toc" aria-label="On this page"><b>On this page</b><a href="#sending-a-run-to-a-bucket">Sending a run to a bucket</a><a href="#the-index-object">The index object</a><a href="#when-the-upload-does-not-go-through">When the upload does not go through</a><a href="#reading-a-run-back">Reading a run back</a><a href="#streaming-into-the-same-bucket">Streaming into the same bucket</a><a href="#lifecycle-lives-in-the-bucket-not-in-onetrace">Lifecycle lives in the bucket, not in onetrace</a><a href="#sending-a-run-to-a-console">Sending a run to a console</a><a href="#what-the-sink-does-not-claim">What the sink does not claim</a></aside></div>
+<nav class="pager" aria-label="Previous and next"><a class="prev" href="/onetrace/streaming.html"><span>← Previous</span>Streaming the record</a><a class="next" href="/onetrace/model-call-record.html"><span>Next →</span>The model-call record</a></nav></main><aside class="docs-toc" aria-label="On this page"><b>On this page</b><a href="#sending-a-run-to-a-bucket">Sending a run to a bucket</a><a href="#the-index-object">The index object</a><a href="#when-the-upload-does-not-go-through">When the upload does not go through</a><a href="#reading-a-run-back">Reading a run back</a><a href="#streaming-into-the-same-bucket">Streaming into the same bucket</a><a href="#lifecycle-lives-in-the-bucket-not-in-onetrace">Lifecycle lives in the bucket, not in onetrace</a><a href="#sending-a-run-to-a-console">Sending a run to a console</a><a href="#sending-a-run-to-an-azure-blob-storage-container">Sending a run to an Azure Blob Storage container</a><a href="#what-the-sink-does-not-claim">What the sink does not claim</a></aside></div>
 <footer><div class="wrap stack-lg"><div class="foot">
 <div class="stack"><a class="brand" href="/"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="10" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="19" y="9" width="6" height="8" rx="2" fill="#f5a524"/><path d="M8 13h2M17 13h2" stroke="#a9b7cb" stroke-width="2"/></svg>onetrace <small>by oneproof</small></a><p>A checkable record of what your AI pipeline did, and the comparison that finds what changed.</p><p><a href="mailto:onetrace@oneproof.dev">onetrace@oneproof.dev</a></p></div>
 <div><p class="foot-title">Start</p><ul><li><a href="/developers.html#install">Install</a></li><li><a href="/developers.html#examples">Examples</a></li><li><a href="/developers.html#instrument">Instrument</a></li><li><a href="https://demo.oneproof.dev">Live demo</a></li><li><a href="/industries/">Examples by industry</a></li></ul></div>

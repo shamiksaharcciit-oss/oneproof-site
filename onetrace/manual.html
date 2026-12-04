@@ -70,7 +70,7 @@
 </ul>
 <hr />
 <h2 id="2-install">2. Install</h2>
-<p>Requirements: <strong>Python 3.10 or newer</strong>. The console (<code>onetrace-console</code>) needs Python 3.12 or later and pins the onetrace release it runs on (console 1.0.0: onetrace 0.10.0). With a newer onetrace, give the console an environment of its own until a console release supports it. Use a virtual environment.</p>
+<p>Requirements: <strong>Python 3.10 or newer</strong>. The console (<code>onetrace-console</code>) needs Python 3.12 or later and pins the onetrace release it runs on; its own release notes name which. With a newer onetrace, give the console an environment of its own until a console release supports it. Use a virtual environment.</p>
 <div class="code"><pre tabindex="0" role="region" aria-label="Code: python -m venv .venv" data-scroll-region><code class="language-bash">python -m venv .venv
 # Windows PowerShell:  .\.venv\Scripts\Activate.ps1
 # macOS / Linux:       source .venv/bin/activate
@@ -99,7 +99,7 @@ pip install onetrace
 </tbody>
 </table></div>
 <p>Check the install:</p>
-<div class="code"><pre tabindex="0" role="region" aria-label="Code: python -c &quot;import onetrace; print(onetrace.__ver" data-scroll-region><code class="language-bash">python -c &quot;import onetrace; print(onetrace.__version__)&quot;   # 0.10.0
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: python -c &quot;import onetrace; print(onetrace.__ver" data-scroll-region><code class="language-bash">python -c &quot;import onetrace; print(onetrace.__version__)&quot;   # 0.11.0
 </code></pre></div>
 <p>To pin exactly what was published, take each file's sha256 from the <strong>Download files</strong> page of the project on PyPI and put it in a requirements file:</p>
 <div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace==0.4.0         --hash=sha256:&lt;from the " data-scroll-region><code>onetrace==0.4.0         --hash=sha256:&lt;from the PyPI page&gt;
@@ -467,6 +467,14 @@ def answer(ctx, hits_artifact):
 # or during the run:
 rec.boundary(&quot;answer&quot;, &quot;external service&quot;, &quot;vendor API; its implementation is not visible&quot;)
 </code></pre></div>
+<p><strong>A call through a gateway.</strong> Where a stage's model call goes through a gateway (an OpenAI-compatible proxy, a router
+that may choose or swap the model), declare the gateway as a boundary of kind <code>gateway</code> on that stage:</p>
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: rec.boundary(&quot;answer&quot;, &quot;gateway&quot;, &quot;the team&#x27;s Li" data-scroll-region><code class="language-python">rec.boundary(&quot;answer&quot;, &quot;gateway&quot;, &quot;the team&#x27;s LiteLLM proxy: it may route the call to another model&quot;)
+</code></pre></div>
+<p>The record then says that a party outside the run chose or served the model. A step with no model-call record also
+names both models on its receipt, <code>model</code> (<code>requested</code>, <code>reported</code>), so a substitution the answer reports shows there;
+a gateway that answers as the provider would, naming the model asked for, shows nothing, and the boundary is what says
+so.</p>
 <p>A <strong>gap</strong> records a receipt you know you failed to write:</p>
 <div class="code"><pre tabindex="0" role="region" aria-label="Code: rec.gap(&quot;embed&quot;, &quot;embedding worker crashed befor" data-scroll-region><code class="language-python">rec.gap(&quot;embed&quot;, &quot;embedding worker crashed before emitting&quot;)
 </code></pre></div>
@@ -501,6 +509,35 @@ finally:
     ctx.write_json(&quot;answer.json&quot;, result, trust_class=&quot;model-generated&quot;)
 </code></pre></div>
 <hr />
+<h3 id="512-finding-a-run-from-another-systems-logs-onetrace_correlation">5.12 Finding a run from another system's logs: <code>ONETRACE_CORRELATION</code></h3>
+<p>A run can hold one value its incoming request carried, so that the run can be found from another system's logs, and
+those logs from the run. It is off unless set.</p>
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: ONETRACE_CORRELATION=traceparent        # the W3" data-scroll-region><code class="language-sh">ONETRACE_CORRELATION=traceparent        # the W3C traceparent&#x27;s trace id
+ONETRACE_CORRELATION=x-request-id       # or the value of one header you name
+</code></pre></div>
+<p>For a run your own code opens, give it the request's headers:</p>
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: rec = Recorder(..., correlation=&quot;x-request-id&quot;, " data-scroll-region><code class="language-python">rec = Recorder(..., correlation=&quot;x-request-id&quot;, request_headers=request.headers)
+</code></pre></div>
+<p><code>@ot.run(..., correlation=..., request_headers=...)</code> takes the same; the run's own <code>correlation=</code> wins over the
+variable. onetrace-auto's request runs (<code>ONETRACE_AUTO_PER=request</code>) read their request's headers themselves.</p>
+<p><strong>What is written:</strong> one member of the run's first receipt, <code>correlation</code>: <code>header</code>, the setting (<code>traceparent</code>, or the
+header's name in lower case), and <code>value</code>, the trace id or the header's value, where one was read and kept; or
+<code>status</code>, <code>not given</code> where the request sent none (or the run was given no headers), or <code>not kept: &lt;the rule&gt;</code>, naming
+the rule and never the value. A value is kept where it is at most 128 characters of <code>A-Za-z0-9._:/@=+-</code> and of no
+credential's shape: a scheme word and a token, a JWT, or 32 or more base64 characters with no separator. A header sent
+more than once is not kept.</p>
+<p><strong>Refused names.</strong> A header that can carry a credential is refused, whatever their case: <code>authorization</code>,
+<code>proxy-authorization</code>, <code>cookie</code>, <code>set-cookie</code>, and any name holding <code>auth</code>, <code>cookie</code>, <code>credential</code>, <code>key</code>, <code>password</code>,
+<code>secret</code>, <code>session</code>, <code>signature</code> or <code>token</code>. A refused or malformed setting is said once on stderr, the feature is off
+for the run, and the run is written as without it: never another header in its place.</p>
+<p><strong>Nothing is sent outward:</strong> the value is recorded, not propagated to the hosts a run calls.</p>
+<p><strong>Comparisons:</strong> <code>diff</code> and <code>localize</code> read <code>correlation</code> as they read <code>run_id</code>: two runs of the same input whose
+requests carried different values are not a difference. <strong>The verifiers</strong> give one row, <code>&lt;receipt&gt;: correlation</code>:
+PASS where the member is of its form in the run's first receipt, FAIL otherwise, naming what is wrong and never the
+value. onetrace-verify 0.10 and earlier read a run holding it as they read one without it.</p>
+<p><strong>A correlation value does not show:</strong> that the value is the request's own (it is what the request carried, read as
+given); that another system recorded the same value; that a kept value is not sensitive (the shape checks keep out the
+credential forms named, not every value an app might put in a header). Which header to name is your choice.</p>
 <h2 id="6-branching-pipelines-dags">6. Branching pipelines (DAGs)</h2>
 <p>If your pipeline fans out and back in, declare the approved edges between stage names, and run each instance with <code>run_node</code>:</p>
 <div class="code"><pre tabindex="0" role="region" aria-label="Code: rec = Recorder(&quot;runs/dag-1&quot;, declared_stages=[&quot;l" data-scroll-region><code class="language-python">rec = Recorder(&quot;runs/dag-1&quot;, declared_stages=[&quot;load&quot;, &quot;normalise&quot;, &quot;merge&quot;],
@@ -1246,7 +1283,7 @@ settings: none changed
 <hr />
 <h2 id="13-api-summary">13. API summary</h2>
 <div class="code"><pre tabindex="0" role="region" aria-label="Code: import onetrace" data-scroll-region><code class="language-python">import onetrace
-onetrace.__version__                         # &quot;0.10.0&quot;
+onetrace.__version__                         # &quot;0.11.0&quot;
 onetrace.digest(path_or_bytes) -&gt; &quot;sha256:&lt;hex&gt;&quot;
 onetrace.current_stage()                     # the running step&#x27;s context (its .name, its .write_json), or None
 onetrace.model_from(run, stages=[...], serve_stage=None)   # a model link, in the corpus-link form (16.20)
@@ -1861,11 +1898,11 @@ def answer(question, passages):
 </code></pre></div>
 <p><strong>A stage with <code>keep_inputs</code> stores that input's text in plain form in <code>inputs/</code>. Keep inputs only when you would also keep them in a log. <code>trust=&quot;secret&quot;</code> inputs are never kept.</strong> It is off unless you name an input, and a person decides it, as for <code>trust=</code>.</p>
 <ul>
-<li><strong>What is kept.</strong> Each named input whose value is a <code>str</code>, stored in <code>inputs/&lt;receipt stem&gt;/&lt;name&gt;.json</code> as exactly the bytes its digest was computed over: the text as a JSON string. The file's SHA-256 is the input's digest, and the receipt is unchanged: the same input entry, the same digest. <code>inputs/</code> is beside <code>artifacts/</code>, never inside it. <code>@ot.run(keep_inputs=[...])</code> does the same for the run's own arguments.</li>
+<li><strong>What is kept.</strong> Each named input whose value is a <code>str</code>, stored in <code>inputs/&lt;receipt stem&gt;/&lt;name&gt;.json</code> as exactly the bytes its digest was computed over: for a decorated stage, the text as a JSON string. A hook keeps its request the same way, as the bytes its digest is over: the call's parameters as canonical JSON (onetrace-auto with <code>ONETRACE_AUTO_KEEP</code> including <code>inputs</code>; the Hermes plugin's <code>request</code>, <code>arguments</code> and <code>goal</code>). The file's SHA-256 is the input's digest, and the receipt is unchanged: the same input entry, the same digest. <code>inputs/</code> is beside <code>artifacts/</code>, never inside it. <code>@ot.run(keep_inputs=[...])</code> does the same for the run's own arguments.</li>
 <li><strong>What is not kept, and the stage goes on:</strong> a value that is not text, recorded as before and listed as <code>not text (&lt;type&gt;)</code>; an input whose stored bytes are over the cap, listed as <code>over &lt;cap&gt; bytes</code>; an input not passed, <code>no value passed</code>; an earlier stage's output passed on whole, which is a link to that stage, <code>an earlier stage's output</code>. A stage that doesn't finish keeps nothing: its files are removed, and its inputs are listed as <code>the stage did not finish (&lt;outcome&gt;)</code>.</li>
 <li><strong>The cap is on the stored bytes,</strong> the JSON string as written to the file, so the cap and the file's size are the same number: <code>keep_inputs_cap=</code>, 4096 by default, at most 65536. A name that is not a parameter of the function, or a cap out of range, is refused when the stage is decorated.</li>
 <li><strong>The record says what was kept,</strong> in two constants only onetrace writes: <code>onetrace.kept_inputs</code> lists the kept inputs, and <code>onetrace.inputs_not_kept</code> each named input that wasn't, with why. A constant of your own whose name starts with <code>onetrace.</code> is refused, whether set with <code>ctx.constant</code> or straight into <code>ctx.constants</code>; it is read once, as 0.3.0 read it (falsy as no constants, anything else as <code>dict()</code> reads it), and a name that is a <code>str</code> subclass (a <code>StrEnum</code> member, say) is read as its characters, as 0.3.0 recorded it. This guards against mistakes through the public interface: a stage's code runs in the recorder's own process and could still write anything there, so a record is only as trustworthy as the code that ran beside it. Kept text counts towards <code>max_run_bytes</code>.</li>
-<li><strong>A reader shows the text only when the record lists the input as kept and the file's SHA-256 equals its digest.</strong> <code>onetrace diff --text</code> shows a changed kept input as <code>- &quot;&lt;baseline&gt;&quot;</code> and <code>+ &quot;&lt;candidate&gt;&quot;</code> under its line, each escaped one character for one character as the verifier escapes names. Otherwise it reads <code>not kept</code>, <code>not kept: file missing</code>, or <code>text does not match its digest; not shown</code>. A file under <code>inputs/</code> that the record does not list is never shown.</li>
+<li><strong>A reader shows the text only when the record lists the input as kept and the file's SHA-256 equals its digest,</strong> read by its form: a JSON string is that string, other UTF-8 is that text (a hook's request, so a body that is itself a JSON string shows unquoted), and bytes that are not text read <code>kept as bytes, not text; not shown</code>. A runner's <code>{input:request}</code> on a hook's step is refused: a hook's request is the call's parameters, not one value. <code>onetrace diff --text</code> shows a changed kept input as <code>- &quot;&lt;baseline&gt;&quot;</code> and <code>+ &quot;&lt;candidate&gt;&quot;</code> under its line, each escaped one character for one character as the verifier escapes names. Otherwise it reads <code>not kept</code>, <code>not kept: file missing</code>, <code>text does not match its digest; not shown</code>, or <code>kept as bytes, not text; not shown</code>. A file under <code>inputs/</code> that the record does not list is never shown.</li>
 <li><strong>Checking it.</strong> <code>onetrace-verify</code> (0.2.0 and 0.2.1) does not read <code>inputs/</code>: its result is the same with or without the files. The SDK's own check (<code>python -m onetrace.sdk_verify</code>) adds a row per kept input, <code>kept input text matches its digest</code>: PASS, FAIL, or NOT RUN when the file was removed; and a note, <code>inputs/: unlisted file</code>, for a file no receipt lists.</li>
 <li><strong>Removing the text</strong> (all of <code>inputs/</code>, or one file) is allowed and leaves the run verifiable: the digests are in the receipts.</li>
 </ul>
@@ -2014,6 +2051,98 @@ onetrace keygen --out &quot;$HOME\keys\recorder.key&quot;
 <li>a <code>signatures/</code> that is a link is FAIL, and nothing in it is read.</li>
 </ul>
 <p><code>diff</code> and <code>localize</code> never change a verdict for a signature. A signed run's report carries its rows under <code>&quot;signing&quot;</code>, as the verifier reads them with no trust list, so a valid signature shows as SIGNED-UNTRUSTED there.</p>
+<h3 id="174-recording-a-decision-about-a-run-onetrace-decide">17.4 Recording a decision about a run: <code>onetrace decide</code></h3>
+<p>A <strong>decision record</strong> is a person's or a service's signed statement about a closed run: &quot;this run is accepted&quot;, &quot;this
+step's output is rejected&quot;, with a reason. It is written beside the chain as the run's next <code>decisions/&lt;n&gt;.json</code>,
+format <code>onetrace-decision/0.1</code>, and changes no receipt, the manifest or the chain head. It is not the decision a step
+cites while it runs (onedoor's, in the receipt's <code>authorization</code>, read with <code>--decisions</code>): that one is a member of a
+receipt; this one is a file in <code>decisions/</code>.</p>
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace decide RUN --verdict accepted --key dec" data-scroll-region><code class="language-sh">onetrace decide RUN --verdict accepted --key decider.key --decided-by console-user-4711 --reason &quot;checked by hand&quot;
+onetrace decide RUN --verdict rejected --step receipts/03-answer.json --key decider.key --decided-by console-user-4711 --reason &quot;the answer cites a withdrawn source&quot;
+onetrace decide RUN --verdict reversed --reverses 1 --key board.key --decided-by console-user-0042 --reason &quot;accepted too early&quot;
+</code></pre></div>
+<p>From Python: <code>onetrace.decision_record.decide(run_dir, &quot;accepted&quot;, key=..., decided_by=..., reason=...)</code>.</p>
+<ul>
+<li><strong>The verdict:</strong> <code>accepted</code>, <code>rejected</code> or <code>reversed</code>. A decision is about the run, or about one step, named by its
+receipt's file (<code>--step</code>); the record holds that file's digest too, so it can't be read as being about another step.</li>
+<li><strong>A reversal is a new record, never an edit.</strong> <code>--reverses N</code> names the record it reverses (its digest is written),
+and the reversal takes that record's subject. A reversal names the record it reverses and ends it; reversing a
+reversal does not bring the earlier decision back. To accept the run again, record a new accept. Nothing is removed:
+each record names the one before it, so <code>decisions/</code> is a chain of its own. A reversal must be signed by a key that
+may give <code>reversed</code> (below): having signed the decision it reverses is not enough.</li>
+<li><strong>The reason:</strong> at most 2,000 characters, or, for a reason kept elsewhere, <code>--reason-digest sha256:&lt;hex&gt;</code>, its
+digest; its file is not in the run.</li>
+<li><strong>Who decided, <code>--decided-by ID</code>:</strong> an id the deciding service maps, not an email address or a name. onetrace records
+it as given and never checks it: it is the signer's word.</li>
+<li><strong>The key:</strong> an Ed25519 key file (<code>--key</code>, or <code>--key-env NAME</code>), as <code>onetrace sign</code> takes one, or from Python a key
+service's key (section 17.2's signers). The record is checked as the verifier reads one before it is stored; a
+decision about a run that isn't closed is refused.</li>
+</ul>
+<p><strong>Which keys may decide: <code>onetrace-verify RUN --deciders FILE</code>.</strong> A signature shows which key signed, not who may
+decide. The deciders file, given as <code>--deciders FILE</code>, says which key may give which verdict,
+<code>onetrace-decider-trust/0.1</code>, kept apart from <code>--trust</code>: a key trusted to sign a run is not, by that, trusted to accept it.</p>
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: {&quot;format&quot;: &quot;onetrace-decider-trust/0.1&quot;, &quot;decide" data-scroll-region><code class="language-json">{&quot;format&quot;: &quot;onetrace-decider-trust/0.1&quot;, &quot;deciders&quot;: [
+  {&quot;key_id&quot;: &quot;sha256:&lt;64 hex&gt;&quot;, &quot;label&quot;: &quot;release board&quot;, &quot;verdicts&quot;: [&quot;accepted&quot;, &quot;rejected&quot;, &quot;reversed&quot;]},
+  {&quot;key_id&quot;: &quot;sha256:&lt;64 hex&gt;&quot;, &quot;label&quot;: &quot;reviewer&quot;, &quot;verdicts&quot;: [&quot;accepted&quot;, &quot;rejected&quot;]}]}
+</code></pre></div>
+<p>onetrace-verify reads <code>decisions/</code> whenever it is there, with or without the option. Each record gets its rows, in this
+order:</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: Row, PASS, FAIL" data-scroll-region><table>
+<thead>
+<tr>
+<th>Row</th>
+<th>PASS</th>
+<th>FAIL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>decisions/&lt;n&gt;.json: form</code></td>
+<td>every member of its type, and no other</td>
+<td>a member missing, unknown or of the wrong type; a file that isn't <code>&lt;n&gt;.json</code></td>
+</tr>
+<tr>
+<td><code>decisions/&lt;n&gt;.json: bound to this run</code></td>
+<td>its run and chain head are the manifest's</td>
+<td>either differs</td>
+</tr>
+<tr>
+<td><code>decisions/&lt;n&gt;.json: the folder's chain</code></td>
+<td><code>prev</code> names the record before it (<code>-</code> for <code>1.json</code>)</td>
+<td>it doesn't; a number skipped</td>
+</tr>
+<tr>
+<td><code>decisions/&lt;n&gt;.json: subject</code></td>
+<td>the run, or a receipt of this run with that digest</td>
+<td>another receipt, or one not in the chain</td>
+</tr>
+<tr>
+<td><code>decisions/&lt;n&gt;.json: reverses</code></td>
+<td>(a reversal) an earlier record about the same subject</td>
+<td>no such record, a later one, or another subject</td>
+</tr>
+<tr>
+<td><code>decisions/&lt;n&gt;.json: signature</code></td>
+<td>valid, by a key the deciders file lets give this verdict</td>
+<td>invalid; or a key on the file that may not give it</td>
+</tr>
+</tbody>
+</table></div>
+<p>A valid signature by a key not on the deciders file, or with no <code>--deciders</code>, reads <strong>SIGNED-UNTRUSTED</strong>; an <code>alg</code> the
+verifier doesn't check, or no <code>[crypto]</code> extra, <strong>NOT-RUN</strong>. Neither is a pass. A FAIL makes the run's result FAIL; a
+sound record that rejects is not a FAIL of the run. After the verdict, one line per subject names the decision in
+force: the last record about it whose every row reads PASS, and how many came before it, as <code>decisions: in force -- the run: accepted (decisions/1.json, 0 before)</code>; <code>--json</code> gives the same as <code>decisions_in_force</code>. With no <code>--deciders</code>
+no record reads PASS, so none is in force, and the line says so.</p>
+<p><strong><code>--require-accepted</code></strong> makes a run exit 1 unless a decision accepting the run is in force, signed by a key the
+deciders file lets accept, with its own row, <code>accepted required</code>. A run accepted and then reversed fails it.</p>
+<p><strong>What a decision record does not show:</strong> that decided_by is who decided: it is the signer's word; that decided_at is
+when: it is the deciding service's clock; that the reason is true; that a decision was ever shown to anyone; that no
+record was removed from the end of decisions/. The verifier prints these after the verdict, and <code>--json</code> carries them
+in <code>&quot;non_claims&quot;</code>. Each record names the one before it, so a record removed from the middle breaks the chain; no anchor
+covers <code>decisions/</code>, so one removed from the end is not shown.</p>
+<p><strong>Older readers.</strong> onetrace-verify 0.10 and earlier don't read <code>decisions/</code>: a decision recorded there, or its reversal,
+is not shown by them. They read a run holding it as the same run without it, a broken record included; it never turns
+their FAIL into a PASS.</p>
 <h2 id="18-seeing-a-run-in-your-tracing-tool">18. Seeing a run in your tracing tool</h2>
 <p><strong>A trace is a view of a record, never evidence.</strong> Collectors drop, sample, rewrite and re-time
 spans. Whether two runs agree, or whether a run is intact, is answered by <code>onetrace-verify</code> and the
@@ -2235,18 +2364,24 @@ give the same file, and nothing reads it back.</p>
 <p>onetrace includes a plugin for <a href="https://github.com/NousResearch/hermes-agent">Hermes Agent</a> that
 writes <strong>one run per Hermes turn</strong> from Hermes' observer hooks. It only observes. It never blocks
 or changes a call, and an error inside it never reaches Hermes.</p>
+<p><strong>It needs Hermes Agent 0.22.5 or later.</strong> Below 0.22.5 it records nothing, and says so: loaded by a plugin folder, it
+registers no hook and writes one line on stderr, once, and the same in its own log, naming the version found, the
+minimum and the fix. By the entry point, Hermes 0.19.0 doesn't load it at all, with a warning of Hermes' own (&quot;has no
+register() function&quot;), so nothing of onetrace runs to say it. A pre-release of 0.22.5 counts as below it. Where Hermes'
+version can't be read (a source checkout with no install stamp), it records, and says once that it needs 0.22.5 or later.</p>
 <h3 id="191-install-and-enable">19.1 Install and enable</h3>
-<p>Install onetrace into the Python environment Hermes runs in (with that environment's <code>pip</code>), then
-enable the plugin. Hermes discovers plugins but leaves them off until you enable them:</p>
-<div class="code"><pre tabindex="0" role="region" aria-label="Code: pip install onetrace" data-scroll-region><code class="language-sh">pip install onetrace
-hermes plugins enable onetrace
+<p>onetrace 0.11 needs Hermes Agent 0.22.5 or later, installed by Nous Research's own installer, as Hermes
+Agent's documentation describes; the <code>hermes-agent</code> distribution on PyPI stops before 0.22.5. An older Hermes is
+refused, as the section's opening says. This page gives no install line for putting onetrace 0.11 into the
+environment Hermes' installer made. A simpler install path, a command that writes Hermes' plugin folder for onetrace,
+comes in onetrace 0.12.</p>
+<p>With onetrace in Hermes' environment, enable the plugin. Hermes discovers plugins but leaves them off until you enable
+them:</p>
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: hermes plugins enable onetrace" data-scroll-region><code class="language-sh">hermes plugins enable onetrace
 </code></pre></div>
 <p>Hermes finds the plugin through onetrace's <code>hermes_agent.plugins</code> entry point; enabling it adds
 <code>onetrace</code> to <code>plugins.enabled</code> in Hermes' <code>config.yaml</code>. Restart Hermes to load it. Hermes calls
 the plugin's <code>register(ctx)</code> once at startup.</p>
-<p>To use it as a user plugin folder instead, make <code>~/.hermes/plugins/onetrace/</code> holding a copy of the
-<code>plugin.yaml</code> that ships in the package (<code>onetrace/hermes/plugin.yaml</code>) and an <code>__init__.py</code> with
-one line, <code>from onetrace.hermes import register</code>, then enable it the same way.</p>
 <div class="table" tabindex="0" role="region" aria-label="Table: Setting, Effect" data-scroll-region><table>
 <thead>
 <tr>

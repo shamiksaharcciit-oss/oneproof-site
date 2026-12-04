@@ -1,5 +1,8 @@
 # LlamaIndex
 
+This page's commands are not run by onetrace's tests. They install LlamaIndex's own pinned packages from PyPI; the
+[plain-Python reference](plain-python.md)'s commands are run, from a built sdist, in every test run.
+
 `examples/llamaindex_adapter/pipeline.py` — the same nine stages as the
 [plain-Python reference](plain-python.md), wired onto real LlamaIndex constructs:
 
@@ -22,13 +25,13 @@ your virtual environment active, run:
 
 <!-- quickstart: run -->
 ```
-pip download onetrace==0.10.0 --no-binary :all: --no-deps
-tar -xzf onetrace-0.10.0.tar.gz
-cd onetrace-0.10.0
+pip download onetrace==0.11.0 --no-binary :all: --no-deps
+tar -xzf onetrace-0.11.0.tar.gz
+cd onetrace-0.11.0
 ```
 
 The first line downloads the source package without installing it, the second unpacks it into a
-folder named `onetrace-0.10.0`, and the third moves into that folder. Run the commands below from
+folder named `onetrace-0.11.0`, and the third moves into that folder. Run the commands below from
 there. `tar` comes with current Windows, macOS and Linux; on Windows, use PowerShell.
 
 ## Running it

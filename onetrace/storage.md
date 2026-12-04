@@ -26,8 +26,10 @@ def main():
 `Recorder(runs=…)` does the same. A local path there (or none) writes runs locally as always.
 
 The run is **written and sealed locally first**, exactly as a local run is. When it closes, the
-sealed folder is uploaded, **the manifest last**, so the last byte to reach the bucket is the one
-that names the chain head: a reader sees a whole run or no run, never half of one. Each object's
+sealed folder is uploaded, then the run's index entry (below), read back byte for byte, then **the
+manifest last**, so the last byte to reach the bucket is the one that names the chain head: a reader
+sees a whole run, its index entry beside it, or no run, never half of one. Where the index entry can't
+be written or reads back otherwise, no manifest is written and the run is not delivered. Each object's
 checksum is set to the file's sha256 — the S3 checksum header where the endpoint stores one, else a
 `<key>.sha256` sidecar beside the object.
 
@@ -129,6 +131,48 @@ ONETRACE_CONSOLE_TOKEN=<an ingester's token>  ONETRACE_RUNS=https://console.exam
   `onetrace sink retry ./runs/<run id>` sends it again to the address in its `.sink` file, or to `--to <address>`,
   and refuses a folder that still holds `.lock`.
 
+## Sending a run to an Azure Blob Storage container
+
+The same variable, or `runs=`, may name an Azure Blob Storage container:
+
+```
+ONETRACE_RUNS=az://<account>/<container>/<prefix>  python pipeline.py
+```
+
+The client is the optional `[azure-blob]` extra, installed by hash beside the `[azure]` extra's locks:
+
+```
+pip install --require-hashes -r requirements-crypto.txt -r requirements-azure.txt -r requirements-azure-blob.txt
+```
+
+Without it, an `az://` destination is refused before anything is written, naming the extra. A destination holding
+`?`, `@` or `#`, or naming no account or container, is refused too: a SAS token, a key or a user never travels in a
+destination.
+
+- **The order:** the run is written and sealed locally first. At close each file of the folder is created with
+  `If-None-Match: *` and read back, its sha256 compared with the local file's, before the next; then the run's index
+  entry, read back; then the manifest, last. A container holding a run's manifest holds all of it. Each blob carries
+  its sha256 as metadata, `onetrace_sha256`.
+- **A blob is never written over:** one already there with the same bytes counts as sent; one with other bytes stops the
+  send. So does a read-back that differs, or a write the service refuses. The manifest's `sink` member then says the
+  run was not delivered, the reason goes to stderr, and the folder is kept.
+- **Identity:** only `ManagedIdentityCredential` (an Azure VM or service's own identity) or
+  `WorkloadIdentityCredential` (federation, used where `AZURE_FEDERATED_TOKEN_FILE` is set), never a secret. The send
+  is refused, before anything is written and again before the first write, while any of these is set:
+  `AZURE_CLIENT_SECRET`, `AZURE_CLIENT_CERTIFICATE_PATH`, `AZURE_CLIENT_CERTIFICATE_PASSWORD`, `AZURE_USERNAME`,
+  `AZURE_PASSWORD`, `AZURE_STORAGE_CONNECTION_STRING`, `AZURE_STORAGE_KEY`, `AZURE_STORAGE_SAS_TOKEN`. The last three
+  aren't read by the SDK the extra installs; a key there still means one was meant to be used. The variables the
+  platform sets for an identity are not refused: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_FEDERATED_TOKEN_FILE`,
+  `IDENTITY_ENDPOINT`, `IDENTITY_HEADER`, `MSI_ENDPOINT`, `MSI_SECRET`.
+- **The role:** `Storage Blob Data Contributor` on the container, or a custom role with blob read, write and create.
+  Delete is never needed.
+- **The account, the container and the credential are never recorded.** Errors name the account, the container, the
+  blob, the HTTP status and the credential's class, never a response body or a token.
+- **Again and back:** `onetrace sink retry ./runs/<run id>` sends a run whose send stopped again, from its `.sink`
+  file or `--to`; the blobs already sent count as sent. `onetrace sink verify az://<account>/<container>/<prefix>/<run
+  id>` fetches the run into a temporary folder, checks each blob against its `onetrace_sha256`, and verifies it as
+  onetrace-verify verifies a local folder.
+
 ## What the sink does not claim
 
 - **A bucket verifies nothing; the reader verifies on every read.** Storage location does not change
@@ -141,3 +185,5 @@ ONETRACE_CONSOLE_TOKEN=<an ingester's token>  ONETRACE_RUNS=https://console.exam
   bucket, on the way back.
 - **A console's `200` says it holds the run, not that the run is right.** Its `check_verdict` is the console's
   reading, recorded as given; the sink does not fail a send on it.
+- **A container's create-only write shows that no blob was written over, not that the container keeps it.**
+  Lifecycle rules, immutability policies and deletion are the account's; the reader verifies on every read.
