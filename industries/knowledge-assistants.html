@@ -16,25 +16,13 @@
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="/assets/site.css">
 <script data-goatcounter="https://shamik85.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="/assets/theme.js"></script>
+<link rel="stylesheet" href="/assets/theme.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="nav">
-  <div class="wrap">
-    <a class="brand" href="/" aria-label="onetrace by oneproof, home">
-      <svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="10" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="19" y="9" width="6" height="8" rx="2" fill="#f5a524"/><path d="M8 13h2M17 13h2" stroke="#a9b7cb" stroke-width="2"/></svg>
-      onetrace <small>by oneproof</small>
-    </a>
-    <nav class="nav-links" aria-label="Main">
-      <a href="/">Product</a>
-      <a href="/developers.html">Developers</a>
-      <a href="/how-it-works.html">How it works</a>
-      <a href="/onetrace/">Docs</a>
-      <a class="btn btn-primary" href="https://demo.oneproof.dev">Live demo</a>
-    </nav>
-  </div>
-</header>
+<header class="sh"><div class="sh-in"><a class="sh-brand" href="/" aria-label="oneproof, home"><svg viewBox="0 0 26 26" aria-hidden="true"><rect class="m" x="1" y="9" width="7" height="8" rx="2"/><rect class="m" x="10" y="9" width="7" height="8" rx="2"/><rect x="19" y="9" width="6" height="8" rx="2" fill="#f5a524"/><path class="s" d="M8 13h2M17 13h2" stroke-width="2"/></svg>oneproof</a><nav aria-label="Main" style="display:contents"><ul class="sh-links"><li><details><summary>Products</summary><div class="sh-drop"><a href="/products/onetrace.html"><b>onetrace</b><span>Record each step, and find the first that changed</span></a><a href="/products/onetrace-verify.html"><b>onetrace-verify</b><span>Check a record without the code that wrote it</span></a><a href="/products/onetrace-console.html"><b>onetrace-console</b><span>Every run in one place, to read and decide</span></a><a href="/onedoor/"><b>onedoor</b><span>Decide what an agent may do, before it does</span></a></div></details></li><li><a href="/integrations.html">Integrations</a></li><li><a href="/developers.html">Developers</a></li><li><a href="/onetrace/">Docs</a></li><li><a href="/whats-new.html">What's new</a></li><li><a class="sh-demo" href="https://demo.oneproof.dev">Live demo</a></li></ul><details class="sh-small"><summary>Menu</summary><div class="sh-drop"><a href="/products/onetrace.html"><b>onetrace</b><span>Record each step, and find the first that changed</span></a><a href="/products/onetrace-verify.html"><b>onetrace-verify</b><span>Check a record without the code that wrote it</span></a><a href="/products/onetrace-console.html"><b>onetrace-console</b><span>Every run in one place, to read and decide</span></a><a href="/onedoor/"><b>onedoor</b><span>Decide what an agent may do, before it does</span></a><a href="/integrations.html"><b>Integrations</b></a><a href="/developers.html"><b>Developers</b></a><a href="/onetrace/"><b>Docs</b></a><a href="/whats-new.html"><b>What's new</b></a><a href="/demo.html"><b>About the live demo</b></a><a href="https://demo.oneproof.dev"><b>Open the live demo</b></a></div></details></nav><button class="sh-theme" type="button" hidden>System</button></div></header>
 
 <main id="main">
 
@@ -47,7 +35,7 @@
       <a class="btn btn-primary" href="https://demo.oneproof.dev/pipeline-p1.html">Open this pipeline in the live demo</a>
       <a class="btn btn-ghost" href="/industries/">All examples</a>
     </div>
-    <p class="cta-note">Invented example data, recorded when the demo was built. The demo records and compares; it controls nothing. The screenshots are from an earlier build of the demo: its runs' fingerprints and times, and some of the pages' words and layout, differ from the live demo's. What was changed, and where the comparison finds it, is the same.</p>
+    <p class="cta-note">Invented example data, recorded when the demo was built. The demo records and compares; it controls nothing. The screenshots are from onetrace-console 1.1.0. The live demo records some of its runs again at each build, so fingerprints and times can differ.</p>
   </div>
 </div>
 
@@ -74,7 +62,7 @@
   <div class="wrap">
     <p class="kicker">What onetrace shows</p>
     <h2 id="shows-title">Each change, located in the record.</h2>
-    <h3 style="margin-top:44px">The chunk size: first difference at split</h3><p class="sub" style="margin-top:8px"><code>split</code> is the first difference, and the page names its setting: <code>chunk_size</code>, 1024 to 512. Each policy document is now cut into two chunks where it was one, so the steps after it read different text.</p><figure style="margin:28px 0 0"><div class="shot"><a href="/assets/img/industries/p1-split-top.webp"><img src="/assets/img/industries/p1-split-top.webp" width="1280" height="800" loading="lazy" alt="The live demo&#x27;s comparison of p1-02-baseline-set2 and p1-08-candidate-set2. First difference at split; load_docs is Same, and embed, retrieve and answer are marked Changed after it."></a></div><figcaption style="font-size:14px;color:var(--muted);margin-top:10px">Comparison page: first difference at <code>split</code>.</figcaption></figure><figure style="margin:28px 0 0"><div class="shot"><a href="/assets/img/industries/p1-split-settings.webp"><img src="/assets/img/industries/p1-split-settings.webp" width="1280" height="800" loading="lazy" alt="Settings that changed: split, chunk_size, 1024 to 512. Below, the text diff of chunks.json, where each document becomes two chunks."></a></div><figcaption style="font-size:14px;color:var(--muted);margin-top:10px">Settings that changed: <code>chunk_size</code>, 1024 to 512.</figcaption></figure>
+    <h3 style="margin-top:44px">The chunk size: first difference at split</h3><p class="sub" style="margin-top:8px"><code>split</code> is the first difference, and the page names its setting: <code>chunk_size</code>, 1024 to 512. Each policy document is now cut into two chunks where it was one, so the steps after it read different text.</p><figure style="margin:28px 0 0"><div class="shot"><a href="/img/v11/p1-split-top-light.webp"><img class="pic-l" src="/img/v11/p1-split-top-light.webp" width="1260" height="830" loading="lazy" alt="Comparing p1-02-baseline-set2 with p1-08-candidate-set2 in onetrace-console 1.1.0. The runs first differ at split, where chunk_size went from 1024 to 512. Every stage before it is the same."><img class="pic-d" src="/img/v11/p1-split-top-dark.webp" width="1260" height="830" loading="lazy" alt="Comparing p1-02-baseline-set2 with p1-08-candidate-set2 in onetrace-console 1.1.0. The runs first differ at split, where chunk_size went from 1024 to 512. Every stage before it is the same."></a></div><figcaption style="font-size:14px;color:var(--muted);margin-top:10px">Comparison page: first difference at <code>split</code>.</figcaption></figure><figure style="margin:28px 0 0"><div class="shot"><a href="/img/v11/p1-split-settings-light.webp"><img class="pic-l" src="/img/v11/p1-split-settings-light.webp" width="1260" height="1125" loading="lazy" alt="The text that differs between p1-02-baseline-set2 and p1-08-candidate-set2. Shown: the output of split, side by side."><img class="pic-d" src="/img/v11/p1-split-settings-dark.webp" width="1260" height="1125" loading="lazy" alt="The text that differs between p1-02-baseline-set2 and p1-08-candidate-set2. Shown: the output of split, side by side."></a></div><figcaption style="font-size:14px;color:var(--muted);margin-top:10px">What <code>split</code> wrote, after <code>chunk_size</code> went from 1024 to 512.</figcaption></figure>
   </div>
 </section>
 
@@ -89,43 +77,6 @@
 
 </main>
 
-<footer>
-  <div class="wrap">
-    <div class="foot-grid">
-      <div>
-        <a class="brand" href="/"><svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="10" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="19" y="9" width="6" height="8" rx="2" fill="#f5a524"/><path d="M8 13h2M17 13h2" stroke="#a9b7cb" stroke-width="2"/></svg>onetrace <small>by oneproof</small></a>
-        <p style="margin-top:14px;max-width:36ch">A checkable record of what your AI pipeline did, and the comparison that finds what changed.</p>
-        <p><a href="mailto:onetrace@oneproof.dev">onetrace@oneproof.dev</a></p>
-      </div>
-      <div>
-        <p class="foot-title">Product</p>
-        <ul>
-          <li><a href="https://demo.oneproof.dev">Live demo</a></li>
-          <li><a href="/industries/">Examples by industry</a></li>
-          <li><a href="/developers.html">Developers</a></li>
-          <li><a href="/how-it-works.html">How it works</a></li>
-          <li><a href="/onetrace/">Documentation</a></li>
-          <li><a href="https://github.com/shamiksaharcciit-oss/onetrace-console">Source on GitHub</a></li>
-          <li><a href="https://github.com/shamiksaharcciit-oss/onetrace-issues">Report an issue</a></li>
-        </ul>
-      </div>
-      <div>
-        <p class="foot-title">Packages</p>
-        <ul>
-          <li><a href="https://pypi.org/project/onetrace/">onetrace on PyPI</a></li>
-          <li><a href="https://pypi.org/project/onetrace-verify/">onetrace-verify on PyPI</a></li>
-          <li><a href="https://pypi.org/project/onetrace-console/">onetrace-console on PyPI</a></li>
-        </ul>
-      </div>
-      <div>
-        <p class="foot-title">Also from oneproof</p>
-        <ul>
-          <li><a href="/onedoor/">onedoor</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="fine">© 2026 oneproof · Apache-2.0. This site counts page views with <a href="https://www.goatcounter.com/help/privacy" style="color:inherit;text-decoration:underline">GoatCounter</a>, without cookies or personal data. onetrace itself reports to no one.</div>
-  </div>
-</footer>
+<footer class="sf"><div class="sf-in"><div class="sf-cols"><div><p class="sf-t">oneproof</p><p>Decide what an agent may do, record what it did, find what changed, and let someone else check it.</p><p><a href="mailto:onetrace@oneproof.dev">onetrace@oneproof.dev</a></p></div><div><p class="sf-t">Products</p><ul><li><a href="/products/onetrace.html">onetrace</a></li><li><a href="/products/onetrace-verify.html">onetrace-verify</a></li><li><a href="/products/onetrace-console.html">onetrace-console</a></li><li><a href="/onedoor/">onedoor</a></li><li><a href="/integrations.html">Integrations</a></li><li><a href="/roadmap.html">Roadmap</a></li></ul></div><div><p class="sf-t">Start</p><ul><li><a href="/developers.html">Developer guide</a></li><li><a href="/debugging.html">Debug an agent</a></li><li><a href="/learn.html">Learn</a></li><li><a href="/demo.html">The live demo</a></li><li><a href="/industries/">Examples by industry</a></li></ul></div><div><p class="sf-t">Understand</p><ul><li><a href="/how-it-works.html">How it works</a></li><li><a href="/where-it-fits.html">Where it fits</a></li><li><a href="/security.html">Trust and limits</a></li><li><a href="/faq.html">FAQ</a></li></ul></div><div><p class="sf-t">Follow</p><ul><li><a href="/whats-new.html">What's new</a></li><li><a href="/onetrace/">Docs</a></li><li><a href="https://github.com/shamiksaharcciit-oss/onetrace-console">Console source</a></li><li><a href="https://github.com/shamiksaharcciit-oss/onedoor">onedoor source</a></li><li><a href="https://github.com/shamiksaharcciit-oss/onetrace-issues">Report an issue</a></li></ul></div></div><p class="sf-fine">© 2026 oneproof · Apache-2.0. This site counts page views with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, without cookies or personal data. onetrace itself reports to no one. Screens show sample runs, not customer data.</p></div></footer>
 </body>
 </html>

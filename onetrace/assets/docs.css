@@ -6,7 +6,7 @@
 .docs-side details>summary{padding:0}
 .docs-side .grp{margin:0 0 18px}
 .docs-side .grp-t{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
-.docs-side .grp-t i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--navy);color:#fff;font-size:11px;letter-spacing:0}
+.docs-side .grp-t i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--navy);color:var(--ink);font-size:11px;letter-spacing:0}
 .docs-side ul{list-style:none;margin:0;padding:0}
 .docs-side li a{display:block;padding:5px 10px;border-radius:7px;color:var(--ink-2);text-decoration:none;line-height:1.4}
 .docs-side li a:hover{background:var(--soft);color:var(--ink)}
@@ -27,11 +27,11 @@
 .prose p,.prose li{color:var(--ink-2)}
 .prose a{text-underline-offset:2px}
 .prose code{font-size:.88em;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:.08em .35em}
-.prose pre{background:var(--navy);color:#dbe4f0;border-radius:10px;padding:16px 18px;overflow:auto;font-size:14px;line-height:1.55;margin:14px 0 18px}
+.prose pre{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:16px 18px;overflow:auto;font-size:14px;line-height:1.55;margin:14px 0 18px}
 .prose pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
 .prose .code{position:relative}
-.prose .copy{position:absolute;top:8px;right:8px;font:600 12px var(--sans);color:#dbe4f0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:4px 9px;cursor:pointer}
-.prose .copy:hover{background:rgba(255,255,255,.16)}
+.prose .copy{position:absolute;top:8px;right:8px;font:600 12px var(--sans);color:var(--code-ink);background:var(--code-line);border:1px solid var(--code-dim);border-radius:6px;padding:4px 9px;cursor:pointer}
+.prose .copy:hover{background:var(--code-line)}
 .prose table{border-collapse:collapse;width:100%;font-size:15px;margin:14px 0 20px;display:block;overflow-x:auto}
 .prose th,.prose td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
 .prose th{font-size:13px;color:var(--muted);font-weight:600;border-bottom:2px solid var(--line)}
@@ -49,13 +49,13 @@
 /* docs home */
 .dhero{background:var(--navy);color:var(--on-navy)}
 .dhero .wrap{padding:56px 24px 48px}
-.dhero h1{color:#fff;font-size:44px;line-height:1.1;letter-spacing:-.02em;margin:10px 0 12px}
+.dhero h1{color:var(--ink);font-size:44px;line-height:1.1;letter-spacing:-.02em;margin:10px 0 12px}
 .dhero p{max-width:66ch;color:var(--on-navy);font-size:18px;margin:0 0 22px}
-.dhero .install{display:inline-flex;gap:12px;align-items:center;background:var(--navy-2);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 14px;font-family:var(--mono);font-size:15px;color:#fff}
+.dhero .install{display:inline-flex;gap:12px;align-items:center;background:var(--navy-2);border:1px solid var(--code-line);border-radius:10px;padding:10px 14px;font-family:var(--mono);font-size:15px;color:var(--ink)}
 .dhero .install span{color:var(--on-navy-2)}
 .paths6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:8px 0 8px}
 .pcard{border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;background:var(--card);display:flex;flex-direction:column;gap:8px}
-.pcard .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--navy);color:#fff;font-weight:600;font-size:14px}
+.pcard .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--navy);color:var(--ink);font-weight:600;font-size:14px}
 .pcard h3{margin:2px 0 0;font-size:18px}
 .prose .pcard h2{margin:2px 0 0;padding-top:0;border-top:0;font-size:18px;line-height:1.3;font-weight:600}
 .pcard p{margin:0;color:var(--muted);font-size:15px}
@@ -64,7 +64,7 @@
 .pcard li a{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;text-decoration:none;color:var(--ink);font-size:15px}
 .pcard li a:hover{color:var(--navy-3)}
 .pcard li a::after{content:"→";color:var(--muted)}
-.pcard.start{background:var(--amber-soft);border-color:#f0d9a6}
+.pcard.start{background:var(--amber-soft);border-color:var(--amber-ink)}
 @media (max-width:1100px){.docs{grid-template-columns:220px minmax(0,1fr)}.docs-toc{display:none}.paths6{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){
  .docs{grid-template-columns:1fr;gap:16px;padding-top:16px}
@@ -105,7 +105,7 @@ section.dhero{padding:0}
 .prose .lead{font-size:19px}
 .docs>*{min-width:0}
 /* under /assets/site-v2.css: the docs' tokens it does not define, and the defaults it resets */
-:root{--navy:#0b1626;--navy-2:#13233a;--navy-3:#1f3a5f;--on-navy:#e8eef7;--on-navy-2:#a9b7cb;--soft:#0f1a2b}
+:root{--navy:var(--card-2);--navy-2:var(--card-2);--navy-3:var(--card-2);--on-navy:var(--ink-2);--on-navy-2:var(--ink-2);--soft:var(--card-2)}
 :where(.prose) p{margin:1em 0}
 .prose .code{background:none;border:0;border-radius:0}
 .prose pre{border:1px solid var(--line)}

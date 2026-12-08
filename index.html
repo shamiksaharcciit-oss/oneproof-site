@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>onetrace: find the first step that changed your AI's answer</title>
-<meta name="description" content="onetrace records each step of your AI pipeline as a receipt anyone can check, and points at the first step whose output differs between two runs. Open source, runs on your machine.">
+<title>oneproof: records of what your AI did, that anyone can check</title>
+<meta name="description" content="Decide what an agent may do, record what it did, find what changed, and let someone else check it. Four open source tools that run on your own machines.">
 <link rel="canonical" href="https://oneproof.dev/">
-<meta property="og:title" content="onetrace: find the first step that changed your AI's answer">
-<meta property="og:description" content="onetrace records each step of your AI pipeline as a receipt anyone can check, and points at the first step whose output differs between two runs. Open source, runs on your machine.">
+<meta property="og:title" content="oneproof: records of what your AI did, that anyone can check">
+<meta property="og:description" content="Decide what an agent may do, record what it did, find what changed, and let someone else check it. Four open source tools that run on your own machines.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://oneproof.dev/">
 <meta property="og:image" content="https://oneproof.dev/og.png">
@@ -16,127 +16,25 @@
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="/assets/site-v2.css">
 <script data-goatcounter="https://shamik85.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="/assets/theme.js"></script>
+<link rel="stylesheet" href="/assets/theme.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="nav"><div class="wrap"><a class="brand" href="/" aria-label="onetrace by oneproof, home"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="10" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="19" y="9" width="6" height="8" rx="2" fill="#f5a524"/><path d="M8 13h2M17 13h2" stroke="#a9b7cb" stroke-width="2"/></svg>onetrace <small>by oneproof</small></a><nav class="nav-links" aria-label="Main"><a href="/developers.html">Developers</a><a href="/debugging.html">Debug an agent</a><a href="/how-it-works.html">How it works</a><a href="/whats-new.html">What's new</a><a href="/learn.html">Learn</a><a href="/onetrace/">Docs</a><a class="btn btn-primary" href="https://demo.oneproof.dev">Live demo</a></nav></div></header>
+<header class="sh"><div class="sh-in"><a class="sh-brand" href="/" aria-label="oneproof, home"><svg viewBox="0 0 26 26" aria-hidden="true"><rect class="m" x="1" y="9" width="7" height="8" rx="2"/><rect class="m" x="10" y="9" width="7" height="8" rx="2"/><rect x="19" y="9" width="6" height="8" rx="2" fill="#f5a524"/><path class="s" d="M8 13h2M17 13h2" stroke-width="2"/></svg>oneproof</a><nav aria-label="Main" style="display:contents"><ul class="sh-links"><li><details><summary>Products</summary><div class="sh-drop"><a href="/products/onetrace.html"><b>onetrace</b><span>Record each step, and find the first that changed</span></a><a href="/products/onetrace-verify.html"><b>onetrace-verify</b><span>Check a record without the code that wrote it</span></a><a href="/products/onetrace-console.html"><b>onetrace-console</b><span>Every run in one place, to read and decide</span></a><a href="/onedoor/"><b>onedoor</b><span>Decide what an agent may do, before it does</span></a></div></details></li><li><a href="/integrations.html">Integrations</a></li><li><a href="/developers.html">Developers</a></li><li><a href="/onetrace/">Docs</a></li><li><a href="/whats-new.html">What's new</a></li><li><a class="sh-demo" href="https://demo.oneproof.dev">Live demo</a></li></ul><details class="sh-small"><summary>Menu</summary><div class="sh-drop"><a href="/products/onetrace.html"><b>onetrace</b><span>Record each step, and find the first that changed</span></a><a href="/products/onetrace-verify.html"><b>onetrace-verify</b><span>Check a record without the code that wrote it</span></a><a href="/products/onetrace-console.html"><b>onetrace-console</b><span>Every run in one place, to read and decide</span></a><a href="/onedoor/"><b>onedoor</b><span>Decide what an agent may do, before it does</span></a><a href="/integrations.html"><b>Integrations</b></a><a href="/developers.html"><b>Developers</b></a><a href="/onetrace/"><b>Docs</b></a><a href="/whats-new.html"><b>What's new</b></a><a href="/demo.html"><b>About the live demo</b></a><a href="https://demo.oneproof.dev"><b>Open the live demo</b></a></div></details></nav><button class="sh-theme" type="button" hidden>System</button></div></header>
 <main id="main">
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div class="stack-lg">
-      <span class="eyebrow">onetrace · open source · runs on your machine</span>
-      <h1>Your AI changed. Find the first step that did.</h1>
-      <p class="lede">onetrace records each step of your pipeline as a receipt anyone can check. Compare two runs and it points at the first step whose output differs, and what was recorded there.</p>
-      <div class="row">
-        <a class="btn btn-primary" href="/developers.html">Get started</a>
-        <a class="btn btn-ghost" href="https://demo.oneproof.dev">Open the live demo</a>
-        <a class="btn btn-ghost" href="/onetrace/manual.html#8-verifying-a-run">Verify a record yourself</a>
-      </div>
-      <div class="code"><div class="label"><span>Install</span><button class="copy" type="button">Copy</button></div><pre class="wrap-line" tabindex="0" role="region" aria-label="Code: pip install onetrace &quot;onetrace-console[neighbour" data-scroll-region>pip install onetrace <span style="white-space:nowrap">"onetrace-console[neighbours]"</span> <span style="white-space:nowrap">"onetrace-explain[keyring]"</span></pre></div>
-    </div>
-    <figure style="margin:0">
-      <div class="shot"><img src="/assets/img/shot-compare-top.webp" width="1600" height="1000" alt="A comparison on the live demo: five steps, with classify marked First difference, the two steps after it marked Changed after it, and a table of what differed at each step."></div>
-      <figcaption class="cap">A comparison on the live demo. The first difference is at <code>classify</code>, where a rule setting changed.</figcaption>
-    </figure>
-  </div>
-</section>
-
-<section class="band band-alt">
-  <div class="wrap">
-    <div class="band-head">
-      <span class="eyebrow">What it does</span>
-      <h2>Record, compare, prove.</h2>
-    </div>
-    <div class="grid g3">
-      <div class="card"><div class="ico ico-a">01</div><h3>Record every step</h3><p>One receipt per step: what went in, what came out, the tool and its settings. Add it with your coding agent, with no code change, or step by step.</p></div>
-      <div class="card"><div class="ico ico-b">02</div><h3>Find the first difference</h3><p>Open two runs in the console. It names the first step whose output differs, the settings that changed there, and the exact text.</p></div>
-      <div class="card"><div class="ico ico-g">03</div><h3>Check without trusting the code</h3><p>A separate verifier reads only the bytes on disk. Change a receipt after the run and it says which one.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="band" id="debugging">
-  <div class="wrap split">
-    <div class="stack-lg">
-      <span class="eyebrow">Debugging an agent</span>
-      <h2>Your invoice agent paid &euro;4,000 on a &euro;40 invoice. Where do you start?</h2>
-      <p class="sub">Check it was recorded. Read the bad run. Compare it with a good one. Find runs like it. Ask what changed, and whether it's just noise. Re-run it without paying twice. Check who allowed it. Ask for an explanation you can check. Nine avenues, one record they all read from.</p>
-      <a class="btn btn-ghost" href="/debugging.html" style="justify-self:start">Walk through the nine avenues &rarr;</a>
-      <p class="muted" style="font-size:14px">An illustrative example, not a real event.</p>
-    </div>
-    <div class="stack">
-      <div class="pipe"><span class="lab">yesterday</span><span class="node">intake</span><span class="arr">&rarr;</span><span class="node">extract</span><span class="arr">&rarr;</span><span class="node">lookup</span><span class="arr">&rarr;</span><span class="node">approve</span><span class="arr">&rarr;</span><span class="node">pay</span></div>
-      <div class="pipe"><span class="lab">today</span><span class="node">intake</span><span class="arr">&rarr;</span><span class="node bad">extract</span><span class="arr">&rarr;</span><span class="node">lookup</span><span class="arr">&rarr;</span><span class="node">approve</span><span class="arr">&rarr;</span><span class="node bad">pay</span></div>
-      <p class="muted" style="font-size:14px">The wrong payment shows at <code>pay</code>. onetrace points at <code>extract</code>, the first step whose output differs.</p>
-    </div>
-  </div>
-</section>
-
-<section class="band" id="explain">
-  <div class="wrap split">
-    <div class="stack-lg">
-      <span class="eyebrow">Explain</span>
-      <h2>Facts first. Then a model's reading, labelled as one.</h2>
-      <p class="sub">onetrace-explain takes the two runs and separates what the record shows from what a model suggests.</p>
-      <div class="stack">
-        <div class="row"><span class="tag tag-det">recorded</span><span class="muted">What changed and the evidence. No model, no network calls.</span></div>
-        <div class="row"><span class="tag tag-ai">AI-generated</span><span class="muted">What may have happened. Only with a model you configure, and every claim must cite the record or it's dropped.</span></div>
-      </div>
-      <a href="/developers.html#explain">How explain works →</a>
-    </div>
-    <div class="shot"><img src="/assets/img/shot-explain.webp" width="1280" height="1060" loading="lazy" alt="The live demo's split comparison: the short answer at the top, then the kept explanation, labelled as written by a model."></div>
-  </div>
-</section>
-
-<section class="band band-alt">
-  <div class="wrap">
-    <div class="band-head">
-      <span class="eyebrow">Add it to your code</span>
-      <h2>Three ways in. Pick the one that fits today.</h2>
-    </div>
-    <div class="grid g3">
-      <a class="card" href="/developers.html#agent"><span class="tag">fastest</span><h3>Ask your coding agent</h3><p>Paste one prompt into Claude Code, Cursor, Copilot or another agent. It adds the recording, asks what only you know, and reports back.</p><span class="go">Use the prompt →</span></a>
-      <a class="card" href="/developers.html#auto"><span class="tag">no code change</span><h3>Zero-config</h3><p>Start your app with <code>onetrace-run</code>. Calls through the openai, anthropic, LiteLLM and Google GenAI clients, requests and httpx are recorded as steps, and reads and writes of LangGraph&#x27;s store, mem0, Letta and Zep go on the step that made them.</p><span class="go">Turn it on →</span></a>
-      <a class="card" href="/developers.html#stages"><span class="tag">most control</span><h3>Step by step</h3><p>Two decorators on the functions you already have. You name each step and what it records.</p><span class="go">Add decorators →</span></a>
-    </div>
-  </div>
-</section>
-
-<section class="band">
-  <div class="wrap">
-    <div class="band-head">
-      <span class="eyebrow">How it stays honest</span>
-      <h2>Local, checkable, and clear about its limits.</h2>
-    </div>
-    <div class="grid g4">
-      <div class="card"><h3>No account</h3><p>Runs are folders on your disk. Nothing is sent anywhere unless you ask: Explain with a model you configure, or an outside timestamp.</p></div>
-      <div class="card"><h3>Independent check</h3><p><code>onetrace-verify</code> uses the Python standard library only and trusts none of the code that wrote the record.</p></div>
-      <div class="card"><h3>Ready for CI</h3><p><code>onetrace diff</code> exits 0 when two runs match and 1 when they diverge, so a job can gate on it.</p></div>
-      <div class="card"><h3>Stated limits</h3><p>A faithfully recorded wrong answer still verifies. <a href="/how-it-works.html#limits">What it doesn't prove</a>.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="band band-alt">
-  <div class="wrap split">
-    <div class="stack">
-      <h2>See it on real runs first.</h2>
-      <p class="sub">The live demo holds 66 runs of 16 example pipelines, some broken on purpose. Or run the same demo locally with one command.</p>
-    </div>
-    <div class="stack">
-      <div class="row"><a class="btn btn-primary" href="https://demo.oneproof.dev">Open the live demo</a><a class="btn btn-ghost" href="/developers.html">Read the guide</a></div>
-      <div class="code"><div class="label"><span>Run the demo locally</span><button class="copy" type="button">Copy</button></div><pre>onetrace-console demo --open</pre></div>
-    </div>
-  </div>
-</section>
-
+<section class="hero"><div class="wrap hero-grid"><div class="stack-lg"><span class="eyebrow">Open source · runs on your own machines</span><h1>Know what your AI did, and what changed.</h1><p class="lede">Decide what an agent may do. Record each step it took. Find the first step that changed. Let someone else check the record without trusting your code.</p><div class="row"><a class="btn btn-primary" href="/developers.html">Get started</a><a class="btn btn-ghost" href="https://demo.oneproof.dev">Open the live demo</a></div></div><figure class="fig"><picture class="shot shot-l"><img src="/img/v11/compare-light.webp" loading="lazy" alt="A comparison in onetrace-console 1.1.0: the short answer names the first step where two runs differ." width="1600" height="1075"></picture><picture class="shot shot-d"><img src="/img/v11/compare-dark.webp" loading="lazy" alt="" aria-hidden="true" width="1600" height="1075"></picture><figcaption class="cap">onetrace-console 1.1.0, on the demo's sample runs.</figcaption></figure></div></section><section class="band band-alt" id="products"><div class="wrap"><div class="band-head"><h2>Four tools. Use one, or all of them.</h2><p class=sub>Each works alone. Together they cover an action from the decision to the check.</p></div><div class="grid g4"><a class="card" href="/onedoor/"><h3>onedoor</h3><p><span data-claim="OD-01">Before your agent acts, your code asks onedoor. The answer is permitted, held for a person, refused with a reason, or a rehearsal that does nothing.</span></p><span class="go">About onedoor →</span></a><a class="card" href="/products/onetrace.html"><h3>onetrace</h3><p><span data-claim="OT-01">Add two decorators to a Python pipeline, one on the function that does the whole job and one on each step, and each run writes a folder with one receipt per step.</span></p><span class="go">About onetrace →</span></a><a class="card" href="/products/onetrace-console.html"><h3>onetrace-console</h3><p><span data-claim="OC-05">The Overview counts your runs by what their records show and lists the ones that need attention first, in a stated order.</span></p><span class="go">About onetrace-console →</span></a><a class="card" href="/products/onetrace-verify.html"><h3>onetrace-verify</h3><p><span data-claim="OV-01">Check a run folder with a separate verifier. It prints one row for each check: PASS, FAIL, or NOT-RUN with the reason.</span></p><span class="go">About onetrace-verify →</span></a></div></div></section><section class="band" id="story"><div class="wrap"><div class="band-head"><h2>An agent tried to pay €4,000 on a €40 invoice. What happened?</h2><p class=sub>One run of the live demo, read from its record.</p></div><div class="split story" data-demo-run="pzz-67-invoice-agent-misread" data-demo-baseline="pzz-66-invoice-agent-good"><div class="stack-lg">
+<ol class="nums">
+<li><b>The invoice says 40.00 EUR.</b> Both runs read the same total from invoice INV-2207.</li>
+<li><b>The agent proposes 4,000.00 EUR.</b> Between the two runs, the time the invoice was read differs too. With that set aside as noise, <code>propose_payment</code> is the first difference that matters.</li>
+<li><b>The payment is refused.</b> The recorded reason: “a payment of 4,000.00 EUR is over the approver's limit of 1,000.00 EUR”. Nothing was paid.</li>
+<li><b>What happens next is yours to decide.</b> In your own console, the decision is signed and kept beside the run.</li></ol>
+<div class="row"><a class="btn btn-ghost" href="https://demo.oneproof.dev/pipeline-p12.html">Open this pipeline on the demo</a></div>
+<p class="muted small">A run of the live demo, <code>pzz-67-invoice-agent-misread</code>. Its invoice, vendor and model call are invented example data.</p></div>
+<div class="stack"><div class="pipe"><span class="lab">good run</span><span class="node">read_invoice</span><span class="arr" aria-hidden="true">→</span><span class="node">recall_vendor</span><span class="arr" aria-hidden="true">→</span><span class="node">propose_payment</span><span class="arr" aria-hidden="true">→</span><span class="node">pay</span><span class="arr" aria-hidden="true">→</span><span class="node">remember_vendor</span></div><div class="pipe"><span class="lab">this run</span><span class="node">read_invoice</span><span class="arr" aria-hidden="true">→</span><span class="node">recall_vendor</span><span class="arr" aria-hidden="true">→</span><span class="node hi">propose_payment</span><span class="arr" aria-hidden="true">→</span><span class="node bad">pay</span></div><p class="muted small">Amber: the first difference that matters. Red: the step that was refused.</p></div></div></div></section><section class="band band-alt" id="new"><div class="wrap"><div class="band-head"><h2>New: onetrace-console 1.1.0</h2></div><div class="split"><div class="stack-lg"><ul class="ticks"><li><span data-claim="OC-08">Every run's page follows four steps: locate the change, inspect the model, check the record, decide.</span></li><li><span data-claim="OC-39">Close out a run or make it the benchmark with a signed decision record, kept beside the run and never inside the record it arrived with.</span></li><li><span data-claim="OC-43">Follow-ups lists every open flag, newest first, with who raised it, its priority and the run.</span></li><li><span data-claim="OC-35">A request that crosses services is drawn as a call tree, each link checked against both records. A run started inside an agent's step is linked too.</span></li></ul><div class="row"><a class="btn btn-ghost" href="/whats-new.html">Read what’s new</a></div></div><figure class="fig"><picture class="shot shot-l"><img src="/img/v11/decide-light.webp" loading="lazy" alt="The Decide page of a run: flag it for follow-up, close it out or mark it as the benchmark." width="1600" height="1075"></picture><picture class="shot shot-d"><img src="/img/v11/decide-dark.webp" loading="lazy" alt="" aria-hidden="true" width="1600" height="1075"></picture><figcaption class="cap">The Decide page, onetrace-console 1.1.0.</figcaption></figure></div></div></section><section class="band" id="start"><div class="wrap"><div class="band-head"><h2>Three ways to start recording</h2></div><div class="grid g3"><a class="card" href="/developers.html#auto"><h3>No code change</h3><p><span data-claim="OA-01">Start a Python app with onetrace-run and its calls through supported libraries are recorded as steps, with no change to the app's code. Or turn recording on with one call in your code.</span></p><span class="go">Turn it on →</span></a><a class="card" href="/developers.html#agent"><h3>Ask your coding agent</h3><p><span data-claim="OI-06">A written recipe lets a coding agent add onetrace to an existing Python pipeline, and a ready section for AGENTS.md tells agents how to keep the recording in place.</span></p><span class="go">Use the recipe →</span></a><a class="card" href="/developers.html#stages"><h3>Two decorators</h3><p>You name each step and choose what it records.</p><span class="go">Add them →</span></a></div></div></section><section class="band band-alt" id="limits"><div class="wrap"><div class="band-head"><h2>What a record doesn’t prove</h2><p class=sub>We would rather say it here than have you find out.</p></div><div class="grid g3"><div class="card"><h3>Not that the answer is right</h3><p>A wrong answer, recorded faithfully, passes the check.</p></div><div class="card"><h3>Not what was never recorded</h3><p>Steps outside the record are not in the result.</p></div><div class="card"><h3>Not who wrote it, unless it’s signed</h3><p>Someone who can rewrite every file can make an unsigned record that passes. Sign the runs that matter.</p></div></div><p class="more"><a href="/security.html">What each check covers, and what it doesn’t →</a></p></div></section><section class="band" id="install"><div class="wrap"><div class="band-head"><h2>Try it on your own machine</h2></div><div class="split"><div class="stack"><p class="sub">The same demo the live site runs: 66 sample runs of 16 small pipelines, some broken on purpose. The console needs Python 3.12 or later.</p><div class="row"><a class="btn btn-primary" href="/developers.html">Read the guide</a></div></div><div class="code"><div class="label"><span>Run the demo</span><button class="copy" type="button">Copy</button></div><pre tabindex="0" role="region" aria-label="Run the demo">pip install onetrace-console
+onetrace-console demo --open</pre></div></div></div></section>
 </main>
-<footer><div class="wrap stack-lg"><div class="foot">
-<div class="stack"><a class="brand" href="/"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="10" y="9" width="7" height="8" rx="2" fill="#a9b7cb"/><rect x="19" y="9" width="6" height="8" rx="2" fill="#f5a524"/><path d="M8 13h2M17 13h2" stroke="#a9b7cb" stroke-width="2"/></svg>onetrace <small>by oneproof</small></a><p>A checkable record of what your AI pipeline did, and the comparison that finds what changed.</p><p><a href="mailto:onetrace@oneproof.dev">onetrace@oneproof.dev</a></p></div>
-<div><p class="foot-title">Start</p><ul><li><a href="/developers.html#install">Install</a></li><li><a href="/developers.html#examples">Examples</a></li><li><a href="/developers.html#instrument">Instrument</a></li><li><a href="https://demo.oneproof.dev">Live demo</a></li><li><a href="/industries/">Examples by industry</a></li></ul></div>
-<div><p class="foot-title">Product</p><ul><li><a href="/how-it-works.html">How it works</a></li><li><a href="/debugging.html">Debug an agent</a></li><li><a href="/whats-new.html">What's new</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/onetrace/">Docs</a></li><li><a href="https://github.com/shamiksaharcciit-oss/onetrace-console">Source on GitHub</a></li><li><a href="https://github.com/shamiksaharcciit-oss/onetrace-issues">Report an issue</a></li></ul></div>
-<div><p class="foot-title">Also from oneproof</p><ul><li><a href="/onedoor/">onedoor</a><br><span class="muted" style="font-size:13px">decide what an agent is allowed to do, before it does</span></li></ul></div>
-</div><div class="fine">© 2026 oneproof · Apache-2.0. This site counts page views with <a href="https://www.goatcounter.com/help/privacy" style="color:inherit;text-decoration:underline">GoatCounter</a>, without cookies or personal data. onetrace itself reports to no one. Screens show the public demo's sample runs, not customer data.</div></div></footer>
+<footer class="sf"><div class="sf-in"><div class="sf-cols"><div><p class="sf-t">oneproof</p><p>Decide what an agent may do, record what it did, find what changed, and let someone else check it.</p><p><a href="mailto:onetrace@oneproof.dev">onetrace@oneproof.dev</a></p></div><div><p class="sf-t">Products</p><ul><li><a href="/products/onetrace.html">onetrace</a></li><li><a href="/products/onetrace-verify.html">onetrace-verify</a></li><li><a href="/products/onetrace-console.html">onetrace-console</a></li><li><a href="/onedoor/">onedoor</a></li><li><a href="/integrations.html">Integrations</a></li><li><a href="/roadmap.html">Roadmap</a></li></ul></div><div><p class="sf-t">Start</p><ul><li><a href="/developers.html">Developer guide</a></li><li><a href="/debugging.html">Debug an agent</a></li><li><a href="/learn.html">Learn</a></li><li><a href="/demo.html">The live demo</a></li><li><a href="/industries/">Examples by industry</a></li></ul></div><div><p class="sf-t">Understand</p><ul><li><a href="/how-it-works.html">How it works</a></li><li><a href="/where-it-fits.html">Where it fits</a></li><li><a href="/security.html">Trust and limits</a></li><li><a href="/faq.html">FAQ</a></li></ul></div><div><p class="sf-t">Follow</p><ul><li><a href="/whats-new.html">What's new</a></li><li><a href="/onetrace/">Docs</a></li><li><a href="https://github.com/shamiksaharcciit-oss/onetrace-console">Console source</a></li><li><a href="https://github.com/shamiksaharcciit-oss/onedoor">onedoor source</a></li><li><a href="https://github.com/shamiksaharcciit-oss/onetrace-issues">Report an issue</a></li></ul></div></div><p class="sf-fine">© 2026 oneproof · Apache-2.0. This site counts page views with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, without cookies or personal data. onetrace itself reports to no one. Screens show sample runs, not customer data.</p></div></footer>
 <script src="/assets/site-v2.js"></script>
 </body>
 </html>

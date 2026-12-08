@@ -14,15 +14,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%231c1713'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23c9a227' stroke-width='3'/%3E%3Ctext x='32' y='41' font-family='Georgia,serif' font-size='26' fill='%23c9a227' text-anchor='middle'%3E1%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <style>
-  :root{color-scheme:dark;
-    --paper:#14110d; --paper-2:#1d1913; --ink:#ede4d3; --dim:#ab9b82;
-    --line:#3b3228; --line-soft:#2a241d;
-    --gold:#d9b23a; --gold-text:#e6c76d;
-    --x-ground:#1c1713; --x-panel:#241d17; --x-line:#3a2f26; --x-ink:#e8ddcc; --x-dim:#a5947d;
-    --allow:#7cc79a; --review:#e4a05e; --refuse:#e28a80;
-    --serif:'Newsreader',Georgia,'Times New Roman',serif;
-    --mono:'IBM Plex Mono','Courier New',monospace;
-  }
+  :root{--serif:'Newsreader',Georgia,'Times New Roman',serif;--mono:'IBM Plex Mono','Courier New',monospace;--sans:'IBM Plex Sans',system-ui,sans-serif}
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:18px;line-height:1.62;
@@ -55,8 +47,8 @@
   td code{white-space:nowrap}
   .tbl{overflow-x:auto;margin:0 -22px;padding:0 22px}
   .badge{display:inline-block;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;padding:3px 9px;border-radius:999px;border:1px solid;white-space:nowrap}
-  .b-rec{color:#7cc79a;border-color:#7cc79a;background:#12291e}
-  .b-dec{color:#e4a05e;border-color:#e4a05e;background:#2a1f12}
+  .b-rec{color:var(--green);border-color:var(--green);background:var(--green-soft)}
+  .b-dec{color:var(--amber-ink);border-color:var(--amber-ink);background:var(--amber-soft)}
   .gap{border:1px dashed var(--line);padding:14px 18px;margin:18px 0;color:var(--dim);font-size:16px}
   .gap b{color:var(--ink)}
   .exhibit-link{display:block;border:1px solid var(--line);background:var(--paper-2);padding:14px 18px;margin:18px 0;text-decoration:none;color:var(--ink)}
@@ -73,30 +65,32 @@
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
 </style>
 <script data-goatcounter="https://shamik85.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="/assets/theme.js"></script>
+<link rel="stylesheet" href="/assets/theme.css">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
+<header class="sh"><div class="sh-in"><a class="sh-brand" href="/" aria-label="oneproof, home"><svg viewBox="0 0 26 26" aria-hidden="true"><rect class="m" x="1" y="9" width="7" height="8" rx="2"/><rect class="m" x="10" y="9" width="7" height="8" rx="2"/><rect x="19" y="9" width="6" height="8" rx="2" fill="#f5a524"/><path class="s" d="M8 13h2M17 13h2" stroke-width="2"/></svg>oneproof</a><nav aria-label="Main" style="display:contents"><ul class="sh-links"><li><details><summary>Products</summary><div class="sh-drop"><a href="/products/onetrace.html"><b>onetrace</b><span>Record each step, and find the first that changed</span></a><a href="/products/onetrace-verify.html"><b>onetrace-verify</b><span>Check a record without the code that wrote it</span></a><a href="/products/onetrace-console.html"><b>onetrace-console</b><span>Every run in one place, to read and decide</span></a><a href="/onedoor/"><b>onedoor</b><span>Decide what an agent may do, before it does</span></a></div></details></li><li><a href="/integrations.html">Integrations</a></li><li><a href="/developers.html">Developers</a></li><li><a href="/onetrace/">Docs</a></li><li><a href="/whats-new.html">What's new</a></li><li><a class="sh-demo" href="https://demo.oneproof.dev">Live demo</a></li></ul><details class="sh-small"><summary>Menu</summary><div class="sh-drop"><a href="/products/onetrace.html"><b>onetrace</b><span>Record each step, and find the first that changed</span></a><a href="/products/onetrace-verify.html"><b>onetrace-verify</b><span>Check a record without the code that wrote it</span></a><a href="/products/onetrace-console.html"><b>onetrace-console</b><span>Every run in one place, to read and decide</span></a><a href="/onedoor/"><b>onedoor</b><span>Decide what an agent may do, before it does</span></a><a href="/integrations.html"><b>Integrations</b></a><a href="/developers.html"><b>Developers</b></a><a href="/onetrace/"><b>Docs</b></a><a href="/whats-new.html"><b>What's new</b></a><a href="/demo.html"><b>About the live demo</b></a><a href="https://demo.oneproof.dev"><b>Open the live demo</b></a></div></details></nav><button class="sh-theme" type="button" hidden>System</button></div></header>
 <div class="wrap">
 
 <header class="masthead">
   <a class="wordmark" href="/"><span class="seal">one</span>proof<span class="tld">.dev</span></a>
-  <div class="crumb"><a href="/">home</a> · <a href="/#prove">prove</a> · stage records</div>
+  <div class="crumb"><a href="/">home</a> · stage records</div>
 </header>
 <main id="content">
 
 <div class="status">
   <b>Preview.</b> This page specifies a record format,
   <code>stage-receipt/0.0-preview</code>, beside its Internet-Draft
-  (<a href="https://datatracker.ietf.org/doc/draft-saha-stage-receipts/"><code>draft-saha-stage-receipts-00</code></a>, posted 8 September 2026 — a draft, not a standard). Nothing here is a released
-  implementation or a stable schema. It is published now so that the sample records and the
+  (<a href="https://datatracker.ietf.org/doc/draft-saha-stage-receipts/"><code>draft-saha-stage-receipts-00</code></a>, posted 8 September 2026 — a draft, not a standard). This is the first preview, kept as it was. onetrace has since been released, and
+  <a href="/onetrace/format.html">the format it writes today</a> has signing, time stamps and branching. This page was published so that the sample records and the
   reference verifier that accompany it can be checked by anyone, today, with standard tools and
-  no trust in the publisher. The reference pipeline that emits these records is in preparation;
-  the verifier ships open.
+  no trust in the publisher. The current verifier is <a href="/products/onetrace-verify.html">onetrace-verify</a>.
 </div>
 
 <h1>Stage records</h1>
 <p class="lede">One record per stage. Digests over exact bytes. A chain a stranger can recompute.
-The format behind the <a href="/#doors">ten-record diagram</a>, set out for someone who has to
+The format behind the <a href="/#products">ten-record diagram</a>, set out for someone who has to
 implement it — or check it — without asking us anything.</p>
 
 <!-- ============================================================ -->
@@ -283,7 +277,7 @@ does not have is the defect this distinction exists to prevent.</p>
 
 <p>The format is stage-agnostic: any pipeline declares its own stages in
 <code>coverage.declared_stages</code>. The table below is the ten-stage retrieval pipeline of the
-<a href="/#doors">home-page diagram</a> — one worked example, not a required shape. The sample
+<a href="/#products">home-page diagram</a> — one worked example, not a required shape. The sample
 chain published beside this page is a four-stage subset of it.</p>
 
 <div class="tbl" tabindex="0" role="region" aria-label="Table: Stage, Beyond the envelope, the record must carry, Recipes" data-scroll-region><table>
@@ -305,7 +299,7 @@ Every digest cited anywhere must resolve to a record in the chain; every record 
 walking back from the final answer's record; the walk must end at S0. A record set that fails
 closure has steps off the books, and no per-claim result can rescue it.</p></div>
 
-<a class="exhibit-link" href="/#doors"><span>Exhibit B · on the home page</span>One question, ten
+<a class="exhibit-link" href="/#products"><span>Exhibit B · on the home page</span>One question, ten
 records — the diagram this table describes, with each stage's badge, digest, and what it admits it
 cannot re-derive.</a>
 
@@ -394,14 +388,7 @@ capture for R7 · a public repository, OpenTimestamps, or a transparency log for
 cryptography anywhere. The method is the discipline of <em>which bytes</em>, not new primitives.</p>
 
 </main>
-<footer>
-  <div>Companion to the <a href="/#doors">ten-record diagram</a> and to the sample package of 11 September.
-  The Internet-Draft, <a href="https://datatracker.ietf.org/doc/draft-saha-stage-receipts/"><code>draft-saha-stage-receipts-00</code></a>, was posted on 8 September; this page is the
-  implementer's reference beside it, and will be superseded in place, carrying its prior
-  digest, rather than edited quietly.</div>
-  <div class="fine">This site counts page views with <a href="https://www.goatcounter.com/help/privacy" style="color:inherit;text-decoration:underline">GoatCounter</a>, without cookies or personal data. The tools themselves report to no one.<br>© 2026 oneproof · Apache-2.0 across the suite · Digests shown on this site are illustrative
-  worked examples from the public design fixtures, not customer data.</div>
-</footer>
+<footer class="sf"><div class="sf-in"><div class="sf-cols"><div><p class="sf-t">oneproof</p><p>Decide what an agent may do, record what it did, find what changed, and let someone else check it.</p><p><a href="mailto:onetrace@oneproof.dev">onetrace@oneproof.dev</a></p></div><div><p class="sf-t">Products</p><ul><li><a href="/products/onetrace.html">onetrace</a></li><li><a href="/products/onetrace-verify.html">onetrace-verify</a></li><li><a href="/products/onetrace-console.html">onetrace-console</a></li><li><a href="/onedoor/">onedoor</a></li><li><a href="/integrations.html">Integrations</a></li><li><a href="/roadmap.html">Roadmap</a></li></ul></div><div><p class="sf-t">Start</p><ul><li><a href="/developers.html">Developer guide</a></li><li><a href="/debugging.html">Debug an agent</a></li><li><a href="/learn.html">Learn</a></li><li><a href="/demo.html">The live demo</a></li><li><a href="/industries/">Examples by industry</a></li></ul></div><div><p class="sf-t">Understand</p><ul><li><a href="/how-it-works.html">How it works</a></li><li><a href="/where-it-fits.html">Where it fits</a></li><li><a href="/security.html">Trust and limits</a></li><li><a href="/faq.html">FAQ</a></li></ul></div><div><p class="sf-t">Follow</p><ul><li><a href="/whats-new.html">What's new</a></li><li><a href="/onetrace/">Docs</a></li><li><a href="https://github.com/shamiksaharcciit-oss/onetrace-console">Console source</a></li><li><a href="https://github.com/shamiksaharcciit-oss/onedoor">onedoor source</a></li><li><a href="https://github.com/shamiksaharcciit-oss/onetrace-issues">Report an issue</a></li></ul></div></div><p class="sf-fine">© 2026 oneproof · Apache-2.0. This site counts page views with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, without cookies or personal data. onetrace itself reports to no one. Screens show sample runs, not customer data.</p></div></footer>
 
 </div>
 </body>

@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark" data-fixed>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>oneground — interface</title>
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/assets/theme.css">
 <style>
 :root{color-scheme:dark;
   --paper:#121820; --sunk:#0d1218; --panel:#1a222c;
@@ -200,9 +201,11 @@ body{padding-top:40px}
 </style>
 <link rel="canonical" href="https://oneproof.dev/building/oneground-interface.html">
 <meta name="robots" content="noindex">
+<script src="/assets/theme.js"></script>
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
+<header class="sh"><div class="sh-in"><a class="sh-brand" href="/" aria-label="oneproof, home"><svg viewBox="0 0 26 26" aria-hidden="true"><rect class="m" x="1" y="9" width="7" height="8" rx="2"/><rect class="m" x="10" y="9" width="7" height="8" rx="2"/><rect x="19" y="9" width="6" height="8" rx="2" fill="#f5a524"/><path class="s" d="M8 13h2M17 13h2" stroke-width="2"/></svg>oneproof</a><nav aria-label="Main" style="display:contents"><ul class="sh-links"><li><details><summary>Products</summary><div class="sh-drop"><a href="/products/onetrace.html"><b>onetrace</b><span>Record each step, and find the first that changed</span></a><a href="/products/onetrace-verify.html"><b>onetrace-verify</b><span>Check a record without the code that wrote it</span></a><a href="/products/onetrace-console.html"><b>onetrace-console</b><span>Every run in one place, to read and decide</span></a><a href="/onedoor/"><b>onedoor</b><span>Decide what an agent may do, before it does</span></a></div></details></li><li><a href="/integrations.html">Integrations</a></li><li><a href="/developers.html">Developers</a></li><li><a href="/onetrace/">Docs</a></li><li><a href="/whats-new.html">What's new</a></li><li><a class="sh-demo" href="https://demo.oneproof.dev">Live demo</a></li></ul><details class="sh-small"><summary>Menu</summary><div class="sh-drop"><a href="/products/onetrace.html"><b>onetrace</b><span>Record each step, and find the first that changed</span></a><a href="/products/onetrace-verify.html"><b>onetrace-verify</b><span>Check a record without the code that wrote it</span></a><a href="/products/onetrace-console.html"><b>onetrace-console</b><span>Every run in one place, to read and decide</span></a><a href="/onedoor/"><b>onedoor</b><span>Decide what an agent may do, before it does</span></a><a href="/integrations.html"><b>Integrations</b></a><a href="/developers.html"><b>Developers</b></a><a href="/onetrace/"><b>Docs</b></a><a href="/whats-new.html"><b>What's new</b></a><a href="/demo.html"><b>About the live demo</b></a><a href="https://demo.oneproof.dev"><b>Open the live demo</b></a></div></details></nav><button class="sh-theme" type="button" hidden>System</button></div></header>
 <div id="ogp-banner" role="region" aria-label="Design notice"><b>Design &#183; not a shipped product</b><span>An interface study for oneground. No application like this exists; the tool is a set of commands and the figures here are illustrative.</span><a href="/building.html">What is actually shipped &#8594;</a></div>
 
 <div class="topbar" role="banner">
@@ -594,5 +597,6 @@ Both engines measured on the same host, in turn, never at the same time.
   };
   tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.s)));
 </script>
+<footer class="sf"><div class="sf-in"><div class="sf-cols"><div><p class="sf-t">oneproof</p><p>Decide what an agent may do, record what it did, find what changed, and let someone else check it.</p><p><a href="mailto:onetrace@oneproof.dev">onetrace@oneproof.dev</a></p></div><div><p class="sf-t">Products</p><ul><li><a href="/products/onetrace.html">onetrace</a></li><li><a href="/products/onetrace-verify.html">onetrace-verify</a></li><li><a href="/products/onetrace-console.html">onetrace-console</a></li><li><a href="/onedoor/">onedoor</a></li><li><a href="/integrations.html">Integrations</a></li><li><a href="/roadmap.html">Roadmap</a></li></ul></div><div><p class="sf-t">Start</p><ul><li><a href="/developers.html">Developer guide</a></li><li><a href="/debugging.html">Debug an agent</a></li><li><a href="/learn.html">Learn</a></li><li><a href="/demo.html">The live demo</a></li><li><a href="/industries/">Examples by industry</a></li></ul></div><div><p class="sf-t">Understand</p><ul><li><a href="/how-it-works.html">How it works</a></li><li><a href="/where-it-fits.html">Where it fits</a></li><li><a href="/security.html">Trust and limits</a></li><li><a href="/faq.html">FAQ</a></li></ul></div><div><p class="sf-t">Follow</p><ul><li><a href="/whats-new.html">What's new</a></li><li><a href="/onetrace/">Docs</a></li><li><a href="https://github.com/shamiksaharcciit-oss/onetrace-console">Console source</a></li><li><a href="https://github.com/shamiksaharcciit-oss/onedoor">onedoor source</a></li><li><a href="https://github.com/shamiksaharcciit-oss/onetrace-issues">Report an issue</a></li></ul></div></div><p class="sf-fine">© 2026 oneproof · Apache-2.0. This site counts page views with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, without cookies or personal data. onetrace itself reports to no one. Screens show sample runs, not customer data.</p></div></footer>
 </body>
 </html>
