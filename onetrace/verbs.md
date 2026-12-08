@@ -69,18 +69,18 @@ two runs were given different inputs. See [the manual](manual.md#runs-on-the-sam
 ## `reproduce`
 
 ```
-onetrace reproduce RUN [STAGE] --runner RUNNER.json --out OUT_DIR [--allow-writes]
+onetrace reproduce RUN --runner RUNNER.json --out OUT_DIR [--allow-writes]
 onetrace reproduce RUN --config-of REFERENCE_RUN --runner RUNNER.json --out OUT_DIR
 onetrace reproduce A --substitute STEP --from B --runner RUNNER.json --out OUT_DIR
 ```
 
-Re-executes a recorded stage's own code, for real, and compares what comes out against what the
+Re-executes a recorded run's own code, for real, and compares what comes out against what the
 receipt already claims. `RUNNER.json` names the command to run and how to fill in its
 parameters from the record. Each stage
 comes back `REPRODUCED`, `DIVERGED`, or `COULD NOT CHECK` — never a fourth thing, and
 `rederivable` is never declared, only measured by actually re-running the code.
 
-With `STAGE` omitted, every stage in the run is attempted. A stage the runner declares
+Every stage in the run is attempted. A stage the runner declares
 non-rederivable (an LLM call with no fixed seed, say) reports `COULD NOT CHECK` with the reason
 named, and its originally recorded outputs are kept rather than treated as invalidated.
 

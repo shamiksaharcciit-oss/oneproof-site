@@ -172,8 +172,6 @@ Checks a human could run (not run)
       runnable here
   onetrace localize runs/base runs/cand --for answer
       runnable here
-  onetrace reproduce runs/cand answer --runner <your runner>
-      needs a runner you name; effect not recorded
 recorded: out/explain/<run id>
 ```
 

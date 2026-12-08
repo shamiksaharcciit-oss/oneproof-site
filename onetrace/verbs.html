@@ -64,16 +64,16 @@ for <code>diff</code>; with <code>--durations</code>, every time slower than the
 inputs as <code>RUN</code>, each checked by the verifier, newest first. <code>diff</code> and <code>localize</code> point to it when
 two runs were given different inputs. See <a href="manual.html#runs-on-the-same-input-onetrace-match">the manual</a>.</p>
 <h2 id="reproduce"><code>reproduce</code></h2>
-<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace reproduce RUN [STAGE] --runner RUNNER.j" data-scroll-region><code>onetrace reproduce RUN [STAGE] --runner RUNNER.json --out OUT_DIR [--allow-writes]
+<div class="code"><pre tabindex="0" role="region" aria-label="Code: onetrace reproduce RUN --runner RUNNER.j" data-scroll-region><code>onetrace reproduce RUN --runner RUNNER.json --out OUT_DIR [--allow-writes]
 onetrace reproduce RUN --config-of REFERENCE_RUN --runner RUNNER.json --out OUT_DIR
 onetrace reproduce A --substitute STEP --from B --runner RUNNER.json --out OUT_DIR
 </code></pre></div>
-<p>Re-executes a recorded stage's own code, for real, and compares what comes out against what the
+<p>Re-executes a recorded run's own code, for real, and compares what comes out against what the
 receipt already claims. <code>RUNNER.json</code> names the command to run and how to fill in its
 parameters from the record. Each stage
 comes back <code>REPRODUCED</code>, <code>DIVERGED</code>, or <code>COULD NOT CHECK</code> — never a fourth thing, and
 <code>rederivable</code> is never declared, only measured by actually re-running the code.</p>
-<p>With <code>STAGE</code> omitted, every stage in the run is attempted. A stage the runner declares
+<p>Every stage in the run is attempted. A stage the runner declares
 non-rederivable (an LLM call with no fixed seed, say) reports <code>COULD NOT CHECK</code> with the reason
 named, and its originally recorded outputs are kept rather than treated as invalidated.</p>
 <p>A step the record labels <code>write</code> or <code>unknown</code> is not executed unless <code>--allow-writes</code> is given: the
