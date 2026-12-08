@@ -139,7 +139,7 @@ a redacted packet would no longer match its digest, and never fetched. The packe
 it. Where a copy holds the packet, anyone who can read the copy can read the packet:</p>
 <ul>
 <li>a run sent to S3 or to Azure Blob Storage (<code>runs=</code>, <code>onetrace sink retry --to</code>) holds the packet's bytes;</li>
-<li>a console stores them but does not serve them back with the run (onetrace-console 1.0.1);</li>
+<li>a console stores them and serves them back with the run, byte for byte, so a run fetched from it holds the packet too (tested in onetrace-console 1.1);</li>
 <li>an OpenTelemetry export (<code>onetrace export otel</code>) holds none of it: not the bytes, the file's name or the digest.</li>
 </ul>
 </li>
