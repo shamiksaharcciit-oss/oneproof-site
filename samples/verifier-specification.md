@@ -172,6 +172,7 @@ standard. That result would be published as a failure.
 
 The reference verifier is small on purpose. One verifier checking one format is
 a claim; **two independent verifiers agreeing on the same records is evidence.**
+So far the only verifiers are this project's own; no independent implementation exists yet.
 
 If you implement one, publish your results against the samples and the
 rejection vectors — including any place where you and the reference
