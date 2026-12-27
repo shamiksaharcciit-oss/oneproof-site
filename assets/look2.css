@@ -82,3 +82,12 @@ main:not(:has(.band-alt))>section.band:nth-of-type(even){background:var(--band);
 .sf a:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
 @media (max-width:900px){.sf-cols{grid-template-columns:1fr 1fr}.sf-cols>:first-child{grid-column:1/-1}}
 @media (max-width:400px){.sf-cols{gap:22px 14px}}
+
+/* the Features page's jump bar (features.html; draft 27 Dec): its group links as the pills the page already uses */
+.learn-top .jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.learn-top .jump a{display:inline-block;font:500 13px/1 var(--mono);padding:8px 10px;border-radius:20px;background:var(--card-2);color:var(--ink);text-decoration:none}
+.learn-top .jump a:hover{background:var(--line)}
+/* the Features page's lines (Shamik, 27 Dec): link-coloured, a faint underline at rest (the line colour at 45%), a full one
+   on hover and keyboard focus */
+.list.features a{color:var(--blue);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--blue) 45%,transparent);text-underline-offset:3px}
+.list.features a:hover,.list.features a:focus-visible{color:var(--blue-hover);text-decoration-color:currentColor}

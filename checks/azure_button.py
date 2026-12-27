@@ -1,28 +1,34 @@
 """azure_button.py: the release guard for the site's Deploy to Azure links (Shamik, 27 Dec; proposed for checks/).
-The site's current console release is the newest onetrace-console panel on whats-new.html (its first pill naming
-onetrace-console). Every Azure portal link on every page must name exactly that release's tag, as BUTTON.md line 1
+The site's current console release is the one features.html's release line names (its "Latest:" line, the link
+reading onetrace-console X.Y.Z), the line features.py writes from the same release table as the page. Every Azure portal link on every page must name exactly that release's tag, as BUTTON.md line 1
 does: the tag twice (the template and its form), URL-encoded, and no other tag. Exit 1 on any link naming another
-version, on a link naming no tag, or when whats-new.html names no console release; prints each link's page and tag,
+version, on a link naming no tag, or when features.html names no console release; prints each link's page and tag,
 never the link itself. A site with no such link passes."""
 import re
 import sys
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent
-PILL = re.compile(r'<span class="pill">onetrace-console (\d+\.\d+\.\d+)</span>')
+RELEASES = re.compile(r'<p class="releases">(.*?)</p>', re.S)
+CONSOLE = re.compile(r'<a href="[^"]*">onetrace-console (\d+\.\d+\.\d+)</a>')
 PORTAL = re.compile(r'href="(https://portal\.azure\.com/[^"]*)"')
 TAG = re.compile(r"%2Fv(\d+\.\d+\.\d+)%2F")
 
 
 def current(site: Path):
-    m = PILL.search((site / "whats-new.html").read_text(encoding="utf-8"))
+    p = site / "features.html"
+    lines = RELEASES.findall(p.read_text(encoding="utf-8")) if p.exists() else []
+    if len(lines) != 1:  # the one release line, read alone: a link elsewhere on the page never counts
+        print(f"azure_button: features.html holds {len(lines)} release lines, not one")
+        return None
+    m = CONSOLE.search(lines[0])
     return m.group(1) if m else None
 
 
 def main(site: Path = SITE) -> int:
     now = current(site)
     if not now:
-        print("azure_button: whats-new.html names no onetrace-console release")
+        print("azure_button: features.html names no onetrace-console release")
         return 1
     bad = links = 0
     for p in sorted(site.rglob("*.html")):
