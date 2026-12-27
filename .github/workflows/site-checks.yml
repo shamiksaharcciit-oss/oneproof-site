@@ -1,0 +1,27 @@
+# .github/workflows/site-checks.yml (proposed, 27 Dec; not in the site): the site's own checks on every push and pull
+# request. Standard library only; no secrets; read-only. The term and word checks are not here: they read the pod's
+# private lists, and run on the pod (gen3/check-stage1.sh).
+name: site checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, the pin the console's workflows use at 78abfa5a
+        with:
+          persist-credentials: false
+          fetch-depth: 0  # test_search.py reads every page the history held (git log --all)
+      - name: search (canonical links, noindex, sitemap, history)
+        run: python3 -I -B checks/test_search.py
+      - name: release values
+        run: python3 -I -B checks/test_release.py
+      - name: no loads from another host
+        run: python3 -I -B checks/external_hosts.py .
+      - name: release marks set
+        run: python3 -I -B checks/set_release.py --check
+      - name: the Deploy to Azure links name the current release
+        run: python3 -I -B checks/azure_button.py
