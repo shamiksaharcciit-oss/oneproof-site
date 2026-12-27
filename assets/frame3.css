@@ -1,0 +1,35 @@
+/* frame3.css: the v3 frame on every page (header, menus, theme switch, phone menu, footer), apart from each page's body.
+   Its own names (f3-) and colours (--f3-), so it doesn't touch a page's body styles. Dark unless the reader chose light. */
+:root{--f3-sans:'IBM Plex Sans',system-ui,sans-serif;--f3-mono:'IBM Plex Mono',ui-monospace,monospace;
+--f3-bg:#121418;--f3-ink:#eceef2;--f3-ink-2:#c3c8d1;--f3-muted:#9aa1ad;--f3-line:#2a2e36;--f3-card:#191c22;--f3-accent:#7f9dff;--f3-tint:#1c2233}
+:root[data-theme=light]{--f3-bg:#fbfaf7;--f3-ink:#16181d;--f3-ink-2:#3b404a;--f3-muted:#646b77;--f3-line:#e6e2da;--f3-card:#ffffff;--f3-accent:#2f5bd3;--f3-tint:#eef2fd}
+.f3-top{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--f3-bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--f3-line);font:15px/1.4 var(--f3-sans)}
+.f3-top *,.f3-foot *{box-sizing:border-box}
+.f3-wrap{max-width:1120px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:24px}
+.f3-top .f3-wrap{height:62px}
+.f3-brand{display:flex;gap:9px;align-items:center;font-weight:600;font-size:17px;color:var(--f3-ink);text-decoration:none}.f3-brand img{width:22px;height:22px}
+.f3-menu{display:flex;gap:20px;align-items:center}
+.f3-menu>a,.f3-dd>summary{color:var(--f3-ink-2);text-decoration:none;cursor:pointer}.f3-menu>a:hover,.f3-dd>summary:hover,.f3-menu>a[aria-current],.f3-dd.f3-on>summary{color:var(--f3-ink)}
+.f3-dd{position:relative}.f3-dd>summary{list-style:none}.f3-dd>summary::-webkit-details-marker{display:none}.f3-dd>summary:after{content:" \25BE";color:var(--f3-muted);font-size:12px}
+.f3-pop{position:absolute;top:34px;left:-12px;min-width:220px;display:grid;padding:8px;background:var(--f3-card);border:1px solid var(--f3-line);border-radius:12px;box-shadow:0 18px 40px -20px rgba(0,0,0,.45)}
+.f3-pop a{color:var(--f3-ink);text-decoration:none;padding:8px 10px;border-radius:8px}.f3-pop a:hover,.f3-pop a[aria-current]{background:var(--f3-tint);color:var(--f3-accent)}
+.f3-spacer{flex:1}
+.f3-toggle{border:1px solid var(--f3-line);background:transparent;color:var(--f3-ink);border-radius:9px;width:40px;height:40px;cursor:pointer;font-size:17px}
+.f3-btn{display:inline-block;padding:9px 15px;border-radius:9px;border:1px solid var(--f3-line);color:var(--f3-ink);font-weight:600;text-decoration:none}
+.f3-top a:focus-visible,.f3-top summary:focus-visible,.f3-toggle:focus-visible,.f3-foot a:focus-visible{outline:2px solid var(--f3-accent);outline-offset:3px}
+.f3-phone{display:none}.f3-phone>summary{list-style:none;cursor:pointer;padding:9px 14px;border:1px solid var(--f3-line);border-radius:9px;font-weight:600;color:var(--f3-ink)}
+.f3-phone>summary::-webkit-details-marker{display:none}.f3-phone>summary:before{content:"\2630  "}.f3-phone[open]>summary:before{content:"\2715  "}
+/* the header's backdrop-filter makes it the panel's containing block: an explicit height, not bottom:0 */
+.f3-panel{position:fixed;left:0;right:0;top:62px;height:calc(100dvh - 62px);overflow:auto;background:var(--f3-bg);border-top:1px solid var(--f3-line);padding:18px 20px 40px;display:grid;gap:20px;align-content:start}
+.f3-grp{display:grid;gap:6px}.f3-grp b{font:500 12px/1 var(--f3-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--f3-muted);padding:6px 0}
+.f3-grp a{color:var(--f3-ink);text-decoration:none;font-size:17px;padding:8px 0;border-bottom:1px solid var(--f3-line)}
+.f3-foot{padding:32px 0;border-top:1px solid var(--f3-line);background:var(--f3-bg);color:var(--f3-muted);font:14px/1.6 var(--f3-sans)}
+.f3-foot .f3-wrap{flex-wrap:wrap;gap:8px 18px}.f3-foot a{color:var(--f3-ink-2);text-decoration:none}.f3-foot a:hover{color:var(--f3-ink);text-decoration:underline}
+@media (max-width:820px){.f3-menu,.f3-btn{display:none}.f3-phone{display:block}.f3-top .f3-wrap{gap:12px}}
+/* on the pages that still load site-v2.css, its rules for every details and summary (a box, a "+" marker, padding)
+   would reach the frame's menus: undone here, inside the frame only */
+.f3-top details.f3-dd,.f3-top details.f3-phone{border:0;border-radius:0;background:none;margin:0;padding:0}
+.f3-top details.f3-dd>summary{padding:0;font-weight:400;font-size:15px;min-height:0}
+.f3-top details.f3-dd>summary::before{content:none}
+.f3-top details.f3-phone>summary{padding:9px 14px;font-size:15px}
+.f3-top details.f3-phone>summary::before{color:inherit;width:auto;display:inline;font-family:inherit}

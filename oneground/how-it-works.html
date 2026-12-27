@@ -218,14 +218,14 @@ the same discipline as the refusal above, applied to a picture.</p>
 
 <h2 id="checks"><span class="n">04</span>Checking all of it, without taking our word</h2>
 
-<p>Three independent checks, each of which can fail — and each with a different
+<p>Three separate checks, each of which can fail — and each with a different
 precondition, stated here because two of them are cheap and one is not:</p>
 
 <div class="cmds">
 <pre class="c" tabindex="0" role="region" aria-label="Code: # 1. does this host serve the repository&#x27;s bytes" data-scroll-region># 1. does this host serve the repository's bytes? every file, by digest
 #    needs: a clone. stdlib only, no install, no assets.</pre>
 <pre tabindex="0" role="region" aria-label="Code: python site/teaser/check_hosted.py https://onepr" data-scroll-region>python site/teaser/check_hosted.py https://oneproof.dev/oneground/lab</pre>
-<pre class="c" tabindex="0" role="region" aria-label="Code: # 2. re-derive the lab&#x27;s counters from base.bin," data-scroll-region># 2. re-derive the lab's counters from base.bin, independently of the page
+<pre class="c" tabindex="0" role="region" aria-label="Code: # 2. re-derive the lab&#x27;s counters from base.bin," data-scroll-region># 2. re-derive the lab's counters from base.bin alone, not from the page
 #    needs: a clone. stdlib only, no install, no assets.</pre>
 <pre tabindex="0" role="region" aria-label="Code: python site/teaser/verify_teaser_data.py" data-scroll-region>python site/teaser/verify_teaser_data.py</pre>
 <pre class="c" tabindex="0" role="region" aria-label="Code: # 3. recompute a fixture&#x27;s published values from" data-scroll-region># 3. recompute a fixture's published values from the published data.

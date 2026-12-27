@@ -1,0 +1,74 @@
+/* site v3 mock: one stylesheet, light and dark, no external hosts. */
+:root{--sans:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;--max:1120px;color-scheme:dark;
+--bg:#121418;--ink:#eceef2;--ink-2:#c3c8d1;--muted:#9aa1ad;--line:#2a2e36;--card:#191c22;--accent:#7f9dff;--accent-ink:#0d1020;--tint:#1c2233;--warm:#e3a06a}
+/* Dark is the default (Shamik, 24 Dec); light only where the reader chose it, remembered per browser. */
+:root[data-theme=light]{color-scheme:light;--bg:#fbfaf7;--ink:#16181d;--ink-2:#3b404a;--muted:#646b77;--line:#e6e2da;--card:#ffffff;--accent:#2f5bd3;--accent-ink:#ffffff;--tint:#eef2fd;--warm:#a5561a}
+.theme-toggle{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:9px;width:40px;height:40px;cursor:pointer;font-size:17px}
+/* the hero's console picture: its dark theme on the dark site, its light theme on the light site (beats .shot img) */
+.shot img.for-light{display:none}:root[data-theme=light] .shot img.for-light{display:block}:root[data-theme=light] .shot img.for-dark{display:none}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}h1,h2,h3{margin:0;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(2.1rem,5vw,3.4rem);line-height:1.05;font-weight:600}h2{font-size:clamp(1.4rem,2.6vw,1.9rem);line-height:1.15;font-weight:600}
+h3{font-size:1.08rem;font-weight:600}p{margin:0}.wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:28px;height:62px}.brand{display:flex;gap:9px;align-items:center;font-weight:600;color:var(--ink);text-decoration:none}
+.brand img{width:22px;height:22px}.menu{display:flex;gap:22px;font-size:15px}.menu a{color:var(--ink-2);text-decoration:none}.menu a:hover,.menu a[aria-current]{color:var(--ink)}
+.menu .drop:after{content:" \25BE";color:var(--muted);font-size:12px}.spacer{flex:1}
+.btn{display:inline-block;padding:10px 16px;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-weight:600;text-decoration:none;font-size:15px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.hero{padding:76px 0 44px}.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.kicker{font:500 13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--warm)}
+.lede{font-size:1.2rem;color:var(--ink-2);max-width:34ch}.row{display:flex;gap:12px;flex-wrap:wrap}.stack{display:grid;gap:18px}
+.shot{border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 18px 40px -24px rgba(0,0,0,.35);background:var(--card)}.shot img{display:block;width:100%}
+.band{padding:56px 0;border-top:1px solid var(--line)}.head{display:grid;gap:8px;margin-bottom:26px}
+.grid{display:grid;gap:16px}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:8px;align-content:start}
+.card p{color:var(--ink-2);font-size:15px}.card .tag{font:500 12px/1 var(--mono);color:var(--muted)}
+.steps{counter-reset:s}.step{counter-increment:s}.step h3:before{content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;margin-right:10px;border-radius:50%;background:var(--tint);color:var(--accent);font:600 14px var(--mono)}
+.foot{padding:36px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:44px;padding:40px 0 64px}.side{position:sticky;top:84px;align-self:start;display:grid;gap:6px;font-size:14px}
+.side a{color:var(--ink-2);text-decoration:none;padding:4px 8px;border-radius:6px}.side a[aria-current]{background:var(--tint);color:var(--accent)}
+.rel{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:24px;display:grid;gap:16px}.rel h2{font-size:1.5rem}
+.pill{display:inline-block;font:500 12px/1 var(--mono);padding:6px 9px;border-radius:20px;background:var(--tint);color:var(--accent)}
+.list{margin:0;padding-left:20px;color:var(--ink-2)}.list li{margin:4px 0}.kn{border-left:3px solid var(--warm);padding:4px 0 4px 14px;color:var(--ink-2)}
+@media (max-width:820px){.hero .wrap,.layout{grid-template-columns:1fr}.g3,.g4,.g5{grid-template-columns:1fr}.menu{display:none}.side{position:static}.hero{padding-top:36px}}
+/* the phone menu: a details element, no script; shown at 820px and below in place of the header's links */
+.phone{display:none;position:relative}.phone summary{list-style:none;cursor:pointer;padding:9px 14px;border:1px solid var(--line);border-radius:9px;font-weight:600;font-size:15px}
+.phone summary::-webkit-details-marker{display:none}.phone summary:before{content:"\2630  ";}
+.phone[open] summary:before{content:"\2715  ";}
+/* the header's backdrop-filter makes it the panel's containing block: an explicit height, not bottom:0 */
+.phone .panel{position:fixed;left:0;right:0;top:62px;height:calc(100dvh - 62px);overflow:auto;background:var(--bg);border-top:1px solid var(--line);padding:18px 20px 40px;display:grid;gap:20px;align-content:start}
+.phone .grp{display:grid;gap:6px}.phone .grp b{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 0}
+.phone .grp a{color:var(--ink);text-decoration:none;font-size:17px;padding:8px 0;border-bottom:1px solid var(--line)}
+@media (max-width:820px){.phone{display:block}.top .btn.ghost{display:none}}
+/* an older release's panel: its headline and three lines; the rest in a details element, which opens without script */
+details.more{border-top:1px solid var(--line);padding-top:14px}details.more summary{cursor:pointer;color:var(--accent);font-weight:600;list-style:none}
+details.more summary::-webkit-details-marker{display:none}details.more summary:before{content:"+ ";font-family:var(--mono)}details.more[open] summary:before{content:"\2212  "}
+details.more[open] summary{margin-bottom:16px}details.more summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* stage 1 (25 Dec), the site's own additions to the approved mock: the skip link, card headings that are links, a
+   panel's changelog link, and the older releases' panels (the live page's own, kept whole, each collapsed) */
+.skip{position:absolute;left:-999px;top:8px;z-index:60;background:var(--card);color:var(--ink);padding:8px 12px;border-radius:8px}.skip:focus{left:8px}
+.card h3 a{color:var(--ink);text-decoration:none}.card h3 a:hover{color:var(--accent);text-decoration:underline}
+.cl{font-size:15px}code{font-family:var(--mono);font-size:.9em}
+details.older{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px 18px}
+details.older>summary{cursor:pointer;list-style:none;font-weight:600;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+details.older>summary::-webkit-details-marker{display:none}details.older>summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+details.older[open]>summary{margin-bottom:14px}
+details.older article.rel{border:0;background:none;padding:0;min-width:0;overflow-wrap:anywhere}
+details.older .grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+details.older .note,details.older .also,details.older .muted{color:var(--ink-2);font-size:15px}
+details.older .note{border-left:3px solid var(--line);padding:4px 0 4px 12px;margin:8px 0}
+details.older pre{overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font:13px/1.5 var(--mono);color:var(--ink)}
+details.older .copy,details.older .anchor{display:none}
+details.older table{border-collapse:collapse;width:100%;font-size:14px}details.older td,details.older th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+details.older ul,details.older ol{padding-left:20px;color:var(--ink-2)}
+/* stage 2 (27 Dec): page text, code blocks and the "Next:" line on the Learn, Products, Trust and Docs pages */
+.page{max-width:76ch;display:grid;gap:14px}.page h2{font-size:1.35rem;margin-top:18px}.page p,.page li{color:var(--ink-2);line-height:1.6}
+.page a{color:var(--accent)}.page ul{padding-left:1.2em;display:grid;gap:6px}
+.learn-top{padding:48px 0 8px}
+.code{border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+.code .label{font:500 12px/1 var(--mono);color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--line)}
+.code pre{margin:0;padding:12px;overflow-x:auto;font:13px/1.5 var(--mono);color:var(--ink);white-space:pre}
+code{font-family:var(--mono);font-size:.92em}
+.next{margin-top:24px;padding-top:14px;border-top:1px solid var(--line);font-weight:600}
+.page table{border-collapse:collapse;width:100%}.page th,.page td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}

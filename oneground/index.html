@@ -182,7 +182,7 @@ producing which number. What <em>couldn't</em> be measured, named rather than qu
 in. And the tool's own accuracy, dated: every report says when oneground last checked itself
 against published results, and by how much it was off.</p>
 
-<div class="rule"><p>That last part is the difference between a benchmark and an audit.</p></div>
+<div class="rule"><p>That last part is what a benchmark usually leaves out: how far off the measuring tool itself was, and when that was checked.</p></div>
 
 <p>What it turns up is rarely what you would guess. On one public collection, the clever
 architecture everyone reaches for scored <em>worse</em> than the simplest one — and cost
@@ -264,7 +264,7 @@ beyond the clone itself.</p>
 <pre tabindex="0" role="region" aria-label="Code: python site/teaser/verify_teaser_data.py" data-scroll-region>python site/teaser/verify_teaser_data.py</pre>
 </div>
 
-<p>It re-derives the numbers independently of the page and exits non-zero if any of them
+<p>It re-derives the numbers from the data alone, not from the page, and exits non-zero if any of them
 disagree. There is a second script beside it, <code>check_hosted.py</code>, which asks whether
 the copy of the lab served from this site is byte-for-byte the copy in the repository.</p>
 

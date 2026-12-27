@@ -1,0 +1,84 @@
+/* look2.css: the previous site's look on the new pages (Shamik, 27 Dec). Loaded after site-v3.css and frame3.css.
+   Every colour is the live tree's at 0a48e726 (assets/theme.css; buttons, bands and cards as assets/site-v2.css drew
+   them). Dark stays the default; the switch stays remembered (frame3's 'site-theme'). Text and structure untouched. */
+:root,:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#0a1220;--band:#0d1828;--card:#111d2f;--card-2:#16253b;
+  --ink:#e6ecf4;--ink-2:#b7c2d1;--muted:#97a3b5;--line:#26344a;--line-2:#5d7090;
+  --amber:#f5a524;--amber-ink:#ffd38e;--amber-soft:#2a2112;--on-amber:#1a1200;--amber-hover:#ffb83f;--amber-line:#5a4520;
+  --blue:#8cb6ff;--blue-hover:#b8d1ff;--blue-soft:#14233a;
+  --shade:rgba(0,0,0,.6);--bar:rgba(10,18,32,.95);
+  /* site-v3's names, given the old colours */
+  --accent:var(--blue);--accent-ink:var(--on-amber);--tint:var(--blue-soft);--warm:var(--amber-ink);
+  /* frame3's names, given the old colours */
+  --f3-bg:var(--bg);--f3-ink:var(--ink);--f3-ink-2:var(--ink-2);--f3-muted:var(--muted);--f3-line:var(--line);
+  --f3-card:var(--card);--f3-accent:var(--blue);--f3-tint:var(--card-2);
+}
+:root[data-theme=light]{
+  color-scheme:light;
+  --bg:#ffffff;--band:#f5f7fa;--card:#ffffff;--card-2:#eaeef4;
+  --ink:#142033;--ink-2:#3d4b60;--muted:#5a677a;--line:#d5dce6;--line-2:#8b99ad;
+  --amber:#f5a524;--amber-ink:#7d4b00;--amber-soft:#fff4dd;--on-amber:#1a1200;--amber-hover:#ffb83f;--amber-line:#dfb766;
+  --blue:#1c54b2;--blue-hover:#123c85;--blue-soft:#e9f0fc;
+  --shade:rgba(20,32,51,.16);--bar:rgba(255,255,255,.95);
+  /* the same names again: site-v3.css and frame3.css set their own under [data-theme=light], at this specificity */
+  --accent:var(--blue);--accent-ink:var(--on-amber);--tint:var(--blue-soft);--warm:var(--amber-ink);
+  --f3-bg:var(--bg);--f3-ink:var(--ink);--f3-ink-2:var(--ink-2);--f3-muted:var(--muted);--f3-line:var(--line);
+  --f3-card:var(--card);--f3-accent:var(--blue);--f3-tint:var(--card-2);
+}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink)}
+a{color:var(--blue)}
+a:hover{color:var(--blue-hover)}
+
+/* the header: the old bar, the old brand mark, the amber Live demo button */
+.f3-top{background:var(--bar);backdrop-filter:none}
+.f3-brand svg{width:26px;height:26px;flex:none}
+.f3-brand .m{fill:var(--line-2)}.f3-brand .s{stroke:var(--line-2)}
+.f3-btn{background:var(--amber);color:var(--on-amber);border-color:transparent}
+.f3-btn:hover{background:var(--amber-hover);color:var(--on-amber)}
+.f3-toggle{background:var(--card);color:var(--ink-2)}
+.f3-toggle:hover{color:var(--ink);border-color:var(--line-2)}
+.f3-pop a:hover,.f3-pop a[aria-current]{background:var(--card-2);color:var(--ink)}
+
+/* buttons, as site-v2 drew them: the primary amber, the ghost outlined */
+/* scoped (whole site, 27 Dec): the old pages' .btn-ghost keeps site-v2's own outline */
+.btn:not(.ghost):not(.btn-ghost){background:var(--amber);color:var(--on-amber);border:1px solid transparent;border-radius:10px;min-height:44px;display:inline-flex;align-items:center}
+.btn:not(.ghost):not(.btn-ghost):hover{background:var(--amber-hover);color:var(--on-amber)}
+.btn.ghost{border-radius:10px;min-height:44px;display:inline-flex;align-items:center}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line-2)}
+.btn.ghost:hover{background:var(--card-2);color:var(--ink)}
+.kicker,.eyebrow{color:var(--amber-ink)}
+
+/* cards: the tinted surface with its border; a card that is a link lights as the old ones did */
+.card,.rel{background:var(--card);border:1px solid var(--line)}
+a.card:hover{border-color:var(--line-2);background:var(--card-2)}
+.pill{background:var(--card-2);color:var(--ink)}
+.kn{border-left-color:var(--amber)}
+
+/* bands: alternating in tone after the hero, as band and band-alt did */
+.band{border-top:0}
+/* scoped: a page that marks its own band-alt keeps its own order */
+main:not(:has(.band-alt))>section.band:nth-of-type(even){background:var(--band);border-block:1px solid var(--line)}
+.side a[aria-current]{background:var(--card-2);color:var(--ink)}
+
+/* the home page's console picture: faded out at its foot, so no row of its cards is cut through */
+/* scoped: the home page's picture only (its .shot holds the for-dark/for-light pair) */
+.hero .shot:has(>img.for-dark){-webkit-mask-image:linear-gradient(to bottom,#000 72%,transparent);mask-image:linear-gradient(to bottom,#000 72%,transparent);border-bottom:0;box-shadow:none}
+
+/* the footer: the old five columns (theme.css at 0a48e726, .sf rules as they were) */
+.sf,.sf *{box-sizing:border-box}
+.sf{border-top:1px solid var(--line);background:var(--band);color:var(--ink-2);font:400 14.5px/1.55 'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;padding:44px 0 32px;margin:0}
+.sf-in{max-width:1160px;margin:0 auto;padding:0 16px;display:grid;gap:28px}
+.sf-cols{display:grid;grid-template-columns:1.7fr repeat(4,1fr);gap:28px}
+.sf p{margin:0 0 8px;max-width:38ch}
+.sf .sf-t{font-weight:600;color:var(--ink);margin:0 0 6px}
+.sf ul{list-style:none;margin:0;padding:0}
+.sf li{margin:0;padding:0}
+.sf a{color:var(--ink-2);text-decoration:none;display:inline-block;padding:5px 0}
+.sf a:hover{color:var(--ink);text-decoration:underline}
+.sf .sf-fine{border-top:1px solid var(--line);padding-top:18px;font-size:13.5px;color:var(--muted);max-width:none}
+.sf-fine a{display:inline;padding:0;text-decoration:underline;color:inherit}
+.sf a:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
+@media (max-width:900px){.sf-cols{grid-template-columns:1fr 1fr}.sf-cols>:first-child{grid-column:1/-1}}
+@media (max-width:400px){.sf-cols{gap:22px 14px}}
